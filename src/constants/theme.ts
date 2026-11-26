@@ -1,65 +1,46 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
-import '@/global.css';
-
 import { Platform } from 'react-native';
 
+/** Palette and type taken from the landing page's computed styles. */
 export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+  bg: '#F3F3F5',
+  card: '#FFFFFF',
+  ink: '#0F0F11',
+  ink70: 'rgba(15,15,17,0.7)',
+  ink45: 'rgba(15,15,17,0.45)',
+  blue: '#3B5BDB',
+  blueDeep: '#1941E3',
+  blueLight: '#5669FF',
+  sky: '#4BB5FF',
+  link: '#2B4DEB',
+  tint: 'rgba(25,65,227,0.06)',
+  pill: '#DCE6F6',
+  line: '#E5E7EB',
+  dash: 'rgba(15,15,17,0.22)',
+  star: '#FFB800',
+  bad: '#E5484D',
+  good: '#1E9E5A',
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export const Gradient = {
+  button: [Colors.blueDeep, Colors.blueLight] as const,
+  sky: [Colors.sky, Colors.blueLight] as const,
+  hero: ['#E9EEFF', Colors.bg] as const,
+};
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
-
-export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
+export const Fonts = {
+  regular: 'BricolageGrotesque_400Regular',
+  medium: 'BricolageGrotesque_500Medium',
+  semibold: 'BricolageGrotesque_600SemiBold',
+  bold: 'BricolageGrotesque_700Bold',
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const Spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 56 } as const;
+
+export const Radius = { card: 16, tile: 12, pill: 50 } as const;
+
+export const MaxContentWidth = 520;
+
+/** Space the tab bar covers at the bottom of a scroll view on each platform. */
+export const TabBarInset = Platform.select({ ios: 96, android: 24, default: 112 });
+
+export const SITE_URL = 'https://viblo.ai';

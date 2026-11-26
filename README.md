@@ -1,56 +1,51 @@
-# Welcome to your Expo app 👋
+# Viblo app
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Native iOS and Android app built with Expo SDK 58, Expo Router and TypeScript — one codebase,
+rebuilt from the viblo.ai landing page (same colours, type and sections) as native screens.
 
-## Get started
+## Screens
 
-1. Install dependencies
+- **Home** — hero, supported platforms, benefits, 3-step workflow, before/after, stats
+- **Features** — the 12 features in three groups; tap one for its detail screen
+- **Reviews**, **Pricing** (monthly/annual), **Help** (FAQ and links)
 
-   ```bash
-   npm install
-   ```
+Navigation uses the system tab bar on each platform (`src/app/(tabs)/_layout.tsx`); the web preview
+uses a stand-in bar (`_layout.web.tsx`). Touch feedback, the pricing switch and stack headers follow
+each platform's own conventions.
 
-2. Start the app
+## Run locally
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+npm install
+npx expo start --web     # browser preview
+npx expo start           # scan the QR code with Expo Go on a phone
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Checks
 
-### Other setup steps
+```
+npm run typecheck
+npm run lint
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Cloud builds (EAS)
 
-## Learn more
+Profiles in `eas.json`: `production` (store builds), `preview` (installable Android APK),
+`simulator` (iOS simulator build). Free-plan builds are limited — batch changes, build once per platform.
 
-To learn more about developing your project with Expo, look at the following resources:
+```
+npx eas-cli@latest login
+npx eas-cli@latest build:configure
+npx eas-cli@latest build --profile preview --platform android
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Media
 
-## Join the community
+Nothing is copied from the website. See [MEDIA_CREDITS.md](MEDIA_CREDITS.md).
 
-Join our community of developers creating universal apps.
+## Before a store release
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- FAQ answers in `src/content/site.ts` are drafts; replace with the official wording.
+- App icon and splash are still the Expo template's.
+- `ios.bundleIdentifier` and `android.package` are not set yet.
+- The app needs real in-app functionality to pass App Store / Play review.
