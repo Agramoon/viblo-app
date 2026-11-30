@@ -1,0 +1,111 @@
+# Full UX walkthrough on the iPhone simulator: intro, every tab, a feature page with
+# swipe-back, the FAQ, an in-app browser link, replaying the intro, and a relaunch
+# to check the intro is remembered. Run by .github/workflows/ios-simulator.yml.
+appId: com.viblo.app
+name: Viblo iPhone UX walkthrough
+---
+# ---------- First launch: intro ----------
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Next"
+    timeout: 90000
+- takeScreenshot: 01-intro-page-1
+- swipe:
+    direction: LEFT
+- waitForAnimationToEnd
+- takeScreenshot: 02-intro-page-2-by-swipe
+- tapOn: "Next"
+- waitForAnimationToEnd
+- takeScreenshot: 03-intro-page-3
+- tapOn: "Next"
+- waitForAnimationToEnd
+- takeScreenshot: 04-intro-page-4
+- tapOn: "Get started"
+
+# ---------- Home ----------
+- extendedWaitUntil:
+    visible: "Explore features"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 05-home-top
+- scroll
+- takeScreenshot: 06-home-scroll-1
+- scroll
+- takeScreenshot: 07-home-scroll-2
+- scroll
+- takeScreenshot: 08-home-scroll-3
+- scroll
+- takeScreenshot: 09-home-scroll-4
+- scroll
+- takeScreenshot: 10-home-scroll-5
+- scroll
+- takeScreenshot: 11-home-end
+
+# ---------- Features tab, feature page, swipe back ----------
+- tapOn: "Features"
+- waitForAnimationToEnd
+- takeScreenshot: 12-features-large-title
+- scroll
+- takeScreenshot: 13-features-scrolled-title-collapsed
+- scrollUntilVisible:
+    element: "Auto Clipping"
+    direction: DOWN
+- tapOn: "Auto Clipping"
+- waitForAnimationToEnd
+- takeScreenshot: 14-feature-detail
+- scroll
+- takeScreenshot: 15-feature-detail-scrolled
+- swipe:
+    start: "1%, 50%"
+    end: "85%, 50%"
+    duration: 400
+- waitForAnimationToEnd
+- takeScreenshot: 16-after-swipe-back
+
+# ---------- Reviews tab ----------
+- tapOn: "Reviews"
+- waitForAnimationToEnd
+- takeScreenshot: 17-reviews
+- scroll
+- takeScreenshot: 18-reviews-scrolled
+
+# ---------- Help tab: FAQ, link, replay intro ----------
+- tapOn: "Help"
+- waitForAnimationToEnd
+- takeScreenshot: 19-help
+- tapOn: "Do I need video editing experience.*"
+- waitForAnimationToEnd
+- takeScreenshot: 20-help-faq-open
+- scrollUntilVisible:
+    element: "Show the intro again"
+    direction: DOWN
+- takeScreenshot: 21-help-links
+- tapOn: "Privacy Policy"
+- extendedWaitUntil:
+    visible: "Done"
+    timeout: 20000
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 22-in-app-browser
+- tapOn:
+    text: "Done"
+    optional: true
+- waitForAnimationToEnd
+- tapOn: "Show the intro again"
+- extendedWaitUntil:
+    visible: "Next"
+    timeout: 10000
+- takeScreenshot: 23-intro-replayed
+- tapOn: "Skip.*"
+- waitForAnimationToEnd
+- takeScreenshot: 24-after-skip
+
+# ---------- Relaunch: intro must not show again ----------
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Home"
+    timeout: 60000
+- assertNotVisible: "Get started"
+- takeScreenshot: 25-relaunch-no-intro

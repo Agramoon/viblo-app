@@ -1,0 +1,120 @@
+# Builds the app for the iPhone simulator on a GitHub macOS runner (no Expo account, no EAS
+# build), runs the Maestro UX walkthrough, and uploads a screen recording plus screenshots.
+#
+# Runs only when asked, because macOS minutes are expensive on a private repo:
+#   - Actions tab → "iOS simulator UX test" → Run workflow (once this file is on master), or
+#   - push to v2 with "[ios-sim]" in the commit message.
+name: iOS simulator UX test
+
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: Simulator to use (falls back to iPhone 17 Pro, same 402 × 874 pt screen)
+        default: iPhone 18 Pro
+  push:
+    branches: [v2]
+
+concurrency:
+  group: ios-sim-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios-sim]')
+    runs-on: macos-26
+    timeout-minutes: 75
+    env:
+      DEVICE: ${{ inputs.device || 'iPhone 18 Pro' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Use the newest stable Xcode on the runner
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Generate the native iOS project (expo prebuild)
+        run: npx expo prebuild --platform ios
+
+      - name: Build for the simulator (Release, JS bundled in the app)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -workspace ios/Viblo.xcworkspace \
+            -scheme Viblo \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build | xcbeautify --renderer github-actions
+
+      - name: Boot the simulator
+        run: |
+          RUNTIME=$(xcrun simctl list runtimes iOS -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable']]; print(sorted(r, key=lambda x: [int(p) for p in x['version'].split('.')])[-1]['identifier'])")
+          echo "Newest iOS runtime: $RUNTIME"
+          for NAME in "$DEVICE" "iPhone 18 Pro" "iPhone 17 Pro"; do
+            TYPE=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; n=sys.argv[1]; t=[d['identifier'] for d in json.load(sys.stdin)['devicetypes'] if d['name']==n]; print(t[0] if t else '')" "$NAME")
+            if [ -n "$TYPE" ]; then
+              UDID=$(xcrun simctl create "UX $NAME" "$TYPE" "$RUNTIME") && break
+            fi
+          done
+          [ -n "$UDID" ] || { echo "No iPhone simulator could be created"; xcrun simctl list devicetypes; exit 1; }
+          echo "Simulator: $NAME ($UDID)"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          echo "SIM_NAME=$NAME" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/Viblo.app
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Run the UX walkthrough and record the screen
+        run: |
+          mkdir -p out/screenshots
+          xcrun simctl spawn "$UDID" log stream --style compact --predicate 'process == "Viblo"' > out/app.log 2>&1 &
+          LOG_PID=$!
+          xcrun simctl io "$UDID" recordVideo --codec=h264 --force out/ux-walkthrough.mp4 &
+          REC_PID=$!
+          sleep 3
+          cd out/screenshots
+          set +e
+          maestro --device "$UDID" test --format junit --output ../maestro-report.xml --test-output-dir ../maestro ../../.maestro/ios-ux.yaml
+          RESULT=$?
+          set -e
+          cd ../..
+          sleep 2
+          kill -INT $REC_PID; wait $REC_PID || true
+          kill $LOG_PID || true
+          find out/maestro -name '*.png' -exec cp {} out/screenshots/ \; 2>/dev/null || true
+          echo "Simulator used: $SIM_NAME" > out/device.txt
+          xcrun simctl list devices "$UDID" >> out/device.txt
+          exit $RESULT
+
+      - name: Upload video, screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ux-${{ github.run_number }}
+          path: out/
+          retention-days: 14
