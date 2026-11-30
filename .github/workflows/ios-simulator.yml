@@ -22,12 +22,9 @@ concurrency:
 jobs:
   ios:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios-sim]')
-    # Two Mac queues (Apple chip and Intel) so a capacity shortage on one does not block the test.
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-15, macos-15-intel]
-    runs-on: ${{ matrix.runner }}
+    # Expo SDK 58 needs Xcode 27, which GitHub ships only on the xcode-27 image (macOS 27, Apple
+    # chip). That image also has the iPhone 18 Pro simulator. macos-15/26 stop at Xcode 26.x.
+    runs-on: xcode-27
     timeout-minutes: 75
     env:
       DEVICE: ${{ inputs.device || 'iPhone 18 Pro' }}
@@ -44,11 +41,9 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Use the newest stable Xcode on the runner
+      - name: Show the Xcode in use (the image default)
         run: |
-          XCODE=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)
-          echo "Using $XCODE"
-          sudo xcode-select -s "$XCODE"
+          xcode-select -p
           xcodebuild -version
 
       - name: Install npm packages
@@ -120,6 +115,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-ux-${{ matrix.runner }}-${{ github.run_number }}
+          name: ios-ux-${{ github.run_number }}
           path: out/
           retention-days: 14
