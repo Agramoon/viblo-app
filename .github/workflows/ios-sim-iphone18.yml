@@ -1,0 +1,15 @@
+# Apple-chip Mac with Xcode 27 and the iPhone 18 Pro simulator: fast, but GitHub often cannot give it a machine this month.
+# Runs on a push to v2 whose commit message contains "[ios-sim]" or "[ios18]", or when re-run.
+name: iPhone 18 Pro simulator test (Apple chip)
+
+on:
+  push:
+    branches: [v2]
+
+jobs:
+  test:
+    if: contains(github.event.head_commit.message, '[ios-sim]') || contains(github.event.head_commit.message, '[ios18]')
+    uses: ./.github/workflows/ios-simulator.yml
+    with:
+      runner: xcode-27
+      device: iPhone 18 Pro

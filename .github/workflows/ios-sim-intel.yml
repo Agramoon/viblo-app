@@ -1,0 +1,15 @@
+# Intel Mac with Xcode 26.6 and the iPhone 17 Pro simulator (same 402 x 874 pt screen): always available, but slow.
+# Runs on a push to v2 whose commit message contains "[ios-sim]" or "[ios-intel]", or when re-run.
+name: iPhone simulator test (Intel)
+
+on:
+  push:
+    branches: [v2]
+
+jobs:
+  test:
+    if: contains(github.event.head_commit.message, '[ios-sim]') || contains(github.event.head_commit.message, '[ios-intel]')
+    uses: ./.github/workflows/ios-simulator.yml
+    with:
+      runner: macos-26-intel
+      device: iPhone 17 Pro

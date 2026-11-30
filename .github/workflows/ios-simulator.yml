@@ -1,38 +1,30 @@
-# Builds the app for the iPhone simulator on a GitHub macOS runner (no Expo account, no EAS
+# Reusable job: builds the app for the iPhone simulator on a GitHub Mac (no Expo account, no EAS
 # build), runs the Maestro UX walkthrough, and uploads a screen recording plus screenshots.
-#
-# Runs only when asked, because macOS minutes are expensive on a private repo:
-#   - Actions tab → "iOS simulator UX test" → Run workflow (once this file is on master), or
-#   - push to v2 with "[ios-sim]" in the commit message.
-name: iOS simulator UX test
+# Called by ios-sim-iphone18.yml (Apple chip, Xcode 27, iPhone 18 Pro) and ios-sim-intel.yml
+# (Intel, Xcode 26.6, iPhone 17 Pro). Each is its own workflow, so a job that GitHub never starts
+# can be re-run without waiting for the other one to finish.
+name: iOS simulator UX test (shared)
 
 on:
-  workflow_dispatch:
+  workflow_call:
     inputs:
+      runner:
+        type: string
+        required: true
       device:
-        description: "Simulator to use (falls back to iPhone 17 Pro, then 16 Pro, all 402 × 874 pt)"
+        type: string
         default: iPhone 18 Pro
-  push:
-    branches: [v2]
 
 jobs:
   ios:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios-sim]')
-    # Job-level, so an ordinary push (job skipped) never cancels a test that is running.
+    # Job-level, so an ordinary push never cancels a test that is running.
     concurrency:
-      group: ios-sim-${{ github.ref }}-${{ matrix.runner }}
+      group: ios-sim-${{ github.ref }}-${{ inputs.runner }}
       cancel-in-progress: true
-    # Expo SDK 58 is built for Xcode 27, which GitHub ships only on the xcode-27 image (macOS 27,
-    # Apple chip, with the iPhone 18 Pro simulator). Apple-chip queues are often full, so an Intel
-    # Mac with Xcode 26.6 runs alongside; it may fail to build Expo's ExpoModulesJSI.
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [xcode-27, macos-26-intel]
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 100
     env:
-      DEVICE: ${{ inputs.device || 'iPhone 18 Pro' }}
+      DEVICE: ${{ inputs.device }}
     steps:
       - uses: actions/checkout@v4
 
@@ -68,7 +60,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: app-cache
-          key: ios-sim-app-${{ matrix.runner }}-${{ env.FP }}
+          key: ios-sim-app-${{ inputs.runner }}-${{ env.FP }}
 
       - name: Generate the native iOS project (expo prebuild)
         if: steps.app-cache.outputs.cache-hit != 'true'
@@ -95,7 +87,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: app-cache
-          key: ios-sim-app-${{ matrix.runner }}-${{ env.FP }}
+          key: ios-sim-app-${{ inputs.runner }}-${{ env.FP }}
 
       - name: Put the current JavaScript into the reused app
         if: steps.app-cache.outputs.cache-hit == 'true'
@@ -161,6 +153,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-ux-${{ matrix.runner }}-${{ github.run_number }}
+          name: ios-ux-${{ inputs.runner }}-${{ github.run_number }}
           path: out/
           retention-days: 14
