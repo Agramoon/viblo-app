@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       device:
-        description: Simulator to use (falls back to iPhone 17 Pro, same 402 × 874 pt screen)
+        description: Simulator to use (falls back to iPhone 17 Pro, then 16 Pro: same 402 × 874 pt screen)
         default: iPhone 18 Pro
   push:
     branches: [v2]
@@ -22,7 +22,7 @@ concurrency:
 jobs:
   ios:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios-sim]')
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 75
     env:
       DEVICE: ${{ inputs.device || 'iPhone 18 Pro' }}
@@ -69,7 +69,7 @@ jobs:
         run: |
           RUNTIME=$(xcrun simctl list runtimes iOS -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable']]; print(sorted(r, key=lambda x: [int(p) for p in x['version'].split('.')])[-1]['identifier'])")
           echo "Newest iOS runtime: $RUNTIME"
-          for NAME in "$DEVICE" "iPhone 18 Pro" "iPhone 17 Pro"; do
+          for NAME in "$DEVICE" "iPhone 18 Pro" "iPhone 17 Pro" "iPhone 16 Pro"; do
             TYPE=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; n=sys.argv[1]; t=[d['identifier'] for d in json.load(sys.stdin)['devicetypes'] if d['name']==n]; print(t[0] if t else '')" "$NAME")
             if [ -n "$TYPE" ]; then
               UDID=$(xcrun simctl create "UX $NAME" "$TYPE" "$RUNTIME") && break
