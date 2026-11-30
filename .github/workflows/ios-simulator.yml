@@ -1,8 +1,8 @@
 # Reusable job: builds the app for the iPhone simulator on a GitHub Mac (no Expo account, no EAS
 # build), runs the Maestro UX walkthrough, and uploads a screen recording plus screenshots.
-# Called by ios-sim-iphone18.yml (Apple chip, Xcode 27, iPhone 18 Pro) and ios-sim-intel.yml
-# (Intel, Xcode 26.6, iPhone 17 Pro). Each is its own workflow, so a job that GitHub never starts
-# can be re-run without waiting for the other one to finish.
+# Called by ios-sim-iphone18.yml (Apple chip, Xcode 27, iPhone 18 Pro). The free Intel Macs were
+# dropped: their simulator has no graphics chip, so every tap took 20-40 s. Its own workflow, so a
+# run GitHub never starts can be re-run on its own.
 name: iOS simulator UX test (shared)
 
 on:
