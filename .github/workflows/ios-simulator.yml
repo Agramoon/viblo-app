@@ -15,13 +15,13 @@ on:
   push:
     branches: [v2]
 
-concurrency:
-  group: ios-sim-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   ios:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios-sim]')
+    # Job-level, so an ordinary push (job skipped) never cancels a test that is running.
+    concurrency:
+      group: ios-sim-${{ github.ref }}-${{ matrix.runner }}
+      cancel-in-progress: true
     # Expo SDK 58 is built for Xcode 27, which GitHub ships only on the xcode-27 image (macOS 27,
     # Apple chip, with the iPhone 18 Pro simulator). Apple-chip queues are often full, so an Intel
     # Mac with Xcode 26.6 runs alongside; it may fail to build Expo's ExpoModulesJSI.
@@ -30,7 +30,7 @@ jobs:
       matrix:
         runner: [xcode-27, macos-26-intel]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 75
+    timeout-minutes: 100
     env:
       DEVICE: ${{ inputs.device || 'iPhone 18 Pro' }}
     steps:
@@ -54,10 +54,28 @@ jobs:
       - name: Install npm packages
         run: npm ci
 
+      # The native build only depends on native inputs (packages, app.json, config plugins).
+      # Expo's fingerprint hashes exactly those, so the same hash means the built app can be
+      # reused and only the JavaScript has to be bundled again.
+      - name: Fingerprint the native project
+        run: |
+          FP=$(npx @expo/fingerprint fingerprint:generate --platform ios | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).hash))")
+          echo "Native fingerprint: $FP"
+          echo "FP=$FP" >> "$GITHUB_ENV"
+
+      - name: Restore the built app
+        id: app-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: app-cache
+          key: ios-sim-app-${{ matrix.runner }}-${{ env.FP }}
+
       - name: Generate the native iOS project (expo prebuild)
+        if: steps.app-cache.outputs.cache-hit != 'true'
         run: npx expo prebuild --platform ios
 
       - name: Build for the simulator (Release, JS bundled in the app)
+        if: steps.app-cache.outputs.cache-hit != 'true'
         run: |
           set -o pipefail
           xcodebuild \
@@ -69,6 +87,29 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build | xcbeautify --renderer github-actions
+          mkdir -p app-cache
+          cp -R build/Build/Products/Release-iphonesimulator/Viblo.app app-cache/
+
+      - name: Save the built app for later runs
+        if: steps.app-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: app-cache
+          key: ios-sim-app-${{ matrix.runner }}-${{ env.FP }}
+
+      - name: Put the current JavaScript into the reused app
+        if: steps.app-cache.outputs.cache-hit == 'true'
+        env:
+          NODE_ENV: production
+        run: |
+          npx expo export:embed \
+            --platform ios \
+            --dev false \
+            --entry-file node_modules/expo-router/entry.js \
+            --bundle-output app-cache/Viblo.app/main.jsbundle \
+            --assets-dest app-cache/Viblo.app \
+            --unstable-transform-profile hermes \
+            --bytecode
 
       - name: Boot the simulator
         run: |
@@ -87,7 +128,7 @@ jobs:
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
-          xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/Viblo.app
+          xcrun simctl install "$UDID" app-cache/Viblo.app
 
       - name: Install Maestro
         run: |

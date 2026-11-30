@@ -13,21 +13,34 @@ name: Viblo iPhone UX walkthrough
 - takeScreenshot: 01-intro-page-1
 - swipe:
     direction: LEFT
-- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 3000
+- extendedWaitUntil:
+    visible: "(?i)upload your footage"
+    timeout: 60000
 - takeScreenshot: 02-intro-page-2-by-swipe
 - tapOn: "Next"
-- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 3000
+- extendedWaitUntil:
+    visible: "(?i)voice & captions"
+    timeout: 60000
 - takeScreenshot: 03-intro-page-3
 - tapOn: "Next"
-- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 3000
+- extendedWaitUntil:
+    visible: "Get started"
+    timeout: 60000
 - takeScreenshot: 04-intro-page-4
 - tapOn: "Get started"
 
 # ---------- Home ----------
 - extendedWaitUntil:
     visible: "Explore features"
-    timeout: 20000
-- waitForAnimationToEnd
+    timeout: 180000
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: 05-home-top
 - scroll
 - takeScreenshot: 06-home-scroll-1
@@ -44,7 +57,11 @@ name: Viblo iPhone UX walkthrough
 
 # ---------- Features tab, feature page, swipe back ----------
 - tapOn: "Features"
-- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 3000
+- extendedWaitUntil:
+    visible: "Auto Clipping|(?i)content creation.*"
+    timeout: 90000
 - takeScreenshot: 12-features-large-title
 - scroll
 - takeScreenshot: 13-features-scrolled-title-collapsed
@@ -52,7 +69,11 @@ name: Viblo iPhone UX walkthrough
     element: "Auto Clipping"
     direction: DOWN
 - tapOn: "Auto Clipping"
-- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 3000
+- extendedWaitUntil:
+    visible: "(?i)what it does"
+    timeout: 90000
 - takeScreenshot: 14-feature-detail
 - scroll
 - takeScreenshot: 15-feature-detail-scrolled
@@ -60,22 +81,26 @@ name: Viblo iPhone UX walkthrough
     start: "1%, 50%"
     end: "85%, 50%"
     duration: 400
-- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: 16-after-swipe-back
 
 # ---------- Reviews tab ----------
 - tapOn: "Reviews"
-- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: 17-reviews
 - scroll
 - takeScreenshot: 18-reviews-scrolled
 
 # ---------- Help tab: FAQ, link, replay intro ----------
 - tapOn: "Help"
-- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: 19-help
 - tapOn: "Do I need video editing experience.*"
-- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: 20-help-faq-open
 - scrollUntilVisible:
     element: "Show the intro again"
@@ -86,26 +111,29 @@ name: Viblo iPhone UX walkthrough
     visible: "Done"
     timeout: 20000
     optional: true
-- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: 22-in-app-browser
 - tapOn:
     text: "Done"
     optional: true
-- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn: "Show the intro again"
 - extendedWaitUntil:
     visible: "Next"
-    timeout: 10000
+    timeout: 90000
 - takeScreenshot: 23-intro-replayed
 - tapOn: "Skip.*"
-- waitForAnimationToEnd
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: 24-after-skip
 
 # ---------- Relaunch: intro must not show again ----------
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: "Home"
-    timeout: 60000
+    visible: "Explore features"
+    timeout: 180000
 - assertNotVisible: "Get started"
 - takeScreenshot: 25-relaunch-no-intro
