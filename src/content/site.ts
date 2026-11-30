@@ -229,15 +229,22 @@ export const testimonials = [
  * written from facts stated elsewhere on it. Replace them with the official wording.
  */
 export const faqs = [
-  { q: 'Do I need video editing experience?', a: 'No. Upload footage or paste a script and the AI handles cutting, captions, voice and pacing. The timeline is there when you want finer control.' },
-  { q: 'How long does it take to create a video?', a: 'Most short videos go from idea to export in a few minutes.' },
-  { q: 'Can I create videos without being on camera?', a: 'Yes. Build videos from scripts, prompts, AI voiceovers and generated footage without showing your face.' },
-  { q: 'Which platforms does this work for?', a: 'Exports are ready for YouTube Shorts, Instagram Reels and TikTok.' },
-  { q: 'What makes this different from other video editing tools?', a: 'It is built only for short-form video: auto-clipping, AI voice, captions, split-screen layouts and a timeline in one place.' },
-  { q: 'How does AI Voiceover work?', a: 'Type or paste your script, pick one of 35+ AI voices, and narration is generated and synced to your video.' },
-  { q: 'Can AI generate scripts for my videos, or do I have to write my own?', a: 'Either. Start from your own script, or start from a prompt and edit what comes back.' },
-  { q: 'Do I own the videos I create?', a: 'Draft answer — confirm with Viblo’s Terms of Use before release.' },
-  { q: 'Is there customer support if I need help?', a: 'Yes. Reach the team from the Support page.' },
+  // Word for word from the FAQ on viblo.ai, in the site's order. Left out (no prices or plans in the
+  // app): the video-limit question and both subscription-cancel questions, and the "Pro Plan" line
+  // of the support answer.
+  { q: 'Do I need video editing experience?', a: 'No. This platform is designed for anyone, from beginners to professionals. AI automates everything, so you can create high-quality content without prior editing skills.' },
+  { q: 'How long does it take to create a video?', a: 'Most users generate fully-edited, ready-to-post videos in minutes—from idea to final cut.' },
+  { q: 'Can I create videos without being on camera?', a: 'Yes. Viblo generates voiceovers, visuals, and captions with AI — so you can create professional videos without recording yourself.' },
+  { q: 'Which platforms does this work for?', a: 'This tool is optimized for TikTok, Instagram Reels, YouTube Shorts, and Facebook, ensuring your videos perform well across all major platforms.' },
+  { q: 'Is this tool easy to use, even if I have no video editing experience?', a: 'Yes, the platform is designed for anyone, whether you’re a complete beginner or an experienced content creator. The AI automates the entire process, from generating ideas and scripts to editing and formatting, so you can create professional-quality videos without any prior technical skills.' },
+  { q: 'How long does it take to create a video?', a: 'Most users generate fully edited, ready-to-post videos in just a few minutes. The AI handles the entire workflow, allowing you to produce content faster than ever before. Instead of spending hours on editing, scripting, and voiceovers, you can have a high-quality video done in minutes.' },
+  { q: 'What makes this different from other video editing tools?', a: 'Traditional video editing software requires manual effort, technical skills, and time-consuming work. This AI-powered platform eliminates the need for manual editing by automating the process, from script generation to voiceovers, auto-editing, and thumbnail creation. Instead of working with complex tools, you simply enter an idea, and the AI takes care of the rest.' },
+  { q: 'Can I create videos without showing my face?', a: 'Yes. Viblo supports script-based, voiceover-driven, and AI-generated video formats — ideal for educational content, explainer videos, product reviews, and anyone who prefers to create without recording themselves.' },
+  { q: 'How does AI Voiceover work?', a: 'AI Voiceover allows you to generate natural, human-like voiceovers instantly using a library of AI-generated voices — no recording equipment or microphone needed.' },
+  { q: 'Does this tool work for TikTok, Instagram Reels, and YouTube Shorts?', a: 'Yes, the AI automatically formats and optimizes your videos for TikTok, Instagram Reels, YouTube Shorts, and Facebook, ensuring that your content is structured to perform well across all major short-form platforms.' },
+  { q: 'Do I own the videos I create?', a: 'Yes, every video you create using the platform is entirely yours. You have full ownership and rights to use, distribute, and your content however you choose.' },
+  { q: 'Can AI generate scripts for my videos, or do I have to write my own?', a: 'The platform includes an AI Ideation Generator and Script Enhancer, allowing you to either generate full video scripts based on trending topics and audience engagement or refine your existing ideas with AI-powered writing assistance.' },
+  { q: 'Is there customer support if I need help?', a: 'Yes, all users have access to help resources, guides, and FAQs.' },
 ];
 
 export const links = {

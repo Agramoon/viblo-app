@@ -23,7 +23,8 @@ export default function HelpScreen() {
           {faqs.map((f, i) => {
             const expanded = open === i;
             return (
-              <View key={f.q}>
+              // The site asks "How long does it take to create a video?" twice, so key by position.
+              <View key={i}>
                 {i > 0 ? <View style={styles.sep} /> : null}
                 <Tap
                   onPress={() => toggle(i)}
