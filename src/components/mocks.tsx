@@ -17,6 +17,18 @@ export function Photo({ name, style }: { name: PhotoKey; style?: StyleProp<ViewS
 }
 
 /** A phone outline with footage inside, like the site's product shots. */
+/**
+ * Font size for a mock caption so its longest word fits on one line. Without this, iOS breaks
+ * long words inside narrow phones ("COMMENT / ARY"). Bold uppercase Bricolage runs about
+ * 0.72 em per letter; the room left is the phone width minus the caption insets and padding.
+ */
+function captionSize(caption: string, phoneWidth: number) {
+  const longest = Math.max(...caption.split(/\s+/).map((w) => w.length));
+  const room = phoneWidth - 12 - 12 - 6;
+  const fontSize = Math.max(7, Math.min(11, room / (longest * 0.72)));
+  return { fontSize, lineHeight: Math.round(fontSize * 1.27) };
+}
+
 export function PhoneMock({
   children,
   caption,
@@ -34,7 +46,7 @@ export function PhoneMock({
         {children}
         {caption ? (
           <View style={styles.captionWrap}>
-            <Text style={styles.caption}>{caption}</Text>
+            <Text style={[styles.caption, captionSize(caption, width)]}>{caption}</Text>
           </View>
         ) : null}
       </View>

@@ -60,15 +60,16 @@ name: Viblo iPhone UX walkthrough
 - waitForAnimationToEnd:
     timeout: 3000
 - extendedWaitUntil:
-    visible: "Auto Clipping|(?i)content creation.*"
+    visible: "(?i)content creation.*"
     timeout: 90000
 - takeScreenshot: 12-features-large-title
 - scroll
 - takeScreenshot: 13-features-scrolled-title-collapsed
+# On iOS a tappable card reads as one label ("Auto Clipping, Cut long videos..."), so match the start.
 - scrollUntilVisible:
-    element: "Auto Clipping"
+    element: "Auto Clipping.*"
     direction: DOWN
-- tapOn: "Auto Clipping"
+- tapOn: "Auto Clipping.*"
 - waitForAnimationToEnd:
     timeout: 3000
 - extendedWaitUntil:
