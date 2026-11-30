@@ -22,7 +22,12 @@ concurrency:
 jobs:
   ios:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios-sim]')
-    runs-on: macos-15
+    # Two Mac queues (Apple chip and Intel) so a capacity shortage on one does not block the test.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 75
     env:
       DEVICE: ${{ inputs.device || 'iPhone 18 Pro' }}
@@ -115,6 +120,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-ux-${{ github.run_number }}
+          name: ios-ux-${{ matrix.runner }}-${{ github.run_number }}
           path: out/
           retention-days: 14
