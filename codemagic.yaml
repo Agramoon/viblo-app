@@ -2,8 +2,8 @@
 # simulator on an Apple M2 Mac with Xcode 27, runs the Maestro UX walkthrough on an iPhone 18 Pro
 # simulator, and keeps a screen recording, screenshots and logs as build artifacts.
 #
-# Starts on a push to v2 that changes the app or the test. Put [skip ci] in a commit message to
-# skip a build. The built app is cached: when Expo's native fingerprint is unchanged, only the
+# Starts on every push to v2. Put [skip ci] in a commit message to skip a build (for example a
+# change to docs only). The built app is cached: when Expo's native fingerprint is unchanged, only the
 # JavaScript is bundled again, so most runs skip the long Xcode build.
 workflows:
   ios-sim-ux:
@@ -26,16 +26,6 @@ workflows:
         - pattern: v2
           include: true
       cancel_previous_builds: true
-    when:
-      changeset:
-        includes:
-          - src/
-          - assets/
-          - .maestro/
-          - app.json
-          - package.json
-          - package-lock.json
-          - codemagic.yaml
     scripts:
       - name: Install npm packages
         script: |
