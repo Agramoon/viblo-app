@@ -1,8 +1,7 @@
-import { Platform } from 'react-native';
-
-/** Palette and type taken from the landing page's computed styles. */
+/** Palette and type taken from the viblo.ai landing page's computed styles. */
 export const Colors = {
   bg: '#F3F3F5',
+  heroTop: '#E9EEFF',
   card: '#FFFFFF',
   ink: '#0F0F11',
   ink70: 'rgba(15,15,17,0.7)',
@@ -18,13 +17,12 @@ export const Colors = {
   dash: 'rgba(15,15,17,0.22)',
   star: '#FFB800',
   bad: '#E5484D',
-  good: '#1E9E5A',
 } as const;
 
 export const Gradient = {
   button: [Colors.blueDeep, Colors.blueLight] as const,
   sky: [Colors.sky, Colors.blueLight] as const,
-  hero: ['#E9EEFF', Colors.bg] as const,
+  hero: [Colors.heroTop, Colors.bg] as const,
 };
 
 export const Fonts = {
@@ -36,11 +34,28 @@ export const Fonts = {
 
 export const Spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 56 } as const;
 
-export const Radius = { card: 16, tile: 12, pill: 50 } as const;
+export const Radius = { card: 18, tile: 12, pill: 50 } as const;
 
-export const MaxContentWidth = 520;
+/**
+ * Design target: iPhone 18 Pro, portrait.
+ * 402 × 874 pt @3x (2622 × 1206 px, Apple spec page). Safe areas 62 / 34 pt are third-party
+ * figures (screens.guide) and match the iPhone 17 Pro. Island width is an estimate from a
+ * pre-launch measurement (13.49 mm at 460 ppi); its height is assumed unchanged from the 17 Pro.
+ * Used only to draw the web preview frame — native builds read the real values from the device.
+ */
+export const Device = {
+  name: 'iPhone 18 Pro',
+  width: 402,
+  height: 874,
+  insetTop: 62,
+  insetBottom: 34,
+  islandWidth: 81,
+  islandHeight: 37,
+  islandTop: 11,
+  cornerRadius: 55,
+} as const;
 
-/** Space the tab bar covers at the bottom of a scroll view on each platform. */
-export const TabBarInset = Platform.select({ ios: 96, android: 24, default: 112 });
+/** Height of the floating tab bar drawn in the web preview (iOS draws its own). */
+export const WebTabBarHeight = 64;
 
 export const SITE_URL = 'https://viblo.ai';

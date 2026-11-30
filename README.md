@@ -3,15 +3,23 @@
 Native iOS and Android app built with Expo SDK 58, Expo Router and TypeScript — one codebase,
 rebuilt from the viblo.ai landing page (same colours, type and sections) as native screens.
 
+## App rules
+
+No log in, no sign up, no prices — no such screens, buttons, links or copy. Onboarding on first launch
+(4 pages, skippable, remembered). Designed for iPhone 18 Pro (402 × 874 pt, safe areas 62 / 34 pt).
+Only CC0 / public-domain or AI-generated media.
+
 ## Screens
 
-- **Home** — hero, supported platforms, benefits, 3-step workflow, before/after, stats
-- **Features** — the 12 features in three groups; tap one for its detail screen
-- **Reviews**, **Pricing** (monthly/annual), **Help** (FAQ and links)
+- **Onboarding** — first launch only; replay it from Help → Show the intro again
+- **Home** — hero, platforms, benefits, 3-step workflow, feature carousel, before/after, creator reviews, stats
+- **Features** — 12 features in three groups; tap one for its detail screen (pushed inside the tab, swipe back)
+- **Reviews** — creator testimonials
+- **Help** — FAQ, links to viblo.ai pages, app intro and version
 
-Navigation uses the system tab bar on each platform (`src/app/(tabs)/_layout.tsx`); the web preview
-uses a stand-in bar (`_layout.web.tsx`). Touch feedback, the pricing switch and stack headers follow
-each platform's own conventions.
+iOS uses the system tab bar, large titles that collapse on scroll, swipe-back and haptics. The web preview
+draws the app inside an iPhone 18 Pro frame at exact size (`src/components/device-frame.web.tsx`) with a
+stand-in tab bar (`src/app/(tabs)/_layout.web.tsx`).
 
 ## Run locally
 
@@ -48,4 +56,4 @@ Nothing is copied from the website. See [MEDIA_CREDITS.md](MEDIA_CREDITS.md).
 - FAQ answers in `src/content/site.ts` are drafts; replace with the official wording.
 - App icon and splash are still the Expo template's.
 - `ios.bundleIdentifier` and `android.package` are not set yet.
-- The app needs real in-app functionality to pass App Store / Play review.
+- The app is a feature showcase with no in-app tools; App Store review may reject that under guideline 4.2.

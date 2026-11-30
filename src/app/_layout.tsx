@@ -8,7 +8,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
-import { Colors, Fonts } from '@/constants/theme';
+import { DeviceFrame } from '@/components/device-frame';
+import { Colors } from '@/constants/theme';
+import { OnboardingProvider, useOnboarding } from '@/lib/onboarding';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -18,31 +20,45 @@ const theme = {
 };
 
 export default function RootLayout() {
-  const [loaded, error] = useFonts({
+  return (
+    <OnboardingProvider>
+      <Root />
+    </OnboardingProvider>
+  );
+}
+
+function Root() {
+  const [fontsLoaded, fontError] = useFonts({
     BricolageGrotesque_400Regular,
     BricolageGrotesque_500Medium,
     BricolageGrotesque_600SemiBold,
     BricolageGrotesque_700Bold,
   });
+  const { done } = useOnboarding();
+  const ready = (fontsLoaded || !!fontError) && done !== null;
 
   useEffect(() => {
-    if (loaded || error) SplashScreen.hideAsync();
-  }, [loaded, error]);
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
 
-  if (!loaded && !error) return null;
+  // The splash screen stays up until fonts and the saved onboarding flag are loaded,
+  // so the wrong first screen never flashes.
+  if (!ready) return null;
 
   return (
     <ThemeProvider value={theme}>
-      <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          contentStyle: { backgroundColor: Colors.bg },
-          headerTintColor: Colors.blueDeep,
-          headerTitleStyle: { fontFamily: Fonts.semibold, color: Colors.ink },
-        }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Viblo' }} />
-        <Stack.Screen name="feature/[slug]" options={{ title: '' }} />
-      </Stack>
+      <DeviceFrame>
+        <StatusBar style="dark" />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.bg } }}>
+          {/* First launch: onboarding only. Once finished it is remembered and never shown again. */}
+          <Stack.Protected guard={!done}>
+            <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
+          </Stack.Protected>
+          <Stack.Protected guard={!!done}>
+            <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+          </Stack.Protected>
+        </Stack>
+      </DeviceFrame>
     </ThemeProvider>
   );
 }

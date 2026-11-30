@@ -1,8 +1,9 @@
 # Media credits
 
 No image or video in this app was taken from viblo.ai. Every file in `assets/media/` is listed here.
-All photos were downloaded from Wikimedia Commons (640px-wide renditions, re-encoded at 720px) and are
-CC0 or public domain, so no attribution is legally required; it is recorded anyway.
+All photos were downloaded from Wikimedia Commons and are CC0 or public domain, so no attribution is
+legally required; it is recorded anyway. Photos in `assets/media/` are 640px-wide renditions re-encoded at
+720px; photos in `assets/media/onboarding/` are 960px-wide renditions.
 
 | File | Original title | Licence | Author | Source |
 | --- | --- | --- | --- | --- |
@@ -16,11 +17,17 @@ CC0 or public domain, so no attribution is legally required; it is recorded anyw
 | `studio-mic.jpg` | Music-technology-guitar-microphone-studio-amplifier (pxhere 846852) | CC0 | rafabendo | https://commons.wikimedia.org/wiki/File:Music-technology-guitar-microphone-studio-amplifier-846852-pxhere.jpg |
 | `surf-tube.jpg` | Surfer under a wave (Unsplash) | CC0 | Jeremy Bishop | https://commons.wikimedia.org/wiki/File:Surfer_under_a_wave_(Unsplash).jpg |
 | `surf-wave.jpg` | Surfer surfing the wave (Unsplash) | CC0 | Austin Neill | https://commons.wikimedia.org/wiki/File:Surfer_surfing_the_wave_(Unsplash).jpg |
+| `onboarding/onboard-film.jpg` | Woman shooting ocean sunset (Unsplash) | CC0 | Ben White | https://commons.wikimedia.org/wiki/File:Woman_shooting_ocean_sunset_(Unsplash).jpg |
+| `onboarding/onboard-edit.jpg` | Editing with a View (Unsplash) | CC0 | Avi Richards | https://commons.wikimedia.org/wiki/File:Editing_with_a_View_(Unsplash).jpg |
+| `onboarding/onboard-voice.jpg` | Headphone Microphone Madrid (Unsplash) | CC0 | WillSpirit SBLN | https://commons.wikimedia.org/wiki/File:Headphone_Microphone_Madrid_(Unsplash).jpg |
+| `onboarding/onboard-reach.jpg` | Concert crowd (Unsplash) | CC0 | Hannah Rodrigo | https://commons.wikimedia.org/wiki/File:Concert_crowd_(Unsplash).jpg |
 | `montage.mp4` | — | Derived from the above | Made for this project with ffmpeg from `surf-wave`, `skate-street`, `lake-sunset` and `surf-tube` | — |
 
-Other visuals (logo wordmark, phone frames, prompt box, timeline, waveform, icons) are drawn in code.
+Other visuals (logo wordmark, phone frames, prompt box, timeline, waveform, device frame, status bar) are
+drawn in code. Tab icons are SF Symbols on iOS and Material Symbols on Android and web, from the system or
+`expo-symbols`.
 
 Font: Bricolage Grotesque, SIL Open Font License 1.1, via `@expo-google-fonts/bricolage-grotesque`.
 
-Licences were read from each file's Commons page metadata on 2026-11-26. Re-check a file's page before
+Licences were read from each file's Commons page metadata on 2026-11-26 (onboarding photos on 2026-11-30). Re-check a file's page before
 adding new media or if a page's licence statement changes.
