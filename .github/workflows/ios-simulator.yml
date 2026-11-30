@@ -22,9 +22,14 @@ concurrency:
 jobs:
   ios:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios-sim]')
-    # Expo SDK 58 needs Xcode 27, which GitHub ships only on the xcode-27 image (macOS 27, Apple
-    # chip). That image also has the iPhone 18 Pro simulator. macos-15/26 stop at Xcode 26.x.
-    runs-on: xcode-27
+    # Expo SDK 58 is built for Xcode 27, which GitHub ships only on the xcode-27 image (macOS 27,
+    # Apple chip, with the iPhone 18 Pro simulator). Apple-chip queues are often full, so an Intel
+    # Mac with Xcode 26.6 runs alongside; it may fail to build Expo's ExpoModulesJSI.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [xcode-27, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 75
     env:
       DEVICE: ${{ inputs.device || 'iPhone 18 Pro' }}
@@ -115,6 +120,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-ux-${{ github.run_number }}
+          name: ios-ux-${{ matrix.runner }}-${{ github.run_number }}
           path: out/
           retention-days: 14
