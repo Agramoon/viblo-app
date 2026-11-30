@@ -75,18 +75,13 @@ workflows:
 
       - name: Boot the iPhone 18 Pro simulator
         script: |
-          set -e
-          RUNTIME=$(xcrun simctl list runtimes iOS -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable']]; print(sorted(r, key=lambda x: [int(p) for p in x['version'].split('.')])[-1]['identifier'])")
-          echo "Newest iOS runtime: $RUNTIME"
-          for NAME in "$DEVICE" "iPhone 18 Pro" "iPhone 17 Pro"; do
-            TYPE=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys; n=sys.argv[1]; t=[d['identifier'] for d in json.load(sys.stdin)['devicetypes'] if d['name']==n]; print(t[0] if t else '')" "$NAME")
-            if [ -n "$TYPE" ]; then UDID=$(xcrun simctl create "UX $NAME" "$TYPE" "$RUNTIME") && break; fi
-          done
-          [ -n "$UDID" ] || { echo "No iPhone simulator could be created"; exit 1; }
-          echo "Simulator: $NAME ($UDID)"
+          set -eo pipefail
+          python3 scripts/pick-simulator.py > sim.env
+          cat sim.env
+          . ./sim.env
           echo "UDID=$UDID" >> $CM_ENV
-          echo "SIM_NAME=$NAME" >> $CM_ENV
-          xcrun simctl boot "$UDID"
+          echo "SIM_NAME=$SIM_NAME" >> $CM_ENV
+          xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
           xcrun simctl install "$UDID" app-cache/Viblo.app
