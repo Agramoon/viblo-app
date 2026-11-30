@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       device:
-        description: Simulator to use (falls back to iPhone 17 Pro, then 16 Pro: same 402 × 874 pt screen)
+        description: "Simulator to use (falls back to iPhone 17 Pro, then 16 Pro, all 402 × 874 pt)"
         default: iPhone 18 Pro
   push:
     branches: [v2]
