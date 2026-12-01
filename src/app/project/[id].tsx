@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Keyboard, StyleSheet, Text, TextInput, View, type LayoutChangeEvent } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ExportSheet } from '@/components/editor/export-sheet';
@@ -21,7 +22,7 @@ const TICK_MS = 100;
 const STEP = 0.5;
 
 export default function EditorScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, fresh } = useLocalSearchParams<{ id: string; fresh?: string }>();
   const project = useProject(id);
   const { projects, update: updateProject } = useProjects();
   const insets = useSafeAreaInsets();
@@ -40,6 +41,25 @@ export default function EditorScreen() {
     },
     [id, updateProject],
   );
+
+  // A video Viblo just built plays once on arrival, so the result is the first thing seen and heard.
+  const [hint, setHint] = useState(false);
+  const arrived = useRef(false);
+  useEffect(() => {
+    if (arrived.current || fresh !== '1' || !project) return;
+    arrived.current = true;
+    const tool = getTool(project.tool);
+    if (!tool?.stages.length || tool.openPanel === 'insights' || !project.segments.length) return;
+    const start = setTimeout(() => {
+      setPlaying(true);
+      setHint(true);
+    }, 450);
+    const hide = setTimeout(() => setHint(false), 6500);
+    return () => {
+      clearTimeout(start);
+      clearTimeout(hide);
+    };
+  }, [fresh, project]);
 
   const titleDraft = useRef<string | null>(null);
   const saveTitle = () => {
@@ -291,6 +311,12 @@ export default function EditorScreen() {
         ) : null}
       </View>
 
+      {hint && !panel ? (
+        <Animated.View entering={FadeIn.duration(250)} exiting={FadeOut.duration(250)} style={styles.hint} pointerEvents="none">
+          <Text style={styles.hintText}>Your video is ready. Tap a scene below to change it.</Text>
+        </Animated.View>
+      ) : null}
+
       {/* Transport */}
       <View style={styles.transport}>
         <Text style={styles.time}>{formatTime(time)}</Text>
@@ -438,6 +464,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blueDeep,
   },
   addFirstText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15 },
+  hint: { alignSelf: 'center', marginTop: -40, marginBottom: 8, paddingHorizontal: 14, height: 32, borderRadius: 16, justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.94)' },
+  hintText: { color: Colors.ink, fontFamily: Fonts.semibold, fontSize: 12.5 },
   transport: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 },
   time: { width: 60, color: 'rgba(255,255,255,0.7)', fontFamily: Fonts.medium, fontSize: 13, fontVariant: ['tabular-nums'] },
   playBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.1)' },

@@ -30,26 +30,28 @@ function close() {
 }
 
 export default function NewProjectScreen() {
-  const params = useLocalSearchParams<{ tool: string; prompt?: string }>();
+  const params = useLocalSearchParams<{ tool: string; prompt?: string; go?: string }>();
   const slug = Array.isArray(params.tool) ? params.tool[0] : params.tool;
   const prompt = Array.isArray(params.prompt) ? params.prompt[0] : params.prompt;
   const tool = getTool(slug ?? '');
   if (!tool) return <NotFound />;
-  return <Flow key={tool.slug} tool={tool} initialPrompt={prompt ?? ''} />;
+  return <Flow key={tool.slug} tool={tool} initialPrompt={prompt ?? ''} autoStart={params.go === '1'} />;
 }
 
 /* ---------- The flow: input → processing → editor ---------- */
 
 type Step = 'input' | 'processing';
 
-function Flow({ tool, initialPrompt }: { tool: Tool; initialPrompt: string }) {
+function Flow({ tool, initialPrompt, autoStart }: { tool: Tool; initialPrompt: string; autoStart: boolean }) {
   const insets = useSafeAreaInsets();
   const { create } = useProjects();
   const { settings } = useSettings();
   const input = tool.input;
   const hasStages = tool.stages.length > 0;
 
-  const [step, setStep] = useState<Step>(input.kind === 'none' ? 'processing' : 'input');
+  // "Generate" on the Create tab already has the idea, so it skips straight to building.
+  const skipInput = input.kind === 'none' || (autoStart && hasStages && validate(tool, [], '', initialPrompt).ok);
+  const [step, setStep] = useState<Step>(skipInput ? 'processing' : 'input');
   const [clips, setClips] = useState<Clip[]>([]);
   const [script, setScript] = useState('');
   const [prompt, setPrompt] = useState(initialPrompt);
@@ -61,7 +63,7 @@ function Flow({ tool, initialPrompt }: { tool: Tool; initialPrompt: string }) {
     created.current = true;
     const p = create(buildProject(tool, { clips, script, prompt: prompt.trim() }, settings));
     haptic.success();
-    router.replace({ pathname: '/project/[id]', params: { id: p.id } });
+    router.replace({ pathname: '/project/[id]', params: { id: p.id, fresh: '1' } });
   };
 
   // Tools with nothing to ask and nothing to show go straight to the editor.
@@ -99,7 +101,9 @@ function Flow({ tool, initialPrompt }: { tool: Tool; initialPrompt: string }) {
       return next;
     });
 
-  const stepCount = hasStages ? 3 : 2;
+  // The site's three-step workflow, named for this tool.
+  const firstStep = input.kind === 'prompt' ? 'Idea' : input.kind === 'script' ? 'Script' : 'Clips';
+  const steps = hasStages ? [firstStep, 'Viblo builds', 'Edit'] : [firstStep, 'Edit'];
   const stepIndex = step === 'input' ? 0 : 1;
   const cta =
     tool.slug === 'project-editor'
@@ -126,13 +130,18 @@ function Flow({ tool, initialPrompt }: { tool: Tool; initialPrompt: string }) {
         <Text style={styles.topTitle} numberOfLines={1} accessibilityRole="header">
           {tool.title}
         </Text>
-        <View style={[styles.topSide, styles.topRight]}>
-          <View style={styles.dots} accessibilityLabel={`Step ${stepIndex + 1} of ${stepCount}`}>
-            {Array.from({ length: stepCount }, (_, i) => (
-              <View key={i} style={[styles.dot, i === stepIndex && styles.dotOn, i < stepIndex && styles.dotDone]} />
-            ))}
+        <View style={styles.topSide} />
+      </View>
+
+      <View style={styles.steps} accessibilityLabel={`Step ${stepIndex + 1} of ${steps.length}: ${steps[stepIndex]}`}>
+        {steps.map((label, i) => (
+          <View key={label} style={styles.step}>
+            <View style={[styles.stepBar, i <= stepIndex && styles.stepBarOn]} />
+            <Text style={[styles.stepLabel, i === stepIndex && styles.stepLabelOn]} numberOfLines={1}>
+              {i + 1}. {label}
+            </Text>
           </View>
-        </View>
+        ))}
       </View>
 
       {step === 'processing' ? (
@@ -485,7 +494,6 @@ const styles = StyleSheet.create({
 
   top: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, minHeight: 52 },
   topSide: { width: 72, height: 52, justifyContent: 'center' },
-  topRight: { alignItems: 'flex-end', paddingRight: 4 },
   topTitle: { flex: 1, textAlign: 'center', fontFamily: Fonts.semibold, fontSize: 16, color: Colors.ink },
   close: {
     width: 44,
@@ -495,10 +503,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dots: { flexDirection: 'row', gap: 5 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(15,15,17,0.18)' },
-  dotOn: { width: 18, backgroundColor: Colors.blueDeep },
-  dotDone: { backgroundColor: Colors.blueLight },
+  steps: { flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingBottom: 6 },
+  step: { flex: 1, gap: 5 },
+  stepBar: { height: 3, borderRadius: 2, backgroundColor: 'rgba(15,15,17,0.12)' },
+  stepBarOn: { backgroundColor: Colors.blueDeep },
+  stepLabel: { fontFamily: Fonts.medium, fontSize: 12, color: Colors.ink45 },
+  stepLabelOn: { fontFamily: Fonts.semibold, color: Colors.ink },
 
   content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 },
   intro: { marginBottom: 18 },

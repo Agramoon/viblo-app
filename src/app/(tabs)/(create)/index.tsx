@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ExampleChips } from '@/components/create/chips';
 import { videoPrompts } from '@/components/create/examples';
+import { ContinueCard, DemoCard } from '@/components/create/spotlight';
 import { RecentStrip } from '@/components/create/recent';
 import { ToolPoster } from '@/components/create/tool-poster';
 import { G, Icon, type Glyph } from '@/components/icon';
@@ -22,6 +23,10 @@ const quickStart: { label: string; detail: string; glyph: Glyph; tool: ToolSlug 
 /** Generate button colours while the idea box is empty. */
 const OFF = ['rgba(255,255,255,0.12)', 'rgba(255,255,255,0.12)'] as const;
 
+function openProject(id: string) {
+  router.push({ pathname: '/project/[id]', params: { id } });
+}
+
 function openTool(tool: ToolSlug) {
   router.push({ pathname: '/new/[tool]', params: { tool } });
 }
@@ -32,13 +37,13 @@ export default function CreateScreen() {
   const ready = idea.trim().length > 0;
 
   const recent = useMemo(
-    () => (projects ? [...projects].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 6) : null),
+    () => (projects ? [...projects].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 7) : null),
     [projects],
   );
 
   const generate = () => {
     if (!ready) return;
-    router.push({ pathname: '/new/[tool]', params: { tool: 'ai-video-generator', prompt: idea.trim() } });
+    router.push({ pathname: '/new/[tool]', params: { tool: 'ai-video-generator', prompt: idea.trim(), go: '1' } });
   };
 
   return (
@@ -82,6 +87,31 @@ export default function CreateScreen() {
       </View>
       <ExampleChips items={videoPrompts} onPick={setIdea} scroll style={styles.chips} />
 
+      {/* Spotlight: a live demo for newcomers, the latest video for everyone else */}
+      {recent ? (
+        <View style={styles.section}>
+          {recent.length > 0 ? (
+            <ContinueCard project={recent[0]} onOpen={() => openProject(recent[0].id)} />
+          ) : (
+            <DemoCard
+              onTry={() => {
+                const prompt = videoPrompts[Math.floor(Math.random() * videoPrompts.length)];
+                router.push({ pathname: '/new/[tool]', params: { tool: 'ai-video-generator', prompt, go: '1' } });
+              }}
+            />
+          )}
+        </View>
+      ) : null}
+
+      {recent && recent.length > 1 ? (
+        <View style={styles.sectionFlush}>
+          <Text style={[styles.heading, styles.inset]} accessibilityRole="header">
+            Recent
+          </Text>
+          <RecentStrip projects={recent.slice(1)} onOpen={openProject} />
+        </View>
+      ) : null}
+
       {/* Start from */}
       <View style={styles.section}>
         <Text style={styles.heading} accessibilityRole="header">
@@ -103,23 +133,6 @@ export default function CreateScreen() {
           ))}
         </View>
       </View>
-
-      {/* Recent */}
-      {recent && recent.length > 0 ? (
-        <View style={styles.sectionFlush}>
-          <Text style={[styles.heading, styles.inset]} accessibilityRole="header">
-            Recent
-          </Text>
-          <RecentStrip projects={recent} onOpen={(id) => router.push({ pathname: '/project/[id]', params: { id } })} />
-        </View>
-      ) : recent ? (
-        <View style={styles.section}>
-          <View style={styles.empty}>
-            <Icon glyph={G.projects} size={20} color={Colors.ink45} />
-            <Text style={styles.emptyText}>Your videos will show up here. Start with an idea above or pick a tool below.</Text>
-          </View>
-        </View>
-      ) : null}
 
       {/* Tools: one shelf of 9:16 previews per group */}
       {toolGroups.map((group) => {
@@ -175,15 +188,4 @@ const styles = StyleSheet.create({
 
   shelf: { paddingHorizontal: 16, gap: 10 },
 
-  empty: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 14,
-    borderRadius: Radius.card,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: Colors.dash,
-  },
-  emptyText: { flex: 1, fontFamily: Fonts.regular, fontSize: 14, lineHeight: 19, color: Colors.ink70 },
 });
