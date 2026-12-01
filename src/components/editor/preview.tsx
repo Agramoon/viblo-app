@@ -6,7 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { clipSource } from '@/components/clip-thumb';
 import { G, Icon } from '@/components/icon';
-import { Fonts, Gradient } from '@/constants/theme';
+import { Fonts, Gradient, Studio } from '@/constants/theme';
 import { segLength, type CaptionStyle, type Clip, type Project, type Segment } from '@/lib/projects';
 import { tracks } from '@/lib/voice';
 
@@ -65,13 +65,13 @@ export function Preview({ project, cursor, playing, width }: { project: Project;
       )}
 
       {project.layout === 'ranking' && seg?.rank ? (
-        <LinearGradient colors={Gradient.button} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.rank, { top: 16 * scale, left: 14 * scale, paddingHorizontal: 12 * scale, borderRadius: 12 * scale }]}>
+        <LinearGradient colors={Gradient.button} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.rank, { top: 22 * scale, left: 14 * scale, paddingHorizontal: 12 * scale, borderRadius: 12 * scale }]}>
           <Text style={[styles.rankText, { fontSize: 34 * scale, lineHeight: 42 * scale }]}>#{seg.rank}</Text>
         </LinearGradient>
       ) : null}
 
       {track ? (
-        <View style={[styles.chip, { top: 12 * scale, right: 12 * scale }]}>
+        <View style={[styles.chip, { top: 22 * scale, right: 12 * scale }]}>
           <Icon glyph={G.music} size={11} color="#fff" />
           <Text style={styles.chipText} numberOfLines={1}>
             {track.name}
@@ -188,11 +188,11 @@ export const captionStyles: { id: CaptionStyle; label: string }[] = [
 const shadow = { textShadowColor: 'rgba(0,0,0,0.75)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 };
 
 const styles = StyleSheet.create({
-  frame: { overflow: 'hidden', backgroundColor: '#15161C' },
+  frame: { overflow: 'hidden', backgroundColor: Studio.surface },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
   emptyText: { color: 'rgba(255,255,255,0.6)', fontFamily: Fonts.medium, fontSize: 13 },
   half: { flex: 1, overflow: 'hidden' },
-  halfBottom: { borderTopWidth: 2, borderTopColor: '#0B0C10' },
+  halfBottom: { borderTopWidth: 2, borderTopColor: Studio.bg },
   rank: { position: 'absolute' },
   rankText: { color: '#fff', fontFamily: Fonts.bold, letterSpacing: -1 },
   chip: {

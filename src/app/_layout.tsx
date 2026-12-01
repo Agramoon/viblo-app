@@ -9,7 +9,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { DeviceFrame } from '@/components/device-frame';
-import { Colors } from '@/constants/theme';
+import { Colors, Studio } from '@/constants/theme';
 import { OnboardingProvider, useOnboarding } from '@/lib/onboarding';
 import { ProjectsProvider } from '@/lib/projects';
 import { SettingsProvider } from '@/lib/settings';
@@ -65,7 +65,7 @@ function Root() {
             {/* New project: tool input → simulated AI → editor. Slides up over the tabs. */}
             <Stack.Screen name="new/[tool]" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
             {/* The editor: full screen, dark, no tab bar. */}
-            <Stack.Screen name="project/[id]" options={{ animation: 'slide_from_right', contentStyle: { backgroundColor: '#0B0C10' } }} />
+            <Stack.Screen name="project/[id]" options={{ animation: 'slide_from_right', contentStyle: { backgroundColor: Studio.bg } }} />
           </Stack.Protected>
         </Stack>
       </DeviceFrame>

@@ -52,6 +52,8 @@ export const G = {
   video: { sf: 'video', md: 'videocam' },
   play: { sf: 'play.fill', md: 'play_arrow' },
   pause: { sf: 'pause.fill', md: 'pause' },
+  prev: { sf: 'backward.end.fill', md: 'skip_previous' },
+  next: { sf: 'forward.end.fill', md: 'skip_next' },
   close: { sf: 'xmark', md: 'close' },
   back: { sf: 'chevron.left', md: 'chevron_left' },
   check: { sf: 'checkmark', md: 'check' },

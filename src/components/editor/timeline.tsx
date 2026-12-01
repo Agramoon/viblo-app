@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View, type LayoutChangeEvent, type Native
 import { ClipThumb } from '@/components/clip-thumb';
 import { G, Icon } from '@/components/icon';
 import { Tap } from '@/components/ui';
-import { Colors, Fonts } from '@/constants/theme';
+import { Fonts, Studio } from '@/constants/theme';
 import { segLength, segStarts, totalLength, type Project } from '@/lib/projects';
 import { getVoice, tracks } from '@/lib/voice';
 
@@ -91,7 +91,7 @@ export function Timeline({
                   style={[styles.block, { width: w - 2 }, selected && styles.blockSelected]}>
                   <ClipThumb clip={clip} style={StyleSheet.absoluteFill} showLength={false} at={s.in + 0.1} />
                   <View style={styles.blockShade} />
-                  {s.rank ? <Text style={styles.rank}>#{s.rank}</Text> : null}
+                  <Text style={styles.index}>{s.rank ? `#${s.rank}` : i + 1}</Text>
                   {project.captionsOn && s.caption ? (
                     <Text style={styles.caption} numberOfLines={1}>
                       {s.caption}
@@ -120,6 +120,7 @@ export function Timeline({
         </View>
       </ScrollView>
       <View pointerEvents="none" style={[styles.playhead, { left: half - 1 }]} />
+      <View pointerEvents="none" style={[styles.playheadCap, { left: half - 5 }]} />
     </View>
   );
 }
@@ -127,21 +128,50 @@ export function Timeline({
 const styles = StyleSheet.create({
   wrap: { height: 132, justifyContent: 'center' },
   ruler: { height: 14, marginBottom: 2 },
-  tick: { position: 'absolute', top: 0, color: 'rgba(255,255,255,0.4)', fontFamily: Fonts.medium, fontSize: 9, fontVariant: ['tabular-nums'] },
+  tick: { position: 'absolute', top: 0, color: Studio.faint, fontFamily: Fonts.medium, fontSize: 9, fontVariant: ['tabular-nums'] },
   // Blocks are 2 px narrower than their time and spaced 2 px apart, so each starts exactly at its second.
   row: { flexDirection: 'row', alignItems: 'center', height: 58 },
-  block: { height: 54, marginRight: 2, borderRadius: 8, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent' },
-  blockSelected: { borderColor: '#fff' },
-  blockShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 26, backgroundColor: 'rgba(0,0,0,0.35)' },
-  rank: { position: 'absolute', top: 3, left: 5, color: '#fff', fontFamily: Fonts.bold, fontSize: 12 },
-  caption: { position: 'absolute', left: 5, right: 22, bottom: 3, color: '#fff', fontFamily: Fonts.medium, fontSize: 9 },
-  len: { position: 'absolute', right: 4, top: 3, color: 'rgba(255,255,255,0.85)', fontFamily: Fonts.semibold, fontSize: 9 },
+  block: { height: 54, marginRight: 2, borderRadius: 10, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent' },
+  blockSelected: { borderColor: '#fff', boxShadow: '0 0 0 3px rgba(86,105,255,0.6)' },
+  blockShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 26, backgroundColor: 'rgba(8,10,24,0.45)' },
+  // Scene number (or rank) on a dark chip, so scenes can be told apart at a glance.
+  index: {
+    position: 'absolute',
+    top: 4,
+    left: 4,
+    minWidth: 16,
+    height: 16,
+    paddingHorizontal: 4,
+    borderRadius: 8,
+    overflow: 'hidden',
+    textAlign: 'center',
+    color: '#fff',
+    backgroundColor: 'rgba(8,10,24,0.6)',
+    fontFamily: Fonts.bold,
+    fontSize: 10,
+    lineHeight: 16,
+  },
+  caption: { position: 'absolute', left: 5, right: 5, bottom: 3, color: '#fff', fontFamily: Fonts.medium, fontSize: 9 },
+  len: {
+    position: 'absolute',
+    right: 4,
+    top: 4,
+    height: 16,
+    paddingHorizontal: 4,
+    borderRadius: 8,
+    overflow: 'hidden',
+    color: '#fff',
+    backgroundColor: 'rgba(8,10,24,0.6)',
+    fontFamily: Fonts.semibold,
+    fontSize: 9,
+    lineHeight: 16,
+  },
   add: {
     width: 44,
     height: 54,
     marginLeft: 6,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderRadius: 10,
+    backgroundColor: Studio.raised,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -149,5 +179,6 @@ const styles = StyleSheet.create({
   voiceTrack: { backgroundColor: 'rgba(86,105,255,0.45)' },
   musicTrack: { backgroundColor: 'rgba(48,164,108,0.45)' },
   trackText: { color: '#fff', fontFamily: Fonts.medium, fontSize: 9 },
-  playhead: { position: 'absolute', top: 22, bottom: 14, width: 2, borderRadius: 1, backgroundColor: Colors.card },
+  playhead: { position: 'absolute', top: 20, bottom: 12, width: 2, borderRadius: 1, backgroundColor: '#fff' },
+  playheadCap: { position: 'absolute', top: 14, width: 10, height: 10, borderRadius: 5, backgroundColor: '#fff' },
 });

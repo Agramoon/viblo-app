@@ -9,7 +9,7 @@ import { examplesFor, sampleScript } from '@/components/create/examples';
 import { PrimaryButton } from '@/components/create/primary-button';
 import { Processing } from '@/components/create/processing';
 import { G, Icon } from '@/components/icon';
-import { Tap } from '@/components/ui';
+import { SiteBackdrop, Tap } from '@/components/ui';
 import { Colors, Fonts, Radius } from '@/constants/theme';
 import { getTool, type Tool } from '@/content/tools';
 import { buildProject, sentences, writeScript } from '@/lib/generate';
@@ -121,6 +121,7 @@ function Flow({ tool, initialPrompt, autoStart }: { tool: Tool; initialPrompt: s
 
   return (
     <View style={styles.root}>
+      <SiteBackdrop />
       <View style={[styles.top, { paddingTop: insets.top }]}>
         <View style={styles.topSide}>
           <Tap onPress={close} accessibilityLabel="Close" style={styles.close}>

@@ -123,6 +123,7 @@ export function TabScreen({
     <>
     <ScrollView
       style={{ flex: 1, backgroundColor: background }}
+      // The backdrop is drawn from the very top of the content, behind everything else.
       contentInsetAdjustmentBehavior={ios ? 'automatic' : 'never'}
       showsVerticalScrollIndicator={false}
       // A tap on a button while the keyboard is up should press it, not just close the keyboard.
@@ -132,6 +133,7 @@ export function TabScreen({
         paddingTop: ios ? 0 : insets.top,
         paddingBottom: ios ? Spacing.lg : insets.bottom + WebTabBarHeight + Spacing.lg,
       }}>
+      <SiteBackdrop />
       {title && !ios ? (
         <T variant="largeTitle" style={styles.largeTitle} accessibilityRole="header">
           {title}
@@ -146,12 +148,28 @@ export function TabScreen({
       <LinearGradient
         pointerEvents="none"
         // Solid behind the clock and island, then a short fade, so scrolled text never shows through them.
-        colors={['rgb(243,243,245)', 'rgb(243,243,245)', 'rgba(243,243,245,0)']}
+        colors={[Colors.heroTop, Colors.heroTop, 'rgba(233,238,255,0)']}
         locations={[0, 0.72, 1]}
         style={[styles.statusFade, { height: insets.top + 16 }]}
       />
     ) : null}
     </>
+  );
+}
+
+/**
+ * The look of the viblo.ai hero, behind the top of every light screen: a soft lavender wash
+ * with thin dashed arcs and two blue dots where they would cross. It scrolls with the page.
+ */
+export function SiteBackdrop() {
+  return (
+    <View pointerEvents="none" style={styles.backdrop}>
+      <LinearGradient colors={Gradient.hero} style={StyleSheet.absoluteFill} />
+      <View style={[styles.arc, styles.arcA]} />
+      <View style={[styles.arc, styles.arcB]} />
+      <Dot style={styles.dotA} />
+      <Dot style={styles.dotB} />
+    </View>
   );
 }
 
@@ -225,6 +243,13 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
   largeTitle: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 4 },
   statusFade: { position: 'absolute', top: 0, left: 0, right: 0 },
+  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: 340, overflow: 'hidden' },
+  arc: { position: 'absolute', borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(25,65,227,0.16)' },
+  // Two big circles, mostly off screen, so only their curves cross the page.
+  arcA: { width: 560, height: 560, borderRadius: 280, left: -220, top: -370 },
+  arcB: { width: 420, height: 420, borderRadius: 210, left: 210, top: -60 },
+  dotA: { left: 195, top: 147 },
+  dotB: { left: 233, top: 250 },
   subtitle: { paddingHorizontal: 16, marginTop: 2, marginBottom: Spacing.sm },
   sectionHeading: { marginTop: Spacing.xxl, marginBottom: Spacing.lg, paddingHorizontal: Spacing.lg },
   kicker: { color: Colors.link, fontSize: 11, marginBottom: Spacing.sm },

@@ -10,7 +10,7 @@ import { RecentStrip } from '@/components/create/recent';
 import { ToolPoster } from '@/components/create/tool-poster';
 import { G, Icon, type Glyph } from '@/components/icon';
 import { TabScreen, Tap } from '@/components/ui';
-import { Colors, Fonts, Gradient, Radius } from '@/constants/theme';
+import { Colors, Fonts, Gradient, Radius, Studio } from '@/constants/theme';
 import { getTool, toolGroups, type Tool, type ToolSlug } from '@/content/tools';
 import { useProjects } from '@/lib/projects';
 
@@ -159,9 +159,9 @@ const styles = StyleSheet.create({
   sectionFlush: { marginTop: 26 },
   first: { marginTop: 10 },
   inset: { paddingHorizontal: 16 },
-  heading: { fontFamily: Fonts.bold, fontSize: 21, lineHeight: 26, letterSpacing: -0.3, color: Colors.ink, marginBottom: 12 },
+  heading: { fontFamily: Fonts.bold, fontSize: 18, lineHeight: 22, letterSpacing: -0.5, textTransform: 'uppercase', color: Colors.ink, marginBottom: 12 },
 
-  promptCard: { backgroundColor: '#0D1130', borderRadius: 24, padding: 16, paddingBottom: 14 },
+  promptCard: { backgroundColor: Studio.surface, borderRadius: 24, padding: 16, paddingBottom: 14 },
   promptInput: {
     minHeight: 76,
     maxHeight: 160,

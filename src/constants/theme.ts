@@ -19,6 +19,19 @@ export const Colors = {
   bad: '#E5484D',
 } as const;
 
+/**
+ * The editor ("studio") is dark so the video is the brightest thing on screen. These are the
+ * site's blue pushed almost to black, so the dark screens still belong to the same brand.
+ */
+export const Studio = {
+  bg: '#080A18',
+  surface: '#0F1330',
+  raised: '#1A2046',
+  line: 'rgba(255,255,255,0.10)',
+  dim: 'rgba(255,255,255,0.6)',
+  faint: 'rgba(255,255,255,0.4)',
+} as const;
+
 export const Gradient = {
   button: [Colors.blueDeep, Colors.blueLight] as const,
   sky: [Colors.sky, Colors.blueLight] as const,

@@ -21,6 +21,14 @@ export const stackScreenOptions: Options = {
  */
 export function tabRootOptions(title: string): Options {
   return Platform.OS === 'ios'
-    ? { title, headerLargeTitleEnabled: true, headerLargeTitleShadowVisible: false }
+    ? {
+        title,
+        headerLargeTitleEnabled: true,
+        headerLargeTitleShadowVisible: false,
+        headerShadowVisible: false,
+        // Same colour as the top of the page backdrop (SiteBackdrop), so there is no seam under the title.
+        headerStyle: { backgroundColor: Colors.heroTop },
+        headerLargeStyle: { backgroundColor: Colors.heroTop },
+      }
     : { title, headerShown: false };
 }

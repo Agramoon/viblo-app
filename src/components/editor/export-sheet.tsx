@@ -5,7 +5,7 @@ import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
 
 import { G, Icon } from '@/components/icon';
 import { Tap } from '@/components/ui';
-import { Colors, Fonts, Gradient } from '@/constants/theme';
+import { Colors, Fonts, Gradient, Studio } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 import { formatTime, isSample, platformLabel, totalLength, type Platform, type Project } from '@/lib/projects';
 import { getVoice } from '@/lib/voice';
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: '#17181F',
+    backgroundColor: Studio.surface,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     paddingHorizontal: 20,

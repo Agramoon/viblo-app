@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -7,15 +8,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ExportSheet } from '@/components/editor/export-sheet';
 import { Panel, panels, type PanelId } from '@/components/editor/panels';
-import { locate, Preview } from '@/components/editor/preview';
+import { locate, Preview, type Cursor } from '@/components/editor/preview';
 import { Timeline } from '@/components/editor/timeline';
 import { G, Icon, type Glyph } from '@/components/icon';
 import { T, Tap } from '@/components/ui';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Fonts, Gradient, Studio } from '@/constants/theme';
 import { getTool } from '@/content/tools';
 import { haptic } from '@/lib/haptics';
 import { IMAGE_SECONDS, pickClips } from '@/lib/picker';
-import { formatTime, segLength, totalLength, uid, useProject, useProjects, type Project, type Segment } from '@/lib/projects';
+import { formatTime, segLength, segStarts, totalLength, uid, useProject, useProjects, type Project, type Segment } from '@/lib/projects';
 import { speak, stopSpeaking } from '@/lib/voice';
 
 const TICK_MS = 100;
@@ -247,6 +248,16 @@ export default function EditorScreen() {
     );
   }
 
+  /** Previous: back to the start of this scene, or the one before if already there. Next: the following scene. */
+  const jump = (by: -1 | 1) => {
+    if (!project.segments.length) return;
+    haptic.select();
+    const starts = segStarts(project.segments);
+    const i = Math.max(0, cursor.index);
+    if (by === -1) setTime(starts[cursor.local > 1 || i === 0 ? i : i - 1] + 0.01);
+    else setTime(i >= starts.length - 1 ? total : starts[i + 1] + 0.01);
+  };
+
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <StatusBar style="light" />
@@ -283,9 +294,12 @@ export default function EditorScreen() {
             Keyboard.dismiss();
             setExporting(true);
           }}
-          style={styles.exportBtn}
+          rippleColor="rgba(255,255,255,0.3)"
+          style={styles.exportWrap}
           accessibilityLabel="Export video">
-          <Text style={styles.exportText}>Export</Text>
+          <LinearGradient colors={Gradient.button} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.exportBtn}>
+            <Text style={styles.exportText}>Export</Text>
+          </LinearGradient>
         </Tap>
       </View>
 
@@ -294,6 +308,7 @@ export default function EditorScreen() {
         {frameWidth > 0 ? (
           <Tap haptic={false} onPress={togglePlay} accessibilityLabel={playing ? 'Pause' : 'Play'}>
             <Preview project={project} cursor={cursor} playing={playing} width={frameWidth} />
+            <SceneProgress project={project} cursor={cursor} />
             {!playing && project.segments.length ? (
               <View style={styles.playOverlay} pointerEvents="none">
                 <View style={styles.playBubble}>
@@ -320,15 +335,29 @@ export default function EditorScreen() {
       {/* Transport */}
       <View style={styles.transport}>
         <Text style={styles.time}>{formatTime(time)}</Text>
-        <Tap onPress={togglePlay} style={styles.playBtn} accessibilityLabel={playing ? 'Pause' : 'Play'}>
-          <Icon glyph={playing ? G.pause : G.play} size={22} color="#fff" />
-        </Tap>
-        <Text style={[styles.time, { textAlign: 'right' }]}>{formatTime(total)}</Text>
+        <View style={styles.transportMid}>
+          <Tap onPress={() => jump(-1)} style={styles.skip} accessibilityLabel="Previous scene">
+            <Icon glyph={G.prev} size={20} color="#fff" />
+          </Tap>
+          <Tap onPress={togglePlay} style={styles.playWrap} rippleColor="rgba(255,255,255,0.3)" accessibilityLabel={playing ? 'Pause' : 'Play'}>
+            <LinearGradient colors={Gradient.button} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.playBtn, !playing && styles.playNudge]}>
+              <Icon glyph={playing ? G.pause : G.play} size={24} color="#fff" />
+            </LinearGradient>
+          </Tap>
+          <Tap onPress={() => jump(1)} style={styles.skip} accessibilityLabel="Next scene">
+            <Icon glyph={G.next} size={20} color="#fff" />
+          </Tap>
+        </View>
+        <Text style={[styles.time, styles.timeEnd]}>{formatTime(total)}</Text>
       </View>
+
+      {/* The console: everything you edit with, on one raised surface under the video */}
+      <View style={styles.console}>
 
       {/* Bottom: timeline + scene actions, or an open panel */}
       {panel ? (
         <View style={styles.panelWrap}>
+          <View style={styles.grabber} />
           <View style={styles.panelHead}>
             <Text style={styles.panelTitle}>{panels.find((p) => p.id === panel)?.label}</Text>
             <Tap onPress={() => setPanel(null)} style={styles.doneBtn} accessibilityLabel="Close panel">
@@ -360,6 +389,19 @@ export default function EditorScreen() {
         </>
       )}
 
+      {selected && !panel ? (
+        <View style={styles.context}>
+          <Text style={styles.contextTitle}>
+            Scene {selectedIndex + 1} of {project.segments.length}
+          </Text>
+          <Text style={styles.contextDim}>{segLength(selected).toFixed(1)} s</Text>
+          <View style={styles.flex} />
+          <Tap onPress={() => setSelectedId(null)} style={styles.doneBtn} accessibilityLabel="Finish editing this scene">
+            <Text style={styles.doneText}>Done</Text>
+          </Tap>
+        </View>
+      ) : null}
+
       {/* Toolbar: scene actions when a scene is selected, otherwise the panels */}
       <View style={[styles.toolbar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
         {selected && !panel ? (
@@ -383,6 +425,7 @@ export default function EditorScreen() {
           ))
         )}
       </View>
+      </View>
 
       {exporting ? (
         <ExportSheet
@@ -396,6 +439,23 @@ export default function EditorScreen() {
           }}
         />
       ) : null}
+    </View>
+  );
+}
+
+/** Story-style bars across the top of the video: one per scene, filling as it plays. */
+function SceneProgress({ project, cursor }: { project: Project; cursor: Cursor }) {
+  if (project.segments.length < 2) return null;
+  return (
+    <View style={styles.progress} pointerEvents="none">
+      {project.segments.map((s, i) => {
+        const fill = i < cursor.index ? 1 : i === cursor.index ? cursor.local / segLength(s) : 0;
+        return (
+          <View key={s.id} style={[styles.progressBar, { flex: segLength(s) }]}>
+            <View style={[styles.progressFill, { width: `${Math.min(100, fill * 100)}%` }]} />
+          </View>
+        );
+      })}
     </View>
   );
 }
@@ -422,7 +482,7 @@ function ToolButton({
   disabled?: boolean;
   danger?: boolean;
 }) {
-  const color = danger ? '#FF6B6B' : active ? Colors.blueLight : '#fff';
+  const color = danger ? '#FF7B7B' : active ? '#AEB9FF' : '#fff';
   return (
     <Tap
       haptic="select"
@@ -431,7 +491,9 @@ function ToolButton({
       style={[styles.tool, disabled && styles.toolDisabled]}
       accessibilityLabel={label}
       accessibilityState={{ selected: active, disabled }}>
-      <Icon glyph={glyph} size={21} color={color} />
+      <View style={[styles.toolIcon, active && styles.toolIconOn]}>
+        <Icon glyph={glyph} size={21} color={color} />
+      </View>
       <Text style={[styles.toolLabel, { color }]} numberOfLines={1}>
         {label}
       </Text>
@@ -440,18 +502,24 @@ function ToolButton({
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#0B0C10' },
+  flex: { flex: 1 },
+  screen: { flex: 1, backgroundColor: Studio.bg },
   top: { height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 10 },
-  round: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
+  round: { width: 40, height: 40, borderRadius: 20, backgroundColor: Studio.raised, alignItems: 'center', justifyContent: 'center' },
   titleTap: { flex: 1, alignItems: 'center' },
   title: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 16, textAlign: 'center' },
-  titleInput: { flex: 1, height: 36, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.1)', paddingHorizontal: 10 },
-  titleSub: { color: 'rgba(255,255,255,0.5)', fontFamily: Fonts.regular, fontSize: 11 },
-  exportBtn: { height: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: Colors.blueDeep, alignItems: 'center', justifyContent: 'center' },
+  titleInput: { flex: 1, height: 36, borderRadius: 10, backgroundColor: Studio.raised, paddingHorizontal: 10 },
+  titleSub: { color: Studio.dim, fontFamily: Fonts.regular, fontSize: 11 },
+  exportWrap: { borderRadius: 19, overflow: 'hidden' },
+  exportBtn: { height: 38, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
   exportText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15 },
+
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  progress: { position: 'absolute', top: 8, left: 10, right: 10, flexDirection: 'row', gap: 3 },
+  progressBar: { height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)', overflow: 'hidden' },
+  progressFill: { height: 3, borderRadius: 2, backgroundColor: '#fff' },
   playOverlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  playBubble: { width: 58, height: 58, borderRadius: 29, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', paddingLeft: 3 },
+  playBubble: { width: 58, height: 58, borderRadius: 29, backgroundColor: 'rgba(8,10,24,0.5)', alignItems: 'center', justifyContent: 'center', paddingLeft: 3 },
   addFirst: {
     position: 'absolute',
     bottom: '30%',
@@ -466,27 +534,41 @@ const styles = StyleSheet.create({
   addFirstText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15 },
   hint: { alignSelf: 'center', marginTop: -40, marginBottom: 8, paddingHorizontal: 14, height: 32, borderRadius: 16, justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.94)' },
   hintText: { color: Colors.ink, fontFamily: Fonts.semibold, fontSize: 12.5 },
-  transport: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 },
-  time: { width: 60, color: 'rgba(255,255,255,0.7)', fontFamily: Fonts.medium, fontSize: 13, fontVariant: ['tabular-nums'] },
-  playBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.1)' },
-  panelWrap: { height: 300, backgroundColor: '#14151B', borderTopLeftRadius: 20, borderTopRightRadius: 20 },
-  panelHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 10, paddingBottom: 4 },
-  panelTitle: { color: '#fff', fontFamily: Fonts.bold, fontSize: 17 },
-  doneBtn: { height: 32, paddingHorizontal: 12, borderRadius: 16, justifyContent: 'center' },
-  doneText: { color: Colors.blueLight, fontFamily: Fonts.semibold, fontSize: 15 },
+
+  transport: { height: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 },
+  transportMid: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  time: { width: 56, color: Studio.dim, fontFamily: Fonts.medium, fontSize: 13, fontVariant: ['tabular-nums'] },
+  timeEnd: { textAlign: 'right' },
+  skip: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  playWrap: { borderRadius: 26, overflow: 'hidden' },
+  playBtn: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
+  // The play triangle looks off-centre unless nudged right.
+  playNudge: { paddingLeft: 3 },
+
+  console: { backgroundColor: Studio.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 6 },
+  panelWrap: { height: 300 },
+  grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.22)', marginTop: 2 },
+  panelHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 },
+  panelTitle: { color: '#fff', fontFamily: Fonts.bold, fontSize: 18, letterSpacing: -0.3 },
+  doneBtn: { height: 32, paddingHorizontal: 14, borderRadius: 16, justifyContent: 'center', backgroundColor: Studio.raised },
+  doneText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 14 },
+  context: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingBottom: 8 },
+  contextTitle: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 14 },
+  contextDim: { color: Studio.dim, fontFamily: Fonts.medium, fontSize: 13, fontVariant: ['tabular-nums'] },
   toolbar: {
     flexDirection: 'row',
     paddingTop: 8,
     paddingHorizontal: 6,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(255,255,255,0.12)',
-    backgroundColor: '#0B0C10',
+    borderTopColor: Studio.line,
   },
-  tool: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 4, minHeight: 48 },
+  tool: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 2, minHeight: 50 },
   toolDisabled: { opacity: 0.3 },
-  toolLabel: { fontFamily: Fonts.medium, fontSize: 10 },
+  toolIcon: { width: 46, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  toolIconOn: { backgroundColor: 'rgba(86,105,255,0.28)' },
+  toolLabel: { fontFamily: Fonts.medium, fontSize: 10.5 },
   missing: { alignItems: 'center', justifyContent: 'center', gap: 16 },
-  missingText: { color: 'rgba(255,255,255,0.7)' },
+  missingText: { color: Studio.dim },
   missingBtn: { height: 44, paddingHorizontal: 20, borderRadius: 22, backgroundColor: Colors.blueDeep, justifyContent: 'center' },
   missingBtnText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15 },
 });
