@@ -39,6 +39,9 @@ function CaptionsPanel({ project, update }: PanelProps) {
   const transcript = project.segments.map((s) => s.caption).filter(Boolean).join(' ');
   return (
     <>
+      {project.tool === 'video-transcriber' ? (
+        <PreviewNote>Sample transcript: listening to your video comes in a later version. Edit the lines to match what’s said.</PreviewNote>
+      ) : null}
       <ToggleRow label="Show captions" value={project.captionsOn} onChange={(v) => update({ captionsOn: v })} />
       <Heading>Style</Heading>
       <View style={styles.chips}>
@@ -126,6 +129,7 @@ function MusicPanel({ project, update }: PanelProps) {
   ];
   return (
     <>
+      <PreviewNote>Preview: tracks show on the timeline. Sound comes in a later version.</PreviewNote>
       <Tap haptic="select" onPress={() => update({ music: null })} style={[styles.listRow, styles.listMain, !project.music && styles.listRowOn]}>
         <Text style={[styles.listTitle, { flex: 1 }]}>No music</Text>
         {!project.music ? <Icon glyph={G.checkCircle} size={20} color={Colors.blueLight} /> : null}
@@ -253,6 +257,15 @@ function InsightsPanel({ project }: PanelProps) {
 
 /* ---------- Pieces ---------- */
 
+/** Honest label for parts that are simulated in this UI-only build. */
+function PreviewNote({ children }: { children: string }) {
+  return (
+    <View style={styles.previewNote}>
+      <Text style={styles.previewText}>{children}</Text>
+    </View>
+  );
+}
+
 function Heading({ children }: { children: string }) {
   return <Text style={styles.heading}>{children}</Text>;
 }
@@ -300,6 +313,8 @@ const styles = StyleSheet.create({
   secondaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 46, borderRadius: 23, backgroundColor: 'rgba(255,255,255,0.1)', marginTop: 8 },
   secondaryText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15 },
   note: { color: 'rgba(255,255,255,0.45)', fontFamily: Fonts.regular, fontSize: 12 },
+  previewNote: { borderRadius: 10, backgroundColor: 'rgba(255,212,59,0.12)', paddingHorizontal: 12, paddingVertical: 8 },
+  previewText: { color: '#FFD43B', fontFamily: Fonts.medium, fontSize: 12, lineHeight: 16 },
   layoutIcon: { width: 26, height: 40, borderRadius: 5, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.7)', padding: 2 },
   layoutFill: { borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)', alignItems: 'center', justifyContent: 'flex-start' },
   layoutNum: { color: '#fff', fontFamily: Fonts.bold, fontSize: 8, marginTop: 2 },

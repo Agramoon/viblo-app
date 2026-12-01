@@ -148,7 +148,6 @@ export default function SettingsScreen() {
         <Group title="Help">
           <LinkRow first label="Questions and answers" onPress={() => router.push('/settings/faq')} />
           <LinkRow label="Show the intro again" onPress={replay} />
-          <LinkRow link label="Support" onPress={() => openSite('/contact')} />
         </Group>
 
         <Group title="Legal">

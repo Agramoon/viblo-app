@@ -128,10 +128,11 @@ export function ExportSheet({
             <View style={styles.doneIcon}>
               <Icon glyph={G.check} size={30} color="#fff" />
             </View>
-            <Text style={styles.title}>Your video is ready</Text>
+            <Text style={styles.title}>Your edit is saved</Text>
             <Text style={styles.sub}>
-              {platformLabel[platform]} · {quality === '4k' ? '4K' : quality} · saved in Projects
+              {platformLabel[platform]} · {quality === '4k' ? '4K' : quality} · in Projects
             </Text>
+            <Text style={styles.preview}>Preview build: video files come in a later version.</Text>
             <Tap onPress={share} style={styles.primary} rippleColor="rgba(255,255,255,0.3)">
               <LinearGradient colors={Gradient.button} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.primaryFill}>
                 <Icon glyph={G.share} size={18} color="#fff" />
@@ -180,6 +181,18 @@ const styles = StyleSheet.create({
   grabber: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.25)', marginBottom: 8 },
   title: { color: '#fff', fontFamily: Fonts.bold, fontSize: 22, textAlign: 'center' },
   sub: { color: 'rgba(255,255,255,0.6)', fontFamily: Fonts.regular, fontSize: 14, textAlign: 'center' },
+  preview: {
+    alignSelf: 'center',
+    color: '#FFD43B',
+    backgroundColor: 'rgba(255,212,59,0.12)',
+    fontFamily: Fonts.medium,
+    fontSize: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 10,
+    overflow: 'hidden',
+    textAlign: 'center',
+  },
   label: { color: 'rgba(255,255,255,0.5)', fontFamily: Fonts.semibold, fontSize: 12, letterSpacing: 0.4, textTransform: 'uppercase', marginTop: 8 },
   row: { flexDirection: 'row', gap: 8 },
   option: { flex: 1, height: 44, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
