@@ -48,3 +48,6 @@ example
 
 # Simulator test videos (downloaded from GitHub Actions)
 /sim-videos
+
+# Brainstorm mockups
+.superpowers/

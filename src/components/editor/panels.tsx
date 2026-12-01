@@ -1,0 +1,314 @@
+import { ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+
+import { captionStyles } from '@/components/editor/preview';
+import { G, Icon, type Glyph } from '@/components/icon';
+import { Tap, webSwitch } from '@/components/ui';
+import { Colors, Fonts } from '@/constants/theme';
+import { scoreProject } from '@/lib/generate';
+import { formatTime, platformLabel, segStarts, type Layout, type Platform, type Project } from '@/lib/projects';
+import { speak, stopSpeaking, tracks, voices } from '@/lib/voice';
+
+export type PanelId = 'captions' | 'voice' | 'music' | 'layout' | 'insights';
+
+export const panels: { id: PanelId; label: string; glyph: Glyph }[] = [
+  { id: 'captions', label: 'Captions', glyph: G.text },
+  { id: 'voice', label: 'Voice', glyph: G.voice },
+  { id: 'music', label: 'Music', glyph: G.music },
+  { id: 'layout', label: 'Layout', glyph: G.layout },
+  { id: 'insights', label: 'Insights', glyph: G.insights },
+];
+
+type PanelProps = { project: Project; update: (patch: Partial<Project> | ((p: Project) => Partial<Project>)) => void };
+
+export function Panel({ id, ...props }: PanelProps & { id: PanelId }) {
+  return (
+    <ScrollView style={styles.panel} contentContainerStyle={styles.panelBody} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      {id === 'captions' ? <CaptionsPanel {...props} /> : null}
+      {id === 'voice' ? <VoicePanel {...props} /> : null}
+      {id === 'music' ? <MusicPanel {...props} /> : null}
+      {id === 'layout' ? <LayoutPanel {...props} /> : null}
+      {id === 'insights' ? <InsightsPanel {...props} /> : null}
+    </ScrollView>
+  );
+}
+
+/* ---------- Captions ---------- */
+
+function CaptionsPanel({ project, update }: PanelProps) {
+  const starts = segStarts(project.segments);
+  const transcript = project.segments.map((s) => s.caption).filter(Boolean).join(' ');
+  return (
+    <>
+      <ToggleRow label="Show captions" value={project.captionsOn} onChange={(v) => update({ captionsOn: v })} />
+      <Heading>Style</Heading>
+      <View style={styles.chips}>
+        {captionStyles.map((s) => (
+          <Choice key={s.id} label={s.label} selected={project.captionStyle === s.id} onPress={() => update({ captionStyle: s.id, captionsOn: true })} />
+        ))}
+      </View>
+      <Heading>Text by scene</Heading>
+      {project.segments.map((s, i) => {
+        const at = starts[i];
+        return (
+          <View key={s.id} style={styles.captionRow}>
+            <Text style={styles.captionTime}>
+              {i + 1} · {formatTime(at)}
+            </Text>
+            <TextInput
+              value={s.caption}
+              onChangeText={(text) => update((p) => ({ segments: p.segments.map((x) => (x.id === s.id ? { ...x, caption: text } : x)) }))}
+              placeholder="No caption"
+              placeholderTextColor="rgba(255,255,255,0.35)"
+              style={styles.captionInput}
+              multiline
+              accessibilityLabel={`Caption for scene ${i + 1}`}
+            />
+          </View>
+        );
+      })}
+      {transcript ? (
+        <Tap onPress={() => Share.share({ message: transcript }).catch(() => {})} style={styles.secondaryBtn}>
+          <Icon glyph={G.share} size={16} color="#fff" />
+          <Text style={styles.secondaryText}>Share transcript</Text>
+        </Tap>
+      ) : null}
+    </>
+  );
+}
+
+/* ---------- Voice ---------- */
+
+function VoicePanel({ project, update }: PanelProps) {
+  const sample = project.segments.find((s) => s.caption.trim())?.caption ?? 'This is how your video will sound.';
+  return (
+    <>
+      <ToggleRow
+        label="Voiceover"
+        detail="The voice reads your captions, scene by scene."
+        value={!!project.voice}
+        onChange={(v) => {
+          if (!v) stopSpeaking();
+          update({ voice: v ? voices[0].id : null });
+        }}
+      />
+      <Heading>Voices</Heading>
+      {voices.map((v) => {
+        const selected = project.voice === v.id;
+        return (
+          <View key={v.id} style={[styles.listRow, selected && styles.listRowOn]}>
+            <Tap haptic="select" onPress={() => update({ voice: v.id })} style={styles.listMain} accessibilityState={{ selected }}>
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>{v.name[0]}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.listTitle}>{v.name}</Text>
+                <Text style={styles.listSub}>{v.tone}</Text>
+              </View>
+              {selected ? <Icon glyph={G.checkCircle} size={20} color={Colors.blueLight} /> : null}
+            </Tap>
+            <Tap onPress={() => speak(sample, v.id)} style={styles.iconBtn} accessibilityLabel={`Hear ${v.name}`}>
+              <Icon glyph={G.play} size={16} color="#fff" />
+            </Tap>
+          </View>
+        );
+      })}
+    </>
+  );
+}
+
+/* ---------- Music ---------- */
+
+function MusicPanel({ project, update }: PanelProps) {
+  const levels: { label: string; value: number }[] = [
+    { label: 'Low', value: 0.25 },
+    { label: 'Medium', value: 0.5 },
+    { label: 'High', value: 0.8 },
+  ];
+  return (
+    <>
+      <Tap haptic="select" onPress={() => update({ music: null })} style={[styles.listRow, styles.listMain, !project.music && styles.listRowOn]}>
+        <Text style={[styles.listTitle, { flex: 1 }]}>No music</Text>
+        {!project.music ? <Icon glyph={G.checkCircle} size={20} color={Colors.blueLight} /> : null}
+      </Tap>
+      {tracks.map((t) => {
+        const selected = project.music === t.id;
+        return (
+          <Tap key={t.id} haptic="select" onPress={() => update({ music: t.id })} style={[styles.listRow, styles.listMain, selected && styles.listRowOn]}>
+            <View style={[styles.avatar, { backgroundColor: 'rgba(48,164,108,0.35)' }]}>
+              <Icon glyph={G.music} size={16} color="#fff" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.listTitle}>{t.name}</Text>
+              <Text style={styles.listSub}>{t.mood}</Text>
+            </View>
+            {selected ? <Icon glyph={G.checkCircle} size={20} color={Colors.blueLight} /> : null}
+          </Tap>
+        );
+      })}
+      {project.music ? (
+        <>
+          <Heading>Music volume</Heading>
+          <View style={styles.chips}>
+            {levels.map((l) => (
+              <Choice key={l.label} label={l.label} selected={project.musicVolume === l.value} onPress={() => update({ musicVolume: l.value })} />
+            ))}
+          </View>
+        </>
+      ) : null}
+    </>
+  );
+}
+
+/* ---------- Layout and format ---------- */
+
+function LayoutPanel({ project, update }: PanelProps) {
+  const layouts: { id: Layout; label: string; detail: string }[] = [
+    { id: 'full', label: 'Full screen', detail: 'One clip fills the frame' },
+    { id: 'split', label: 'Split screen', detail: project.clips.length < 2 ? 'Add a second clip first' : 'Two clips, top and bottom' },
+    { id: 'ranking', label: 'Ranking', detail: 'Countdown numbers on each scene' },
+  ];
+  const setLayout = (id: Layout) => {
+    if (id === 'split' && project.clips.length < 2) return;
+    update((p) => ({
+      layout: id,
+      // Ranking: number scenes as a countdown if they aren't numbered yet.
+      segments: id === 'ranking' && !p.segments.some((s) => s.rank) ? p.segments.map((s, i, all) => ({ ...s, rank: all.length - i })) : p.segments,
+    }));
+  };
+  return (
+    <>
+      <Heading>Layout</Heading>
+      {layouts.map((l) => {
+        const selected = project.layout === l.id;
+        const disabled = l.id === 'split' && project.clips.length < 2;
+        return (
+          <Tap key={l.id} haptic="select" disabled={disabled} onPress={() => setLayout(l.id)} style={[styles.listRow, styles.listMain, selected && styles.listRowOn, disabled && { opacity: 0.45 }]}>
+            <LayoutIcon id={l.id} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.listTitle}>{l.label}</Text>
+              <Text style={styles.listSub}>{l.detail}</Text>
+            </View>
+            {selected ? <Icon glyph={G.checkCircle} size={20} color={Colors.blueLight} /> : null}
+          </Tap>
+        );
+      })}
+      <Heading>Made for</Heading>
+      <View style={styles.chips}>
+        {(Object.keys(platformLabel) as Platform[]).map((k) => (
+          <Choice key={k} label={platformLabel[k]} selected={project.platform === k} onPress={() => update({ platform: k })} />
+        ))}
+      </View>
+      <Text style={styles.note}>All three use a 9:16 vertical frame.</Text>
+    </>
+  );
+}
+
+function LayoutIcon({ id }: { id: Layout }) {
+  return (
+    <View style={styles.layoutIcon}>
+      {id === 'split' ? (
+        <>
+          <View style={[styles.layoutFill, { flex: 1 }]} />
+          <View style={{ height: 2 }} />
+          <View style={[styles.layoutFill, { flex: 1 }]} />
+        </>
+      ) : (
+        <View style={[styles.layoutFill, { flex: 1 }]}>{id === 'ranking' ? <Text style={styles.layoutNum}>#1</Text> : null}</View>
+      )}
+    </View>
+  );
+}
+
+/* ---------- Insights ---------- */
+
+function InsightsPanel({ project }: PanelProps) {
+  const { overall, items } = scoreProject(project);
+  const tone = (n: number) => (n >= 85 ? '#30A46C' : n >= 65 ? '#F5A623' : '#E5484D');
+  return (
+    <>
+      <View style={styles.scoreHead}>
+        <View style={[styles.scoreRing, { borderColor: tone(overall) }]}>
+          <Text style={styles.scoreNum}>{overall}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.listTitle}>{overall >= 85 ? 'Ready to post' : overall >= 65 ? 'Nearly there' : 'Needs work'}</Text>
+          <Text style={styles.listSub}>Scores update as you edit. They’re estimates, checked on this phone.</Text>
+        </View>
+      </View>
+      {items.map((i) => (
+        <View key={i.label} style={styles.insight}>
+          <View style={styles.insightTop}>
+            <Text style={styles.listTitle}>{i.label}</Text>
+            <Text style={[styles.insightScore, { color: tone(i.score) }]}>{i.score}</Text>
+          </View>
+          <View style={styles.bar}>
+            <View style={[styles.barFill, { width: `${i.score}%`, backgroundColor: tone(i.score) }]} />
+          </View>
+          <Text style={styles.listSub}>{i.tip}</Text>
+        </View>
+      ))}
+    </>
+  );
+}
+
+/* ---------- Pieces ---------- */
+
+function Heading({ children }: { children: string }) {
+  return <Text style={styles.heading}>{children}</Text>;
+}
+
+function ToggleRow({ label, detail, value, onChange }: { label: string; detail?: string; value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <View style={[styles.listRow, styles.listMain]}>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.listTitle}>{label}</Text>
+        {detail ? <Text style={styles.listSub}>{detail}</Text> : null}
+      </View>
+      <Switch value={value} onValueChange={onChange} trackColor={{ true: Colors.blueDeep, false: 'rgba(255,255,255,0.2)' }} thumbColor="#fff" {...webSwitch} />
+    </View>
+  );
+}
+
+function Choice({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  return (
+    <Tap haptic="select" onPress={onPress} style={[styles.choice, selected && styles.choiceOn]} accessibilityState={{ selected }}>
+      <Text style={[styles.choiceText, selected && styles.choiceTextOn]}>{label}</Text>
+    </Tap>
+  );
+}
+
+const styles = StyleSheet.create({
+  panel: { flex: 1 },
+  panelBody: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 20, gap: 8 },
+  heading: { color: 'rgba(255,255,255,0.5)', fontFamily: Fonts.semibold, fontSize: 12, letterSpacing: 0.4, textTransform: 'uppercase', marginTop: 10 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  choice: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.08)' },
+  choiceOn: { backgroundColor: Colors.blueDeep },
+  choiceText: { color: 'rgba(255,255,255,0.8)', fontFamily: Fonts.medium, fontSize: 14 },
+  choiceTextOn: { color: '#fff' },
+  listRow: { flexDirection: 'row', alignItems: 'center', borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)', minHeight: 52 },
+  listRowOn: { backgroundColor: 'rgba(86,105,255,0.18)' },
+  listMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10 },
+  listTitle: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15 },
+  listSub: { color: 'rgba(255,255,255,0.55)', fontFamily: Fonts.regular, fontSize: 12, lineHeight: 16, marginTop: 1 },
+  avatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(86,105,255,0.35)', alignItems: 'center', justifyContent: 'center' },
+  avatarText: { color: '#fff', fontFamily: Fonts.bold, fontSize: 15 },
+  iconBtn: { width: 44, height: 44, marginRight: 4, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)' },
+  captionRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12, padding: 10 },
+  captionTime: { color: 'rgba(255,255,255,0.45)', fontFamily: Fonts.medium, fontSize: 11, width: 50, paddingTop: 3 },
+  captionInput: { flex: 1, color: '#fff', fontFamily: Fonts.regular, fontSize: 14, lineHeight: 19, padding: 0, minHeight: 20 },
+  secondaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 46, borderRadius: 23, backgroundColor: 'rgba(255,255,255,0.1)', marginTop: 8 },
+  secondaryText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15 },
+  note: { color: 'rgba(255,255,255,0.45)', fontFamily: Fonts.regular, fontSize: 12 },
+  layoutIcon: { width: 26, height: 40, borderRadius: 5, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.7)', padding: 2 },
+  layoutFill: { borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)', alignItems: 'center', justifyContent: 'flex-start' },
+  layoutNum: { color: '#fff', fontFamily: Fonts.bold, fontSize: 8, marginTop: 2 },
+  scoreHead: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 6 },
+  scoreRing: { width: 64, height: 64, borderRadius: 32, borderWidth: 5, alignItems: 'center', justifyContent: 'center' },
+  scoreNum: { color: '#fff', fontFamily: Fonts.bold, fontSize: 22 },
+  insight: { backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12, padding: 12, gap: 6 },
+  insightTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  insightScore: { fontFamily: Fonts.bold, fontSize: 15 },
+  bar: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },
+  barFill: { height: 6, borderRadius: 3 },
+});

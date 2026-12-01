@@ -1,3 +1,4 @@
+import { usePathname } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaFrameContext, SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -25,7 +26,7 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
         <SafeAreaInsetsContext.Provider value={insets}>{children}</SafeAreaInsetsContext.Provider>
       </SafeAreaFrameContext.Provider>
       <StatusBarOverlay />
-      <View pointerEvents="none" style={styles.homeIndicator} />
+      <HomeIndicator />
     </View>
   );
 
@@ -38,19 +39,27 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
   );
 }
 
+function HomeIndicator() {
+  const light = usePathname().startsWith('/project/');
+  return <View pointerEvents="none" style={[styles.homeIndicator, light && { backgroundColor: '#fff' }]} />;
+}
+
 function StatusBarOverlay() {
+  // The editor is dark, so the status bar turns white there (StatusBar style="light" on a phone).
+  const light = usePathname().startsWith('/project/');
+  const ink = light ? '#fff' : '#000';
   return (
     <View pointerEvents="none" style={styles.statusBar}>
-      <Text style={styles.time}>9:41</Text>
+      <Text style={[styles.time, { color: ink }]}>9:41</Text>
       <View style={styles.island} />
       <View style={styles.indicators}>
         <View style={styles.signal}>
           {[5, 7, 9, 11].map((h) => (
-            <View key={h} style={[styles.signalBar, { height: h }]} />
+            <View key={h} style={[styles.signalBar, { height: h, backgroundColor: ink }]} />
           ))}
         </View>
-        <View style={styles.battery}>
-          <View style={styles.batteryFill} />
+        <View style={[styles.battery, { borderColor: light ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.4)' }]}>
+          <View style={[styles.batteryFill, { backgroundColor: ink }]} />
         </View>
       </View>
     </View>

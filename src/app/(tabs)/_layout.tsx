@@ -9,21 +9,17 @@ import { Colors } from '@/constants/theme';
 export default function TabsLayout() {
   return (
     <NativeTabs tintColor={Colors.blueDeep} indicatorColor={Colors.pill}>
-      <NativeTabs.Trigger name="(home)">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
+      <NativeTabs.Trigger name="(create)">
+        <NativeTabs.Trigger.Label>Create</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'plus.circle', selected: 'plus.circle.fill' }} md="add_circle" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="features">
-        <NativeTabs.Trigger.Label>Features</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="sparkles" md="auto_awesome" />
+      <NativeTabs.Trigger name="projects">
+        <NativeTabs.Trigger.Label>Projects</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'film.stack', selected: 'film.stack.fill' }} md="video_library" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="reviews">
-        <NativeTabs.Trigger.Label>Reviews</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'star.bubble', selected: 'star.bubble.fill' }} md="reviews" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="help">
-        <NativeTabs.Trigger.Label>Help</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'questionmark.circle', selected: 'questionmark.circle.fill' }} md="help" />
+      <NativeTabs.Trigger name="settings">
+        <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'gearshape', selected: 'gearshape.fill' }} md="settings" />
       </NativeTabs.Trigger>
     </NativeTabs>
   );

@@ -28,6 +28,9 @@ export function openSite(path = '') {
   });
 }
 
+/** react-native-web paints the "on" Switch thumb teal unless told otherwise. */
+export const webSwitch = (Platform.OS === 'web' ? { activeThumbColor: '#fff' } : {}) as object;
+
 /* ---------- Text ---------- */
 
 type Variant = 'display' | 'h2' | 'h3' | 'largeTitle' | 'cardTitle' | 'body' | 'small' | 'label';
@@ -122,6 +125,9 @@ export function TabScreen({
       style={{ flex: 1, backgroundColor: background }}
       contentInsetAdjustmentBehavior={ios ? 'automatic' : 'never'}
       showsVerticalScrollIndicator={false}
+      // A tap on a button while the keyboard is up should press it, not just close the keyboard.
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       contentContainerStyle={{
         paddingTop: ios ? 0 : insets.top,
         paddingBottom: ios ? Spacing.lg : insets.bottom + WebTabBarHeight + Spacing.lg,

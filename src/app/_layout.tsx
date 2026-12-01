@@ -11,6 +11,8 @@ import { useEffect } from 'react';
 import { DeviceFrame } from '@/components/device-frame';
 import { Colors } from '@/constants/theme';
 import { OnboardingProvider, useOnboarding } from '@/lib/onboarding';
+import { ProjectsProvider } from '@/lib/projects';
+import { SettingsProvider } from '@/lib/settings';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -22,7 +24,11 @@ const theme = {
 export default function RootLayout() {
   return (
     <OnboardingProvider>
-      <Root />
+      <SettingsProvider>
+        <ProjectsProvider>
+          <Root />
+        </ProjectsProvider>
+      </SettingsProvider>
     </OnboardingProvider>
   );
 }
@@ -56,6 +62,10 @@ function Root() {
           </Stack.Protected>
           <Stack.Protected guard={!!done}>
             <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+            {/* New project: tool input → simulated AI → editor. Slides up over the tabs. */}
+            <Stack.Screen name="new/[tool]" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+            {/* The editor: full screen, dark, no tab bar. */}
+            <Stack.Screen name="project/[id]" options={{ animation: 'slide_from_right', contentStyle: { backgroundColor: '#0B0C10' } }} />
           </Stack.Protected>
         </Stack>
       </DeviceFrame>

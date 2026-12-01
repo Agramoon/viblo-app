@@ -8,11 +8,10 @@ import { Colors, WebTabBarHeight } from '@/constants/theme';
 
 type Icon = ComponentProps<typeof SymbolView>['name'];
 
-const tabs: { name: string; href: '/' | '/features' | '/reviews' | '/help'; label: string; icon: Icon }[] = [
-  { name: '(home)', href: '/', label: 'Home', icon: { web: 'home' } },
-  { name: 'features', href: '/features', label: 'Features', icon: { web: 'auto_awesome' } },
-  { name: 'reviews', href: '/reviews', label: 'Reviews', icon: { web: 'reviews' } },
-  { name: 'help', href: '/help', label: 'Help', icon: { web: 'help' } },
+const tabs: { name: string; href: '/' | '/projects' | '/settings'; label: string; icon: Icon }[] = [
+  { name: '(create)', href: '/', label: 'Create', icon: { web: 'add_circle' } },
+  { name: 'projects', href: '/projects', label: 'Projects', icon: { web: 'video_library' } },
+  { name: 'settings', href: '/settings', label: 'Settings', icon: { web: 'settings' } },
 ];
 
 /**

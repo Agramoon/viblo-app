@@ -1,0 +1,458 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Keyboard, StyleSheet, Text, TextInput, View, type LayoutChangeEvent } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { ExportSheet } from '@/components/editor/export-sheet';
+import { Panel, panels, type PanelId } from '@/components/editor/panels';
+import { locate, Preview } from '@/components/editor/preview';
+import { Timeline } from '@/components/editor/timeline';
+import { G, Icon, type Glyph } from '@/components/icon';
+import { T, Tap } from '@/components/ui';
+import { Colors, Fonts } from '@/constants/theme';
+import { getTool } from '@/content/tools';
+import { haptic } from '@/lib/haptics';
+import { IMAGE_SECONDS, pickClips } from '@/lib/picker';
+import { formatTime, segLength, totalLength, uid, useProject, useProjects, type Project, type Segment } from '@/lib/projects';
+import { speak, stopSpeaking } from '@/lib/voice';
+
+const TICK_MS = 100;
+const STEP = 0.5;
+
+export default function EditorScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const project = useProject(id);
+  const { projects, update: updateProject } = useProjects();
+  const insets = useSafeAreaInsets();
+
+  const [time, setTime] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [panel, setPanel] = useState<PanelId | null>(() => (project ? (getTool(project.tool)?.openPanel ?? null) : null));
+  const [exporting, setExporting] = useState(false);
+  const [stage, setStage] = useState({ width: 0, height: 0 });
+  const [editingTitle, setEditingTitle] = useState(false);
+
+  const update = useCallback(
+    (patch: Partial<Project> | ((p: Project) => Partial<Project>)) => {
+      if (id) updateProject(id, patch);
+    },
+    [id, updateProject],
+  );
+
+  const total = project ? totalLength(project) : 0;
+  const cursor = project ? locate(project, time) : { index: -1, segment: undefined, local: 0, start: 0 };
+
+  /* ---------- Playback clock ---------- */
+
+  useEffect(() => {
+    if (!playing) return;
+    let last = Date.now();
+    const t = setInterval(() => {
+      const now = Date.now();
+      const dt = (now - last) / 1000;
+      last = now;
+      setTime((x) => {
+        const next = x + dt;
+        if (next >= total) {
+          setPlaying(false);
+          return total;
+        }
+        return next;
+      });
+    }, TICK_MS);
+    return () => clearInterval(t);
+  }, [playing, total]);
+
+  // Voiceover: read each scene's caption as playback reaches it.
+  const spoken = useRef<string | null>(null);
+  useEffect(() => {
+    if (!playing || !project?.voice) {
+      spoken.current = null;
+      return;
+    }
+    const seg = cursor.segment;
+    if (seg && seg.id !== spoken.current && seg.caption.trim() && cursor.local < 0.4) {
+      spoken.current = seg.id;
+      speak(seg.caption, project.voice);
+    }
+  }, [playing, cursor.segment, cursor.local, project?.voice]);
+
+  useEffect(() => {
+    if (!playing) stopSpeaking();
+  }, [playing]);
+  useEffect(() => () => stopSpeaking(), []);
+
+  const togglePlay = () => {
+    if (!project?.segments.length) return;
+    haptic.light();
+    Keyboard.dismiss();
+    if (!playing && time >= total - 0.05) setTime(0);
+    setPlaying((p) => !p);
+  };
+
+  /* ---------- Editing ---------- */
+
+  const selected = project?.segments.find((s) => s.id === selectedId);
+  const selectedIndex = project?.segments.findIndex((s) => s.id === selectedId) ?? -1;
+
+  const editSegments = (fn: (segs: Segment[]) => Segment[]) => update((p) => ({ segments: fn(p.segments) }));
+
+  const segStart = (index: number) => (project ? project.segments.slice(0, index).reduce((t, s) => t + segLength(s), 0) : 0);
+
+  const actions: { label: string; glyph: Glyph; run: () => void; disabled?: boolean }[] = selected && project
+    ? [
+        {
+          label: 'Split',
+          glyph: G.splitAt,
+          // Split where the playhead is, if it's inside this scene and leaves both halves ≥ 0.5 s.
+          disabled: !(cursor.segment?.id === selected.id && cursor.local >= 0.5 && segLength(selected) - cursor.local >= 0.5),
+          run: () => {
+            const cut = selected.in + cursor.local;
+            editSegments((segs) =>
+              segs.flatMap((s) =>
+                s.id === selected.id
+                  ? [
+                      { ...s, out: cut },
+                      { ...s, id: uid(), in: cut, caption: '', rank: s.rank },
+                    ]
+                  : [s],
+              ),
+            );
+          },
+        },
+        {
+          label: 'Shorter',
+          glyph: G.minus,
+          disabled: segLength(selected) <= STEP + 0.01,
+          run: () => editSegments((segs) => segs.map((s) => (s.id === selected.id ? { ...s, out: Math.max(s.in + STEP, s.out - STEP) } : s))),
+        },
+        {
+          label: 'Longer',
+          glyph: G.plus,
+          disabled: (() => {
+            const clip = project.clips.find((c) => c.id === selected.clipId);
+            return clip?.kind === 'video' ? selected.out >= clip.duration - 0.01 : segLength(selected) >= 10;
+          })(),
+          run: () => {
+            const clip = project.clips.find((c) => c.id === selected.clipId);
+            const max = clip?.kind === 'video' ? clip.duration : selected.in + 10;
+            editSegments((segs) => segs.map((s) => (s.id === selected.id ? { ...s, out: Math.min(max, s.out + STEP) } : s)));
+          },
+        },
+        {
+          label: 'Duplicate',
+          glyph: G.duplicate,
+          run: () => editSegments((segs) => segs.flatMap((s) => (s.id === selected.id ? [s, { ...s, id: uid() }] : [s]))),
+        },
+        {
+          label: 'Earlier',
+          glyph: G.left,
+          disabled: selectedIndex <= 0,
+          run: () => {
+            editSegments((segs) => move(segs, selectedIndex, -1));
+            setTime(segStart(selectedIndex - 1));
+          },
+        },
+        {
+          label: 'Later',
+          glyph: G.right,
+          disabled: selectedIndex >= project.segments.length - 1,
+          run: () => {
+            const nextLen = segLength(project.segments[selectedIndex + 1]);
+            editSegments((segs) => move(segs, selectedIndex, 1));
+            setTime(segStart(selectedIndex) + nextLen);
+          },
+        },
+        {
+          label: 'Delete',
+          glyph: G.trash,
+          run: () => {
+            editSegments((segs) => segs.filter((s) => s.id !== selected.id));
+            setSelectedId(null);
+            setTime((t) => Math.min(t, Math.max(0, total - segLength(selected))));
+          },
+        },
+      ]
+    : [];
+
+  const addClips = async () => {
+    setPlaying(false);
+    const clips = await pickClips({ media: 'any', limit: 10 });
+    if (!clips.length) return;
+    update((p) => ({
+      clips: [...p.clips, ...clips],
+      segments: [
+        ...p.segments,
+        ...clips.map((c) => ({ id: uid(), clipId: c.id, in: 0, out: c.kind === 'video' ? Math.min(c.duration, 30) : IMAGE_SECONDS, caption: '' })),
+      ],
+    }));
+  };
+
+  const close = () => {
+    setPlaying(false);
+    if (router.canGoBack()) router.back();
+    else router.replace('/projects');
+  };
+
+  /* ---------- Layout ---------- */
+
+  const onStage = (e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    setStage({ width, height });
+  };
+  // Largest 9:16 frame that fits the space between the top bar and the controls.
+  const frameWidth = Math.max(0, Math.min(stage.width - 32, ((stage.height - 16) * 9) / 16));
+
+  if (!project) {
+    return (
+      <View style={[styles.screen, styles.missing, { paddingTop: insets.top }]}>
+        <StatusBar style="light" />
+        <T style={styles.missingText}>{projects === null ? 'Opening…' : 'This project no longer exists.'}</T>
+        {projects !== null ? (
+          <Tap onPress={close} style={styles.missingBtn}>
+            <Text style={styles.missingBtnText}>Go back</Text>
+          </Tap>
+        ) : null}
+      </View>
+    );
+  }
+
+  return (
+    <View style={[styles.screen, { paddingTop: insets.top }]}>
+      <StatusBar style="light" />
+
+      {/* Top bar */}
+      <View style={styles.top}>
+        <Tap onPress={close} style={styles.round} accessibilityLabel="Back to projects">
+          <Icon glyph={G.back} size={20} color="#fff" />
+        </Tap>
+        {editingTitle ? (
+          <TextInput
+            autoFocus
+            defaultValue={project.title}
+            onEndEditing={(e) => {
+              const title = e.nativeEvent.text.trim();
+              if (title) update({ title });
+              setEditingTitle(false);
+            }}
+            onBlur={() => setEditingTitle(false)}
+            returnKeyType="done"
+            selectTextOnFocus
+            style={[styles.title, styles.titleInput]}
+            accessibilityLabel="Project name"
+          />
+        ) : (
+          <Tap haptic={false} onPress={() => setEditingTitle(true)} style={styles.titleTap} accessibilityLabel={`Project name: ${project.title}. Tap to rename.`}>
+            <Text style={styles.title} numberOfLines={1}>
+              {project.title}
+            </Text>
+            <Text style={styles.titleSub}>{getTool(project.tool)?.title ?? 'Project'}</Text>
+          </Tap>
+        )}
+        <Tap
+          onPress={() => {
+            setPlaying(false);
+            Keyboard.dismiss();
+            setExporting(true);
+          }}
+          style={styles.exportBtn}
+          accessibilityLabel="Export video">
+          <Text style={styles.exportText}>Export</Text>
+        </Tap>
+      </View>
+
+      {/* Preview */}
+      <View style={styles.stage} onLayout={onStage}>
+        {frameWidth > 0 ? (
+          <Tap haptic={false} onPress={togglePlay} accessibilityLabel={playing ? 'Pause' : 'Play'}>
+            <Preview project={project} cursor={cursor} playing={playing} width={frameWidth} />
+            {!playing && project.segments.length ? (
+              <View style={styles.playOverlay} pointerEvents="none">
+                <View style={styles.playBubble}>
+                  <Icon glyph={G.play} size={26} color="#fff" />
+                </View>
+              </View>
+            ) : null}
+          </Tap>
+        ) : null}
+        {!project.segments.length ? (
+          <Tap onPress={addClips} style={styles.addFirst}>
+            <Icon glyph={G.plus} size={18} color="#fff" />
+            <Text style={styles.addFirstText}>Add clips</Text>
+          </Tap>
+        ) : null}
+      </View>
+
+      {/* Transport */}
+      <View style={styles.transport}>
+        <Text style={styles.time}>{formatTime(time)}</Text>
+        <Tap onPress={togglePlay} style={styles.playBtn} accessibilityLabel={playing ? 'Pause' : 'Play'}>
+          <Icon glyph={playing ? G.pause : G.play} size={22} color="#fff" />
+        </Tap>
+        <Text style={[styles.time, { textAlign: 'right' }]}>{formatTime(total)}</Text>
+      </View>
+
+      {/* Bottom: timeline + scene actions, or an open panel */}
+      {panel ? (
+        <View style={styles.panelWrap}>
+          <View style={styles.panelHead}>
+            <Text style={styles.panelTitle}>{panels.find((p) => p.id === panel)?.label}</Text>
+            <Tap onPress={() => setPanel(null)} style={styles.doneBtn} accessibilityLabel="Close panel">
+              <Text style={styles.doneText}>Done</Text>
+            </Tap>
+          </View>
+          <Panel id={panel} project={project} update={update} />
+        </View>
+      ) : (
+        <>
+          <Timeline
+            project={project}
+            time={time}
+            playing={playing}
+            selectedId={selectedId}
+            onScrub={(t) => setTime(Math.min(total, t))}
+            onSelect={(sid, start) => {
+              setSelectedId(sid);
+              if (sid) {
+                setPlaying(false);
+                // Keep the playhead where it is if it's already inside this scene (so Split cuts there).
+                const seg = project.segments.find((s) => s.id === sid);
+                const inside = seg && time >= start && time < start + segLength(seg);
+                if (!inside) setTime(start + 0.01);
+              }
+            }}
+            onAdd={addClips}
+          />
+        </>
+      )}
+
+      {/* Toolbar: scene actions when a scene is selected, otherwise the panels */}
+      <View style={[styles.toolbar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+        {selected && !panel ? (
+          <>
+            {actions.map((a) => (
+              <ToolButton key={a.label} label={a.label} glyph={a.glyph} onPress={a.run} disabled={a.disabled} danger={a.label === 'Delete'} />
+            ))}
+          </>
+        ) : (
+          panels.map((p) => (
+            <ToolButton
+              key={p.id}
+              label={p.label}
+              glyph={p.glyph}
+              active={panel === p.id}
+              onPress={() => {
+                setSelectedId(null);
+                setPanel(panel === p.id ? null : p.id);
+              }}
+            />
+          ))
+        )}
+      </View>
+
+      {exporting ? (
+        <ExportSheet
+          project={project}
+          bottomInset={insets.bottom}
+          onClose={() => setExporting(false)}
+          onExported={(platform, quality) => update({ status: 'exported', exportedAt: Date.now(), platform, exportQuality: quality })}
+          onDone={() => {
+            setExporting(false);
+            router.dismissTo('/projects');
+          }}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+function move<T>(list: T[], index: number, by: -1 | 1): T[] {
+  const next = [...list];
+  const [item] = next.splice(index, 1);
+  next.splice(index + by, 0, item);
+  return next;
+}
+
+function ToolButton({
+  label,
+  glyph,
+  onPress,
+  active,
+  disabled,
+  danger,
+}: {
+  label: string;
+  glyph: Glyph;
+  onPress: () => void;
+  active?: boolean;
+  disabled?: boolean;
+  danger?: boolean;
+}) {
+  const color = danger ? '#FF6B6B' : active ? Colors.blueLight : '#fff';
+  return (
+    <Tap
+      haptic="select"
+      onPress={onPress}
+      disabled={disabled}
+      style={[styles.tool, disabled && styles.toolDisabled]}
+      accessibilityLabel={label}
+      accessibilityState={{ selected: active, disabled }}>
+      <Icon glyph={glyph} size={21} color={color} />
+      <Text style={[styles.toolLabel, { color }]} numberOfLines={1}>
+        {label}
+      </Text>
+    </Tap>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: '#0B0C10' },
+  top: { height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 10 },
+  round: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
+  titleTap: { flex: 1, alignItems: 'center' },
+  title: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 16, textAlign: 'center' },
+  titleInput: { flex: 1, height: 36, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.1)', paddingHorizontal: 10 },
+  titleSub: { color: 'rgba(255,255,255,0.5)', fontFamily: Fonts.regular, fontSize: 11 },
+  exportBtn: { height: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: Colors.blueDeep, alignItems: 'center', justifyContent: 'center' },
+  exportText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15 },
+  stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  playOverlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  playBubble: { width: 58, height: 58, borderRadius: 29, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center', paddingLeft: 3 },
+  addFirst: {
+    position: 'absolute',
+    bottom: '30%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 44,
+    paddingHorizontal: 18,
+    borderRadius: 22,
+    backgroundColor: Colors.blueDeep,
+  },
+  addFirstText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15 },
+  transport: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 },
+  time: { width: 60, color: 'rgba(255,255,255,0.7)', fontFamily: Fonts.medium, fontSize: 13, fontVariant: ['tabular-nums'] },
+  playBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.1)' },
+  panelWrap: { height: 300, backgroundColor: '#14151B', borderTopLeftRadius: 20, borderTopRightRadius: 20 },
+  panelHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 10, paddingBottom: 4 },
+  panelTitle: { color: '#fff', fontFamily: Fonts.bold, fontSize: 17 },
+  doneBtn: { height: 32, paddingHorizontal: 12, borderRadius: 16, justifyContent: 'center' },
+  doneText: { color: Colors.blueLight, fontFamily: Fonts.semibold, fontSize: 15 },
+  toolbar: {
+    flexDirection: 'row',
+    paddingTop: 8,
+    paddingHorizontal: 6,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: '#0B0C10',
+  },
+  tool: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 4, minHeight: 48 },
+  toolDisabled: { opacity: 0.3 },
+  toolLabel: { fontFamily: Fonts.medium, fontSize: 10 },
+  missing: { alignItems: 'center', justifyContent: 'center', gap: 16 },
+  missingText: { color: 'rgba(255,255,255,0.7)' },
+  missingBtn: { height: 44, paddingHorizontal: 20, borderRadius: 22, backgroundColor: Colors.blueDeep, justifyContent: 'center' },
+  missingBtnText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15 },
+});
