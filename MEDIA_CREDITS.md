@@ -23,9 +23,11 @@ legally required; it is recorded anyway. Photos in `assets/media/` are 640px-wid
 | `onboarding/onboard-reach.jpg` | Concert crowd (Unsplash) | CC0 | Hannah Rodrigo | https://commons.wikimedia.org/wiki/File:Concert_crowd_(Unsplash).jpg |
 | `montage.mp4` | — | Derived from the above | Made for this project with ffmpeg from `surf-wave`, `skate-street`, `lake-sunset` and `surf-tube` | — |
 
-App icon and logo mark (`assets/images/icon.png`, `mark.png`, `favicon.png`, `splash-icon.png`, the
-`android-icon-*` files): original artwork made for this project, a white V on the brand gradient, drawn by
-`scripts/make-icons.py`. Nothing is taken from viblo.ai.
+Logo: `assets/images/viblo-logo.svg` is the official Viblo logo from viblo.ai
+(https://viblo.ai/assets-landing/images/viblo-logo.svg), copied on 2026-12-02 at the project owner's
+request. It is the one item taken from the website: the app is Viblo's own, so it carries Viblo's own logo.
+`scripts/make-icons.py` makes `logo.png`, the app icon (`icon.png`), `favicon.png`, `splash-icon.png` and the
+`android-icon-*` files from it.
 
 Other visuals (phone frames, prompt box, timeline, waveform, device frame, status bar) are
 drawn in code. Tab icons are SF Symbols on iOS and Material Symbols on Android and web, from the system or

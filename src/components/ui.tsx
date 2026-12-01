@@ -256,13 +256,20 @@ export function SectionHeading({ title, subtitle, kicker }: { title: string; sub
 
 /* ---------- Small pieces ---------- */
 
-/** The app's own mark (made by scripts/make-icons.py) and wordmark. The site's logo file is not used. */
+/**
+ * The Viblo logo (mark and wordmark), as on viblo.ai. The image is made from
+ * assets/images/viblo-logo.svg by scripts/make-icons.py. `size` is the height in points.
+ */
 export function Logo({ size = 22 }: { size?: number }) {
+  const height = size * 1.2;
   return (
-    <View style={styles.logoRow} accessibilityRole="header" accessibilityLabel="Viblo">
-      <Image source={require('@/assets/images/mark.png')} style={{ width: size * 1.2, height: size * 1.2 }} contentFit="contain" />
-      <Text style={{ fontFamily: Fonts.bold, fontSize: size, color: Colors.ink, letterSpacing: -0.6 }}>Viblo</Text>
-    </View>
+    <Image
+      source={require('@/assets/images/logo.png')}
+      style={{ height, width: (height * 900) / 212 }}
+      contentFit="contain"
+      accessibilityRole="header"
+      accessibilityLabel="Viblo"
+    />
   );
 }
 
@@ -306,7 +313,6 @@ const styles = StyleSheet.create({
   buttonLabel: { fontFamily: Fonts.semibold, letterSpacing: -0.2 },
   buttonCentered: { alignSelf: 'center', minWidth: 180 },
   chevron: { width: 9, height: 9, borderTopWidth: 2, borderRightWidth: 2, transform: [{ rotate: '45deg' }], marginRight: 4 },
-  logoRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   dot: {
     width: 10,
     height: 10,
