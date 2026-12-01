@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Keyboard, StyleSheet, Text, TextInput, View, type LayoutChangeEvent } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,7 +11,7 @@ import { Panel, panels, type PanelId } from '@/components/editor/panels';
 import { locate, Preview, type Cursor } from '@/components/editor/preview';
 import { Timeline } from '@/components/editor/timeline';
 import { G, Icon, type Glyph } from '@/components/icon';
-import { T, Tap } from '@/components/ui';
+import { Button, T, Tap } from '@/components/ui';
 import { Colors, Fonts, Gradient, Studio } from '@/constants/theme';
 import { getTool } from '@/content/tools';
 import { haptic } from '@/lib/haptics';
@@ -25,7 +25,7 @@ const STEP = 0.5;
 export default function EditorScreen() {
   const { id, fresh } = useLocalSearchParams<{ id: string; fresh?: string }>();
   const project = useProject(id);
-  const { projects, update: updateProject } = useProjects();
+  const { projects, update: updateProject, get } = useProjects();
   const insets = useSafeAreaInsets();
 
   const [time, setTime] = useState(0);
@@ -36,12 +36,31 @@ export default function EditorScreen() {
   const [stage, setStage] = useState({ width: 0, height: 0 });
   const [editingTitle, setEditingTitle] = useState(false);
 
+  // Undo: keep the project as it was before each change. Fast changes in a row (typing,
+  // tapping Shorter a few times) count as one step.
+  const [history, setHistory] = useState<{ past: Project[]; at: number }>({ past: [], at: 0 });
+  const canUndo = history.past.length > 0;
+
   const update = useCallback(
     (patch: Partial<Project> | ((p: Project) => Partial<Project>)) => {
-      if (id) updateProject(id, patch);
+      if (!id) return;
+      const before = get(id);
+      const now = Date.now();
+      setHistory((h) => (before && now - h.at > 700 ? { past: [...h.past.slice(-39), before], at: now } : { ...h, at: now }));
+      updateProject(id, patch);
     },
-    [id, updateProject],
+    [id, updateProject, get],
   );
+
+  const undo = () => {
+    const previous = history.past[history.past.length - 1];
+    if (!previous || !id) return;
+    setHistory({ past: history.past.slice(0, -1), at: 0 });
+    haptic.light();
+    updateProject(id, previous);
+    setSelectedId((sid) => (sid && previous.segments.some((x) => x.id === sid) ? sid : null));
+    setTime((t) => Math.min(t, totalLength(previous)));
+  };
 
   // A video Viblo just built plays once on arrival, so the result is the first thing seen and heard.
   const [hint, setHint] = useState(false);
@@ -259,7 +278,7 @@ export default function EditorScreen() {
   };
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, { paddingTop: insets.top }]}>
       <StatusBar style="light" />
 
       {/* Top bar */}
@@ -288,19 +307,19 @@ export default function EditorScreen() {
             <Text style={styles.titleSub}>{getTool(project.tool)?.title ?? 'Project'}</Text>
           </Tap>
         )}
-        <Tap
+        <Tap onPress={undo} disabled={!canUndo} style={[styles.round, !canUndo && styles.roundOff]} accessibilityLabel="Undo" accessibilityState={{ disabled: !canUndo }}>
+          <Icon glyph={G.undo} size={19} color="#fff" />
+        </Tap>
+        <Button
+          label="Export"
+          size="sm"
+          accessibilityLabel="Export video"
           onPress={() => {
             setPlaying(false);
             Keyboard.dismiss();
             setExporting(true);
           }}
-          rippleColor="rgba(255,255,255,0.3)"
-          style={styles.exportWrap}
-          accessibilityLabel="Export video">
-          <LinearGradient colors={Gradient.button} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.exportBtn}>
-            <Text style={styles.exportText}>Export</Text>
-          </LinearGradient>
-        </Tap>
+        />
       </View>
 
       {/* Preview */}
@@ -391,14 +410,32 @@ export default function EditorScreen() {
 
       {selected && !panel ? (
         <View style={styles.context}>
-          <Text style={styles.contextTitle}>
-            Scene {selectedIndex + 1} of {project.segments.length}
-          </Text>
-          <Text style={styles.contextDim}>{segLength(selected).toFixed(1)} s</Text>
-          <View style={styles.flex} />
-          <Tap onPress={() => setSelectedId(null)} style={styles.doneBtn} accessibilityLabel="Finish editing this scene">
-            <Text style={styles.doneText}>Done</Text>
-          </Tap>
+          <View style={styles.contextHead}>
+            <Text style={styles.contextTitle}>
+              Scene {selectedIndex + 1} of {project.segments.length}
+            </Text>
+            <Text style={styles.contextDim}>{segLength(selected).toFixed(1)} s</Text>
+            <View style={styles.flex} />
+            <Tap onPress={() => setSelectedId(null)} style={styles.doneBtn} accessibilityLabel="Finish editing this scene">
+              <Text style={styles.doneText}>Done</Text>
+            </Tap>
+          </View>
+          {/* The scene's on-screen text, editable right where the scene is picked */}
+          <TextInput
+            value={selected.caption}
+            onChangeText={(text) =>
+              update((p) => ({
+                segments: p.segments.map((x) => (x.id === selected.id ? { ...x, caption: text } : x)),
+                captionsOn: text.trim() ? true : p.captionsOn,
+              }))
+            }
+            placeholder="Add text to this scene"
+            placeholderTextColor={Studio.faint}
+            returnKeyType="done"
+            submitBehavior="blurAndSubmit"
+            style={styles.contextInput}
+            accessibilityLabel={`Text for scene ${selectedIndex + 1}`}
+          />
         </View>
       ) : null}
 
@@ -439,7 +476,7 @@ export default function EditorScreen() {
           }}
         />
       ) : null}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -504,15 +541,13 @@ function ToolButton({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   screen: { flex: 1, backgroundColor: Studio.bg },
-  top: { height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 10 },
-  round: { width: 40, height: 40, borderRadius: 20, backgroundColor: Studio.raised, alignItems: 'center', justifyContent: 'center' },
+  top: { height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 },
+  round: { width: 38, height: 38, borderRadius: 19, backgroundColor: Studio.raised, alignItems: 'center', justifyContent: 'center' },
+  roundOff: { opacity: 0.35 },
   titleTap: { flex: 1, alignItems: 'center' },
-  title: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 16, textAlign: 'center' },
+  title: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15, letterSpacing: -0.2, textAlign: 'center' },
   titleInput: { flex: 1, height: 36, borderRadius: 10, backgroundColor: Studio.raised, paddingHorizontal: 10 },
   titleSub: { color: Studio.dim, fontFamily: Fonts.regular, fontSize: 11 },
-  exportWrap: { borderRadius: 19, overflow: 'hidden' },
-  exportBtn: { height: 38, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
-  exportText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15 },
 
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   progress: { position: 'absolute', top: 8, left: 10, right: 10, flexDirection: 'row', gap: 3 },
@@ -552,7 +587,9 @@ const styles = StyleSheet.create({
   panelTitle: { color: '#fff', fontFamily: Fonts.bold, fontSize: 18, letterSpacing: -0.3 },
   doneBtn: { height: 32, paddingHorizontal: 14, borderRadius: 16, justifyContent: 'center', backgroundColor: Studio.raised },
   doneText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 14 },
-  context: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingBottom: 8 },
+  context: { paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
+  contextHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  contextInput: { height: 42, borderRadius: 12, paddingHorizontal: 12, backgroundColor: Studio.raised, color: '#fff', fontFamily: Fonts.medium, fontSize: 15 },
   contextTitle: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 14 },
   contextDim: { color: Studio.dim, fontFamily: Fonts.medium, fontSize: 13, fontVariant: ['tabular-nums'] },
   toolbar: {

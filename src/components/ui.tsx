@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as WebBrowser from 'expo-web-browser';
 import type { ReactNode } from 'react';
@@ -16,7 +17,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors, Fonts, Gradient, Radius, SITE_URL, Spacing, WebTabBarHeight } from '@/constants/theme';
+import { Icon, type Glyph } from '@/components/icon';
+import { Colors, Fonts, Gradient, Radius, SITE_URL, Spacing, Studio, WebTabBarHeight } from '@/constants/theme';
 import { haptic, type HapticKind } from '@/lib/haptics';
 
 /** Opens a viblo.ai page in the in-app browser (Safari view controller on iOS). */
@@ -75,28 +77,83 @@ export function Tap({
 
 /* ---------- Buttons ---------- */
 
-export function GradientButton({
+const buttonSizes = {
+  lg: { height: 54, pad: 26, font: 17, icon: 18, gap: 8 },
+  md: { height: 46, pad: 20, font: 15.5, icon: 16, gap: 7 },
+  sm: { height: 38, pad: 16, font: 14.5, icon: 15, gap: 6 },
+} as const;
+
+/**
+ * Every button in the app.
+ *  - primary: the one main action on a screen. Brand gradient with a soft blue glow.
+ *  - soft:    a quieter second action on light screens.
+ *  - dark:    a second action on the dark editor.
+ * Disabled buttons turn flat and pale instead of grey; `onDark` picks the right pale for dark screens.
+ */
+export function Button({
   label,
   onPress,
+  glyph,
+  variant = 'primary',
   size = 'lg',
+  disabled,
+  onDark,
   style,
+  accessibilityLabel,
 }: {
   label: string;
   onPress: () => void;
-  size?: 'sm' | 'lg';
+  glyph?: Glyph;
+  variant?: 'primary' | 'soft' | 'dark';
+  size?: keyof typeof buttonSizes;
+  disabled?: boolean;
+  onDark?: boolean;
   style?: StyleProp<ViewStyle>;
+  accessibilityLabel?: string;
 }) {
+  const z = buttonSizes[size];
+  const radius = z.height / 2;
+  const gradient = variant === 'primary' && !disabled;
+  const flat = disabled
+    ? onDark || variant === 'dark'
+      ? 'rgba(255,255,255,0.10)'
+      : 'rgba(25,65,227,0.10)'
+    : variant === 'dark'
+      ? Studio.raised
+      : 'rgba(25,65,227,0.09)';
+  const color = disabled
+    ? onDark || variant === 'dark'
+      ? 'rgba(255,255,255,0.45)'
+      : 'rgba(25,65,227,0.45)'
+    : variant === 'soft'
+      ? Colors.blueDeep
+      : '#fff';
   return (
-    <Tap onPress={onPress} rippleColor="rgba(255,255,255,0.3)" style={[styles.btnWrap, style]}>
-      <LinearGradient
-        colors={Gradient.button}
-        start={{ x: 0, y: 0.5 }}
-        end={{ x: 1, y: 0.5 }}
-        style={size === 'lg' ? styles.btnLg : styles.btnSm}>
-        <Text style={[styles.btnLabel, size === 'sm' && styles.btnLabelSm]}>{label}</Text>
-      </LinearGradient>
+    <Tap
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ disabled: !!disabled }}
+      rippleColor="rgba(255,255,255,0.3)"
+      style={[styles.button, { height: z.height, borderRadius: radius }, gradient && styles.buttonGlow, style]}>
+      {gradient ? (
+        <LinearGradient colors={Gradient.button} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[StyleSheet.absoluteFill, { borderRadius: radius }]} />
+      ) : (
+        <View style={[StyleSheet.absoluteFill, { borderRadius: radius, backgroundColor: flat }]} />
+      )}
+      <View style={[styles.buttonRow, { paddingHorizontal: z.pad, gap: z.gap }]}>
+        {glyph ? <Icon glyph={glyph} size={z.icon} color={color} /> : null}
+        <Text style={[styles.buttonLabel, { fontSize: z.font, color }]} numberOfLines={1}>
+          {label}
+        </Text>
+      </View>
     </Tap>
   );
+}
+
+/** A primary button centred in its row (onboarding, empty states). */
+export function GradientButton({ label, onPress, size = 'lg', style }: { label: string; onPress: () => void; size?: 'sm' | 'lg'; style?: StyleProp<ViewStyle> }) {
+  return <Button label={label} onPress={onPress} size={size} style={[styles.buttonCentered, style]} />;
 }
 
 /* ---------- Screens ---------- */
@@ -199,24 +256,12 @@ export function SectionHeading({ title, subtitle, kicker }: { title: string; sub
 
 /* ---------- Small pieces ---------- */
 
-/** Wordmark drawn in code — the site's logo file is not used. */
+/** The app's own mark (made by scripts/make-icons.py) and wordmark. The site's logo file is not used. */
 export function Logo({ size = 22 }: { size?: number }) {
   return (
     <View style={styles.logoRow} accessibilityRole="header" accessibilityLabel="Viblo">
-      <View style={[styles.logoMark, { width: size, height: size, borderRadius: size * 0.32 }]}>
-        <View
-          style={{
-            borderLeftWidth: size * 0.36,
-            borderTopWidth: size * 0.22,
-            borderBottomWidth: size * 0.22,
-            borderLeftColor: '#fff',
-            borderTopColor: 'transparent',
-            borderBottomColor: 'transparent',
-            marginLeft: size * 0.08,
-          }}
-        />
-      </View>
-      <Text style={{ fontFamily: Fonts.bold, fontSize: size, color: Colors.ink, letterSpacing: -0.5 }}>Viblo</Text>
+      <Image source={require('@/assets/images/mark.png')} style={{ width: size * 1.2, height: size * 1.2 }} contentFit="contain" />
+      <Text style={{ fontFamily: Fonts.bold, fontSize: size, color: Colors.ink, letterSpacing: -0.6 }}>Viblo</Text>
     </View>
   );
 }
@@ -240,7 +285,8 @@ export function Dot({ style }: { style?: StyleProp<ViewStyle> }) {
 
 const styles = StyleSheet.create({
   center: { textAlign: 'center' },
-  pressed: { opacity: 0.6 },
+  // A small squeeze, so every tap feels like pressing something.
+  pressed: { opacity: 0.88, transform: [{ scale: 0.97 }] },
   largeTitle: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 4 },
   statusFade: { position: 'absolute', top: 0, left: 0, right: 0 },
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: 340, overflow: 'hidden' },
@@ -254,14 +300,13 @@ const styles = StyleSheet.create({
   sectionHeading: { marginTop: Spacing.xxl, marginBottom: Spacing.lg, paddingHorizontal: Spacing.lg },
   kicker: { color: Colors.link, fontSize: 11, marginBottom: Spacing.sm },
   card: { backgroundColor: Colors.card, borderRadius: Radius.card, padding: 18, overflow: 'hidden' },
-  btnWrap: { borderRadius: Radius.pill, overflow: 'hidden', alignSelf: 'center' },
-  btnLg: { paddingVertical: 15, paddingHorizontal: 34, alignItems: 'center' },
-  btnSm: { paddingVertical: 8, paddingHorizontal: 18, alignItems: 'center' },
-  btnLabel: { fontFamily: Fonts.medium, fontSize: 16, color: '#fff' },
-  btnLabelSm: { fontSize: 14 },
+  button: { alignItems: 'center', justifyContent: 'center' },
+  buttonGlow: { boxShadow: '0 6px 16px rgba(25,65,227,0.30)' },
+  buttonRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  buttonLabel: { fontFamily: Fonts.semibold, letterSpacing: -0.2 },
+  buttonCentered: { alignSelf: 'center', minWidth: 180 },
   chevron: { width: 9, height: 9, borderTopWidth: 2, borderRightWidth: 2, transform: [{ rotate: '45deg' }], marginRight: 4 },
   logoRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  logoMark: { backgroundColor: Colors.ink, alignItems: 'center', justifyContent: 'center' },
   dot: {
     width: 10,
     height: 10,

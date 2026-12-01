@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -9,8 +8,8 @@ import { ContinueCard, DemoCard } from '@/components/create/spotlight';
 import { RecentStrip } from '@/components/create/recent';
 import { ToolPoster } from '@/components/create/tool-poster';
 import { G, Icon, type Glyph } from '@/components/icon';
-import { TabScreen, Tap } from '@/components/ui';
-import { Colors, Fonts, Gradient, Radius, Studio } from '@/constants/theme';
+import { Button, TabScreen, Tap } from '@/components/ui';
+import { Colors, Fonts, Radius, Studio } from '@/constants/theme';
 import { getTool, toolGroups, type Tool, type ToolSlug } from '@/content/tools';
 import { useProjects } from '@/lib/projects';
 
@@ -19,9 +18,6 @@ const quickStart: { label: string; detail: string; glyph: Glyph; tool: ToolSlug 
   { label: 'A script', detail: 'One scene per line', glyph: G.doc, tool: 'video-commentary' },
   { label: 'A long video', detail: 'Cut into short clips', glyph: G.clip, tool: 'auto-clipping' },
 ];
-
-/** Generate button colours while the idea box is empty. */
-const OFF = ['rgba(255,255,255,0.12)', 'rgba(255,255,255,0.12)'] as const;
 
 function openProject(id: string) {
   router.push({ pathname: '/project/[id]', params: { id } });
@@ -66,22 +62,7 @@ export default function CreateScreen() {
           />
           <View style={styles.promptFoot}>
             <Text style={styles.promptHint}>Viblo writes the script, builds scenes and adds a voice.</Text>
-            <Tap
-              onPress={generate}
-              disabled={!ready}
-              accessibilityLabel="Generate video"
-              accessibilityState={{ disabled: !ready }}
-              rippleColor="rgba(255,255,255,0.3)"
-              style={styles.generateWrap}>
-              <LinearGradient
-                colors={ready ? Gradient.button : OFF}
-                start={{ x: 0, y: 0.5 }}
-                end={{ x: 1, y: 0.5 }}
-                style={styles.generate}>
-                <Icon glyph={G.sparkles} size={16} color={ready ? '#fff' : 'rgba(255,255,255,0.45)'} />
-                <Text style={[styles.generateText, !ready && styles.generateTextOff]}>Generate</Text>
-              </LinearGradient>
-            </Tap>
+            <Button label="Generate" glyph={G.sparkles} size="md" onPress={generate} disabled={!ready} onDark accessibilityLabel="Generate video" />
           </View>
         </View>
       </View>
@@ -173,18 +154,14 @@ const styles = StyleSheet.create({
     padding: 0,
   },
   promptFoot: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: 10 },
-  promptHint: { flex: 1, fontFamily: Fonts.regular, fontSize: 12.5, lineHeight: 16, color: 'rgba(255,255,255,0.55)' },
-  generateWrap: { borderRadius: Radius.pill, overflow: 'hidden' },
-  generate: { height: 44, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  generateText: { fontFamily: Fonts.semibold, fontSize: 16, color: '#fff' },
-  generateTextOff: { color: 'rgba(255,255,255,0.45)' },
+  promptHint: { flex: 1, fontFamily: Fonts.regular, fontSize: 13, lineHeight: 17, color: 'rgba(255,255,255,0.55)' },
   chips: { marginTop: 12 },
 
   quickRow: { flexDirection: 'row', gap: 10 },
   quick: { flex: 1, backgroundColor: Colors.card, borderRadius: Radius.card, padding: 12, paddingBottom: 14 },
   quickIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: Colors.tint, alignItems: 'center', justifyContent: 'center' },
   quickLabel: { fontFamily: Fonts.semibold, fontSize: 15, lineHeight: 19, color: Colors.ink, marginTop: 12 },
-  quickDetail: { fontFamily: Fonts.regular, fontSize: 12, lineHeight: 15, color: Colors.ink70, marginTop: 2 },
+  quickDetail: { fontFamily: Fonts.regular, fontSize: 12.5, lineHeight: 16, color: Colors.ink70, marginTop: 2 },
 
   shelf: { paddingHorizontal: 16, gap: 10 },
 

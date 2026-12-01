@@ -6,10 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ExampleChips } from '@/components/create/chips';
 import { ClipGrid } from '@/components/create/clip-grid';
 import { examplesFor, sampleScript } from '@/components/create/examples';
-import { PrimaryButton } from '@/components/create/primary-button';
 import { Processing } from '@/components/create/processing';
 import { G, Icon } from '@/components/icon';
-import { SiteBackdrop, Tap } from '@/components/ui';
+import { Button, SiteBackdrop, Tap } from '@/components/ui';
 import { Colors, Fonts, Radius } from '@/constants/theme';
 import { getTool, type Tool } from '@/content/tools';
 import { buildProject, sentences, writeScript } from '@/lib/generate';
@@ -195,7 +194,7 @@ function Flow({ tool, initialPrompt, autoStart }: { tool: Tool; initialPrompt: s
             <Text style={[styles.note, !check.ok && styles.noteBlocked]} numberOfLines={2} accessibilityLiveRegion="polite">
               {note}
             </Text>
-            <PrimaryButton label={cta} onPress={start} disabled={!check.ok} />
+            <Button label={cta} onPress={start} disabled={!check.ok} />
           </View>
         </KeyboardAvoidingView>
       )}
@@ -469,7 +468,7 @@ function NotFound() {
       <Icon glyph={G.help} size={34} color={Colors.ink45} />
       <Text style={styles.heading}>Tool not found</Text>
       <Text style={[styles.ask, styles.centerText]}>This link points to a tool Viblo doesn’t have.</Text>
-      <PrimaryButton label="Close" onPress={close} size="sm" style={styles.notFoundBtn} />
+      <Button label="Close" onPress={close} size="md" style={styles.notFoundBtn} />
     </View>
   );
 }

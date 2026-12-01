@@ -117,11 +117,21 @@ function scenes(lines: string[], clips: Clip[]): Segment[] {
   });
 }
 
+/**
+ * A short project name from what the user wrote: the first clause, without a leading
+ * "A"/"The", cut at a whole word and never ending on a filler word or "…".
+ */
 function titleFrom(text: string, fallback: string) {
   const first = sentences(text)[0] ?? text;
-  const t = first.replace(/[.!?]+$/, '').trim();
+  let t = first
+    .replace(/[.!?]+$/, '')
+    .split(/[,:;–—]/)[0]
+    .replace(/^(a|an|the)\s+/i, '')
+    .trim();
+  if (t.length > 22) t = t.slice(0, 23).replace(/\s+\S*$/, '');
+  for (let i = 0; i < 3; i++) t = t.replace(/\s+(a|an|the|and|or|of|to|in|on|for|with|one|every|that|like)$/i, '');
   if (!t) return fallback;
-  return t.length > 38 ? `${t.slice(0, 36).trimEnd()}…` : t;
+  return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
 /* ---------- Main ---------- */

@@ -6,8 +6,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { ProjectCover } from '@/components/clip-thumb';
 import { relativeTime } from '@/components/create/recent';
 import { G, Icon } from '@/components/icon';
-import { Tap } from '@/components/ui';
-import { Colors, Fonts, Gradient, Radius } from '@/constants/theme';
+import { Button, Tap } from '@/components/ui';
+import { Colors, Fonts } from '@/constants/theme';
 import { Media } from '@/content/media';
 import { getTool } from '@/content/tools';
 import { formatTime, totalLength, type Project } from '@/lib/projects';
@@ -39,12 +39,7 @@ export function DemoCard({ onTry }: { onTry: () => void }) {
       <View style={styles.body}>
         <Text style={styles.title}>One sentence in. A finished video out.</Text>
         <Text style={styles.detail}>Scenes, captions and a voice, ready to edit in seconds.</Text>
-        <Tap onPress={onTry} accessibilityLabel="Try it with an example" rippleColor="rgba(255,255,255,0.3)" style={styles.buttonWrap}>
-          <LinearGradient colors={Gradient.button} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.button}>
-            <Icon glyph={G.sparkles} size={15} color="#fff" />
-            <Text style={styles.buttonText}>Try an example</Text>
-          </LinearGradient>
-        </Tap>
+        <Button label="Try an example" glyph={G.sparkles} size="md" onPress={onTry} accessibilityLabel="Try it with an example" style={styles.button} />
       </View>
     </View>
   );
@@ -127,10 +122,8 @@ const styles = StyleSheet.create({
   body: { flex: 1, justifyContent: 'center', paddingVertical: 4, paddingRight: 4 },
   kicker: { fontFamily: Fonts.medium, fontSize: 12, lineHeight: 16, color: Colors.ink45, marginBottom: 4 },
   title: { fontFamily: Fonts.bold, fontSize: 19, lineHeight: 23, letterSpacing: -0.3, color: Colors.ink },
-  detail: { fontFamily: Fonts.regular, fontSize: 13.5, lineHeight: 18, color: Colors.ink70, marginTop: 5 },
-  buttonWrap: { alignSelf: 'flex-start', marginTop: 14, borderRadius: Radius.pill, overflow: 'hidden' },
-  button: { height: 42, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  buttonText: { fontFamily: Fonts.semibold, fontSize: 15, color: '#fff' },
+  detail: { fontFamily: Fonts.regular, fontSize: 14, lineHeight: 19, color: Colors.ink70, marginTop: 5 },
+  button: { alignSelf: 'flex-start', marginTop: 14 },
   continue: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 14 },
   continueText: { fontFamily: Fonts.semibold, fontSize: 15, color: Colors.blueDeep },
 });

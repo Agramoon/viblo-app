@@ -4,7 +4,7 @@ import { Platform as RNPlatform, Share, StyleSheet, Text, View } from 'react-nat
 import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
 
 import { G, Icon } from '@/components/icon';
-import { Tap } from '@/components/ui';
+import { Button, Tap } from '@/components/ui';
 import { Colors, Fonts, Gradient, Studio } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 import { formatTime, isSample, platformLabel, totalLength, type Platform, type Project } from '@/lib/projects';
@@ -103,12 +103,7 @@ export function ExportSheet({
               ))}
             </View>
 
-            <Tap onPress={start} disabled={!scenes} style={[styles.primary, !scenes && { opacity: 0.4 }]} rippleColor="rgba(255,255,255,0.3)">
-              <LinearGradient colors={Gradient.button} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.primaryFill}>
-                <Icon glyph={G.export} size={18} color="#fff" />
-                <Text style={styles.primaryText}>Export</Text>
-              </LinearGradient>
-            </Tap>
+            <Button label="Export" glyph={G.export} onPress={start} disabled={!scenes} onDark style={styles.primary} />
           </>
         ) : null}
 
@@ -133,19 +128,10 @@ export function ExportSheet({
               {platformLabel[platform]} · {quality === '4k' ? '4K' : quality} · in Projects
             </Text>
             <Text style={styles.preview}>Preview build: video files come in a later version.</Text>
-            <Tap onPress={share} style={styles.primary} rippleColor="rgba(255,255,255,0.3)">
-              <LinearGradient colors={Gradient.button} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.primaryFill}>
-                <Icon glyph={G.share} size={18} color="#fff" />
-                <Text style={styles.primaryText}>Share</Text>
-              </LinearGradient>
-            </Tap>
+            <Button label="Share" glyph={G.share} onPress={share} style={styles.primary} />
             <View style={styles.row}>
-              <Tap onPress={onClose} style={styles.secondary}>
-                <Text style={styles.secondaryText}>Keep editing</Text>
-              </Tap>
-              <Tap onPress={onDone} style={styles.secondary}>
-                <Text style={styles.secondaryText}>Done</Text>
-              </Tap>
+              <Button label="Keep editing" variant="dark" size="md" onPress={onClose} style={styles.half} />
+              <Button label="Done" variant="dark" size="md" onPress={onDone} style={styles.half} />
             </View>
           </Animated.View>
         ) : null}
@@ -199,11 +185,8 @@ const styles = StyleSheet.create({
   optionOn: { backgroundColor: Colors.blueDeep },
   optionText: { color: 'rgba(255,255,255,0.8)', fontFamily: Fonts.medium, fontSize: 13 },
   optionTextOn: { color: '#fff' },
-  primary: { borderRadius: 27, overflow: 'hidden', marginTop: 14, alignSelf: 'stretch' },
-  primaryFill: { height: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  primaryText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 17 },
-  secondary: { flex: 1, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
-  secondaryText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15 },
+  primary: { marginTop: 14 },
+  half: { flex: 1 },
   center: { alignItems: 'stretch', gap: 10, paddingVertical: 8 },
   bar: { height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden', marginTop: 12 },
   barFill: { height: 8, borderRadius: 4 },

@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors, WebTabBarHeight } from '@/constants/theme';
+import { Colors, Fonts, WebTabBarHeight } from '@/constants/theme';
 
 type Icon = ComponentProps<typeof SymbolView>['name'];
 
@@ -71,5 +71,5 @@ const styles = StyleSheet.create({
   },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 36, gap: 1 },
   tabFocused: { backgroundColor: 'rgba(25,65,227,0.10)' },
-  label: { fontSize: 10, fontWeight: '600', fontFamily: 'system-ui, -apple-system, sans-serif' },
+  label: { fontSize: 10.5, fontFamily: Fonts.semibold },
 });

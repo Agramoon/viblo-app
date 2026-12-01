@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
   wrap: { width: POSTER_WIDTH },
   frame: { width: POSTER_WIDTH, height: POSTER_HEIGHT, borderRadius: 16, overflow: 'hidden', backgroundColor: '#1B1F3B' },
   title: { fontFamily: Fonts.semibold, fontSize: 14.5, lineHeight: 18, color: Colors.ink, marginTop: 9 },
-  blurb: { fontFamily: Fonts.regular, fontSize: 12.5, lineHeight: 16, color: Colors.ink70, marginTop: 1 },
+  blurb: { fontFamily: Fonts.regular, fontSize: 13, lineHeight: 17, color: Colors.ink70, marginTop: 1 },
 
   fill: { flex: 1 },
   shade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '45%' },

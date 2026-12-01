@@ -1,7 +1,7 @@
 import { G, type Glyph } from '@/components/icon';
 
 /**
- * The 12 tools from viblo.ai, as things the user can actually run.
+ * The 12 tools from viblo.ai's feature suite, under the site's own names, as things the user can run.
  *
  * `input` decides what the new-project flow asks for:
  *  - clips:  pick photos/videos from the phone (min/max)
@@ -93,7 +93,7 @@ export const tools: Tool[] = [
   },
   {
     slug: 'split-screen',
-    title: 'Split Screen',
+    title: 'Split Screen Layouts',
     blurb: 'Two clips, one frame',
     glyph: G.split,
     input: { kind: 'clips', min: 2, max: 2, media: 'any' },
@@ -121,7 +121,7 @@ export const tools: Tool[] = [
   },
   {
     slug: 'ai-voiceover-generator',
-    title: 'AI Voiceover',
+    title: 'AI Voiceover Generator',
     blurb: 'A natural voice reads your script',
     glyph: G.voice,
     input: { kind: 'script', clipsOptional: true },
@@ -131,7 +131,7 @@ export const tools: Tool[] = [
   },
   {
     slug: 'ai-voice-narration',
-    title: 'AI Narration',
+    title: 'AI Voice Narration',
     blurb: 'Narrate your own footage',
     glyph: G.narration,
     input: { kind: 'clips', min: 1, max: 10, media: 'any', scriptOptional: true },
@@ -151,7 +151,7 @@ export const tools: Tool[] = [
   },
   {
     slug: 'video-ranking-insights',
-    title: 'Ranking Insights',
+    title: 'Video Ranking Insights',
     blurb: 'Score a video before you post',
     glyph: G.insights,
     input: { kind: 'clips', min: 1, max: 1, media: 'videos' },
