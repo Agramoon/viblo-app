@@ -101,7 +101,14 @@ function Flow({ tool, initialPrompt }: { tool: Tool; initialPrompt: string }) {
 
   const stepCount = hasStages ? 3 : 2;
   const stepIndex = step === 'input' ? 0 : 1;
-  const cta = tool.slug === 'project-editor' ? 'Open editor' : 'Create video';
+  const cta =
+    tool.slug === 'project-editor'
+      ? 'Open editor'
+      : tool.slug === 'video-ranking-insights'
+        ? 'Score video'
+        : tool.slug === 'video-transcriber'
+          ? 'Transcribe video'
+          : 'Create video';
   const note = check.ok
     ? hasStages
       ? `Ready. Takes about ${Math.ceil(tool.stages.length * 0.9) + 1} seconds.`
@@ -379,7 +386,7 @@ function ScriptInput({
               <Text style={styles.rowSub}>
                 {clips.length
                   ? `${clips.length} added${full ? ' · that’s the most' : ''}`
-                  : 'Otherwise Viblo picks visuals that match your script'}
+                  : 'Otherwise Viblo uses matching visuals from its sample library'}
               </Text>
             </View>
             {!full ? <Icon glyph={G.plus} size={18} color={Colors.blueDeep} /> : null}
@@ -436,6 +443,11 @@ function PromptInput({
           <Text style={styles.previewFoot}>{scenes} scenes · Viblo adds visuals, voice and captions. You can edit everything after.</Text>
         </View>
       ) : null}
+
+      {/* Honest label: no image model is connected in this UI-only build. */}
+      <View style={styles.sampleNote}>
+        <Text style={styles.sampleNoteText}>Preview build: visuals come from Viblo’s sample library until AI generation is connected.</Text>
+      </View>
     </View>
   );
 }
@@ -592,6 +604,8 @@ const styles = StyleSheet.create({
   previewLabel: { fontFamily: Fonts.semibold, fontSize: 12, letterSpacing: 0.5, color: Colors.ink70, textTransform: 'uppercase' },
   previewText: { fontFamily: Fonts.regular, fontSize: 15, lineHeight: 22, color: Colors.ink },
   previewFoot: { fontFamily: Fonts.regular, fontSize: 12.5, lineHeight: 17, color: Colors.ink45, marginTop: 10 },
+  sampleNote: { marginTop: 14, borderRadius: 12, backgroundColor: 'rgba(245,166,35,0.12)', paddingHorizontal: 12, paddingVertical: 9 },
+  sampleNoteText: { fontFamily: Fonts.medium, fontSize: 12.5, lineHeight: 17, color: '#9A5B00' },
 
   bottom: {
     paddingHorizontal: 16,

@@ -41,6 +41,14 @@ export default function EditorScreen() {
     [id, updateProject],
   );
 
+  const titleDraft = useRef<string | null>(null);
+  const saveTitle = () => {
+    const title = titleDraft.current?.trim();
+    if (title) update({ title });
+    titleDraft.current = null;
+    setEditingTitle(false);
+  };
+
   const total = project ? totalLength(project) : 0;
   const cursor = project ? locate(project, time) : { index: -1, segment: undefined, local: 0, start: 0 };
 
@@ -232,12 +240,10 @@ export default function EditorScreen() {
           <TextInput
             autoFocus
             defaultValue={project.title}
-            onEndEditing={(e) => {
-              const title = e.nativeEvent.text.trim();
-              if (title) update({ title });
-              setEditingTitle(false);
-            }}
-            onBlur={() => setEditingTitle(false)}
+            onChangeText={(t) => (titleDraft.current = t)}
+            // Save on Return and on tapping away (web has no onEndEditing).
+            onSubmitEditing={saveTitle}
+            onBlur={saveTitle}
             returnKeyType="done"
             selectTextOnFocus
             style={[styles.title, styles.titleInput]}

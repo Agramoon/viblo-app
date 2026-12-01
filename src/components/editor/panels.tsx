@@ -6,6 +6,7 @@ import { Tap, webSwitch } from '@/components/ui';
 import { Colors, Fonts } from '@/constants/theme';
 import { scoreProject } from '@/lib/generate';
 import { formatTime, platformLabel, segStarts, type Layout, type Platform, type Project } from '@/lib/projects';
+import { useSettings } from '@/lib/settings';
 import { speak, stopSpeaking, tracks, voices } from '@/lib/voice';
 
 export type PanelId = 'captions' | 'voice' | 'music' | 'layout' | 'insights';
@@ -83,6 +84,7 @@ function CaptionsPanel({ project, update }: PanelProps) {
 
 function VoicePanel({ project, update }: PanelProps) {
   const sample = project.segments.find((s) => s.caption.trim())?.caption ?? 'This is how your video will sound.';
+  const defaultVoice = useSettings().settings.voice;
   return (
     <>
       <ToggleRow
@@ -91,7 +93,7 @@ function VoicePanel({ project, update }: PanelProps) {
         value={!!project.voice}
         onChange={(v) => {
           if (!v) stopSpeaking();
-          update({ voice: v ? voices[0].id : null });
+          update({ voice: v ? defaultVoice : null });
         }}
       />
       <Heading>Voices</Heading>

@@ -29,8 +29,7 @@ export default function FaqScreen() {
         {faqs.map((f, i) => {
           const expanded = open === i;
           return (
-            // The site asks "How long does it take to create a video?" twice, so key by position.
-            <View key={i}>
+            <View key={f.q}>
               {i > 0 ? <Sep /> : null}
               <Tap
                 onPress={() => toggle(i)}
