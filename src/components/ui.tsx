@@ -145,8 +145,10 @@ export function TabScreen({
     {title && !ios ? (
       <LinearGradient
         pointerEvents="none"
-        colors={['rgba(243,243,245,0.96)', 'rgba(243,243,245,0)']}
-        style={[styles.statusFade, { height: insets.top + 12 }]}
+        // Solid behind the clock and island, then a short fade, so scrolled text never shows through them.
+        colors={['rgb(243,243,245)', 'rgb(243,243,245)', 'rgba(243,243,245,0)']}
+        locations={[0, 0.72, 1]}
+        style={[styles.statusFade, { height: insets.top + 16 }]}
       />
     ) : null}
     </>

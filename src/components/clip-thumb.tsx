@@ -1,5 +1,7 @@
 import { Image, type ImageSource } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
+import { useEffect } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { G, Icon } from '@/components/icon';
@@ -14,17 +16,21 @@ export function clipSource(uri: string): ImageSource | number {
 }
 
 /**
- * Still for a clip. Photos show the photo; videos show a dark tile with a play glyph and
- * the length (a frame grab needs a native video decoder per tile, which lists can't afford).
+ * Still for a clip. Photos show the photo. Videos show a frame from the video: a paused,
+ * muted player parked at `at` seconds, over a dark tile that stays visible if the file
+ * can't be opened.
  */
 export function ClipThumb({
   clip,
   style,
   showLength = true,
+  at,
 }: {
   clip: Clip | undefined;
   style?: StyleProp<ViewStyle>;
   showLength?: boolean;
+  /** Which second of a video to show. Default: a little way in, past any fade-in. */
+  at?: number;
 }) {
   if (!clip) return <View style={[styles.base, styles.empty, style]} />;
   if (clip.kind === 'image') {
@@ -40,30 +46,50 @@ export function ClipThumb({
       <View style={styles.center}>
         <Icon glyph={G.play} size={18} color="rgba(255,255,255,0.9)" />
       </View>
+      <VideoFrame uri={clip.uri} at={at ?? Math.min(clip.duration * 0.25, 2)} />
       {showLength ? <Text style={styles.len}>{formatTime(clip.duration)}</Text> : null}
     </View>
   );
+}
+
+function park(player: VideoPlayer, at: number) {
+  player.currentTime = at;
+}
+
+function VideoFrame({ uri, at }: { uri: string; at: number }) {
+  const player = useVideoPlayer(clipSource(uri) as never, (p) => {
+    p.muted = true;
+    p.currentTime = at;
+  });
+  useEffect(() => {
+    if (Math.abs(player.currentTime - at) > 0.05) park(player, at);
+  }, [at, player]);
+  return <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} playsInline pointerEvents="none" />;
 }
 
 /** Cover for a project: its first visual. */
 export function ProjectCover({ project, style }: { project: Project; style?: StyleProp<ViewStyle> }) {
   const first = project.segments[0];
   const clip = project.clips.find((c) => c.id === first?.clipId) ?? project.clips[0];
-  return <ClipThumb clip={clip} style={style} showLength={false} />;
+  return <ClipThumb clip={clip} style={style} showLength={false} at={first && clip?.kind === 'video' ? first.in + 0.3 : undefined} />;
 }
 
 const styles = StyleSheet.create({
   base: { overflow: 'hidden', backgroundColor: '#1B1F3B' },
   empty: { backgroundColor: '#E5E7EB' },
   center: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  // On a dark pill so it reads on bright frames too.
   len: {
     position: 'absolute',
     right: 5,
-    bottom: 4,
+    bottom: 5,
     color: '#fff',
     fontFamily: Fonts.semibold,
     fontSize: 10,
-    textShadowColor: 'rgba(0,0,0,0.5)',
-    textShadowRadius: 3,
+    lineHeight: 14,
+    paddingHorizontal: 5,
+    borderRadius: 7,
+    overflow: 'hidden',
+    backgroundColor: 'rgba(0,0,0,0.5)',
   },
 });

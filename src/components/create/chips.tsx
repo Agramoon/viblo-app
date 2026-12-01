@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { G, Icon } from '@/components/icon';
 import { Tap } from '@/components/ui';
@@ -8,15 +8,16 @@ import { Colors, Fonts, Radius } from '@/constants/theme';
 export function ExampleChips({
   items,
   onPick,
+  scroll,
   style,
 }: {
   items: string[];
   onPick: (text: string) => void;
+  /** One swipeable line instead of wrapping onto several. */
+  scroll?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  return (
-    <View style={[styles.row, style]}>
-      {items.map((text) => (
+  const chips = items.map((text) => (
         <Tap
           key={text}
           haptic="select"
@@ -29,13 +30,20 @@ export function ExampleChips({
             {text}
           </Text>
         </Tap>
-      ))}
-    </View>
-  );
+  ));
+  if (scroll) {
+    return (
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={style} contentContainerStyle={styles.scrollRow}>
+        {chips}
+      </ScrollView>
+    );
+  }
+  return <View style={[styles.row, style]}>{chips}</View>;
 }
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  scrollRow: { paddingHorizontal: 16, gap: 8 },
   chip: {
     maxWidth: '100%',
     minHeight: 36,

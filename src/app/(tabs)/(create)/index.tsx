@@ -1,24 +1,26 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ExampleChips } from '@/components/create/chips';
 import { videoPrompts } from '@/components/create/examples';
-import { PrimaryButton } from '@/components/create/primary-button';
 import { RecentStrip } from '@/components/create/recent';
-import { ToolCard } from '@/components/create/tool-card';
+import { ToolPoster } from '@/components/create/tool-poster';
 import { G, Icon, type Glyph } from '@/components/icon';
 import { TabScreen, Tap } from '@/components/ui';
 import { Colors, Fonts, Gradient, Radius } from '@/constants/theme';
 import { getTool, toolGroups, type Tool, type ToolSlug } from '@/content/tools';
 import { useProjects } from '@/lib/projects';
 
-const quickStart: { label: string; glyph: Glyph; tool: ToolSlug }[] = [
-  { label: 'From clips', glyph: G.photo, tool: 'project-editor' },
-  { label: 'From a script', glyph: G.doc, tool: 'video-commentary' },
-  { label: 'Auto clip a video', glyph: G.clip, tool: 'auto-clipping' },
+const quickStart: { label: string; detail: string; glyph: Glyph; tool: ToolSlug }[] = [
+  { label: 'My clips', detail: 'Edit on a timeline', glyph: G.photo, tool: 'project-editor' },
+  { label: 'A script', detail: 'One scene per line', glyph: G.doc, tool: 'video-commentary' },
+  { label: 'A long video', detail: 'Cut into short clips', glyph: G.clip, tool: 'auto-clipping' },
 ];
+
+/** Generate button colours while the idea box is empty. */
+const OFF = ['rgba(255,255,255,0.12)', 'rgba(255,255,255,0.12)'] as const;
 
 function openTool(tool: ToolSlug) {
   router.push({ pathname: '/new/[tool]', params: { tool } });
@@ -41,18 +43,14 @@ export default function CreateScreen() {
 
   return (
     <TabScreen title="Create">
-      {/* Prompt */}
+      {/* Idea box: dark like the editor, because it is the door into it. */}
       <View style={[styles.section, styles.first]}>
         <View style={styles.promptCard}>
-          <View style={styles.promptHead}>
-            <Icon glyph={G.sparkles} size={16} color={Colors.blueDeep} />
-            <Text style={styles.promptKicker}>AI video from an idea</Text>
-          </View>
           <TextInput
             value={idea}
             onChangeText={setIdea}
-            placeholder="Describe a video…"
-            placeholderTextColor={Colors.ink45}
+            placeholder="Describe the video you want…"
+            placeholderTextColor="rgba(255,255,255,0.45)"
             multiline
             maxLength={280}
             style={styles.promptInput}
@@ -61,24 +59,45 @@ export default function CreateScreen() {
             returnKeyType="go"
             onSubmitEditing={generate}
           />
-          <PrimaryButton label="Generate" glyph={G.sparkles} onPress={generate} disabled={!ready} />
+          <View style={styles.promptFoot}>
+            <Text style={styles.promptHint}>Viblo writes the script, builds scenes and adds a voice.</Text>
+            <Tap
+              onPress={generate}
+              disabled={!ready}
+              accessibilityLabel="Generate video"
+              accessibilityState={{ disabled: !ready }}
+              rippleColor="rgba(255,255,255,0.3)"
+              style={styles.generateWrap}>
+              <LinearGradient
+                colors={ready ? Gradient.button : OFF}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+                style={styles.generate}>
+                <Icon glyph={G.sparkles} size={16} color={ready ? '#fff' : 'rgba(255,255,255,0.45)'} />
+                <Text style={[styles.generateText, !ready && styles.generateTextOff]}>Generate</Text>
+              </LinearGradient>
+            </Tap>
+          </View>
         </View>
-        <ExampleChips items={videoPrompts} onPick={setIdea} style={styles.chips} />
       </View>
+      <ExampleChips items={videoPrompts} onPick={setIdea} scroll style={styles.chips} />
 
-      {/* Quick start */}
+      {/* Start from */}
       <View style={styles.section}>
         <Text style={styles.heading} accessibilityRole="header">
-          Quick start
+          Start from
         </Text>
         <View style={styles.quickRow}>
           {quickStart.map((q) => (
-            <Tap key={q.tool} onPress={() => openTool(q.tool)} accessibilityLabel={q.label} style={styles.quick}>
-              <LinearGradient colors={Gradient.button} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.quickIcon}>
-                <Icon glyph={q.glyph} size={22} color="#fff" />
-              </LinearGradient>
-              <Text style={styles.quickLabel} numberOfLines={2}>
+            <Tap key={q.tool} onPress={() => openTool(q.tool)} accessibilityLabel={`${q.label}. ${q.detail}`} style={styles.quick}>
+              <View style={styles.quickIcon}>
+                <Icon glyph={q.glyph} size={20} color={Colors.blueDeep} />
+              </View>
+              <Text style={styles.quickLabel} numberOfLines={1}>
                 {q.label}
+              </Text>
+              <Text style={styles.quickDetail} numberOfLines={2}>
+                {q.detail}
               </Text>
             </Tap>
           ))}
@@ -102,26 +121,19 @@ export default function CreateScreen() {
         </View>
       ) : null}
 
-      {/* Tools */}
+      {/* Tools: one shelf of 9:16 previews per group */}
       {toolGroups.map((group) => {
         const list = group.slugs.map(getTool).filter((t): t is Tool => !!t);
-        const rows: Tool[][] = [];
-        for (let i = 0; i < list.length; i += 2) rows.push(list.slice(i, i + 2));
         return (
-          <View key={group.title} style={styles.section}>
-            <Text style={styles.heading} accessibilityRole="header">
+          <View key={group.title} style={styles.sectionFlush}>
+            <Text style={[styles.heading, styles.inset]} accessibilityRole="header">
               {group.title}
             </Text>
-            <View style={styles.grid}>
-              {rows.map((row) => (
-                <View key={row[0].slug} style={styles.gridRow}>
-                  {row.map((t) => (
-                    <ToolCard key={t.slug} tool={t} onPress={() => openTool(t.slug)} style={styles.gridCell} />
-                  ))}
-                  {row.length === 1 ? <View style={styles.gridCell} /> : null}
-                </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shelf}>
+              {list.map((t) => (
+                <ToolPoster key={t.slug} tool={t} onPress={() => openTool(t.slug)} />
               ))}
-            </View>
+            </ScrollView>
           </View>
         );
       })}
@@ -136,38 +148,32 @@ const styles = StyleSheet.create({
   inset: { paddingHorizontal: 16 },
   heading: { fontFamily: Fonts.bold, fontSize: 21, lineHeight: 26, letterSpacing: -0.3, color: Colors.ink, marginBottom: 12 },
 
-  promptCard: {
-    backgroundColor: Colors.card,
-    borderRadius: 22,
-    padding: 16,
-    gap: 12,
-    boxShadow: '0 6px 20px rgba(25,65,227,0.08)',
-  },
-  promptHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  promptKicker: { fontFamily: Fonts.semibold, fontSize: 13, color: Colors.blueDeep },
+  promptCard: { backgroundColor: '#0D1130', borderRadius: 24, padding: 16, paddingBottom: 14 },
   promptInput: {
-    minHeight: 84,
+    minHeight: 76,
     maxHeight: 160,
-    fontFamily: Fonts.regular,
-    fontSize: 17,
-    lineHeight: 23,
-    color: Colors.ink,
+    fontFamily: Fonts.medium,
+    fontSize: 19,
+    lineHeight: 25,
+    color: '#fff',
     textAlignVertical: 'top',
     padding: 0,
   },
+  promptFoot: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: 10 },
+  promptHint: { flex: 1, fontFamily: Fonts.regular, fontSize: 12.5, lineHeight: 16, color: 'rgba(255,255,255,0.55)' },
+  generateWrap: { borderRadius: Radius.pill, overflow: 'hidden' },
+  generate: { height: 44, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 7 },
+  generateText: { fontFamily: Fonts.semibold, fontSize: 16, color: '#fff' },
+  generateTextOff: { color: 'rgba(255,255,255,0.45)' },
   chips: { marginTop: 12 },
 
   quickRow: { flexDirection: 'row', gap: 10 },
-  quick: {
-    flex: 1,
-    minHeight: 120,
-    backgroundColor: Colors.card,
-    borderRadius: Radius.card,
-    padding: 12,
-    justifyContent: 'space-between',
-  },
-  quickIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  quick: { flex: 1, backgroundColor: Colors.card, borderRadius: Radius.card, padding: 12, paddingBottom: 14 },
+  quickIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: Colors.tint, alignItems: 'center', justifyContent: 'center' },
   quickLabel: { fontFamily: Fonts.semibold, fontSize: 15, lineHeight: 19, color: Colors.ink, marginTop: 12 },
+  quickDetail: { fontFamily: Fonts.regular, fontSize: 12, lineHeight: 15, color: Colors.ink70, marginTop: 2 },
+
+  shelf: { paddingHorizontal: 16, gap: 10 },
 
   empty: {
     flexDirection: 'row',
@@ -180,8 +186,4 @@ const styles = StyleSheet.create({
     borderColor: Colors.dash,
   },
   emptyText: { flex: 1, fontFamily: Fonts.regular, fontSize: 14, lineHeight: 19, color: Colors.ink70 },
-
-  grid: { gap: 10 },
-  gridRow: { flexDirection: 'row', gap: 10 },
-  gridCell: { flex: 1 },
 });

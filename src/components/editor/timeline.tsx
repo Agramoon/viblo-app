@@ -67,6 +67,14 @@ export function Timeline({
         }}
         contentContainerStyle={{ paddingHorizontal: half }}>
         <View>
+          {/* Seconds ruler, so scene lengths can be read at a glance */}
+          <View style={[styles.ruler, { width: Math.max(end, 1) * PPS }]}>
+            {Array.from({ length: Math.floor(end / 2) + 1 }, (_, i) => (
+              <Text key={i} style={[styles.tick, { left: i * 2 * PPS }]}>
+                {i * 2}s
+              </Text>
+            ))}
+          </View>
           <View style={styles.row}>
             {project.segments.map((s, i) => {
               const segStart = starts[i];
@@ -80,8 +88,8 @@ export function Timeline({
                   onPress={() => onSelect(selected ? null : s.id, segStart)}
                   accessibilityLabel={`Scene, ${segLength(s).toFixed(1)} seconds${s.caption ? `: ${s.caption}` : ''}`}
                   accessibilityState={{ selected }}
-                  style={[styles.block, { width: w }, selected && styles.blockSelected]}>
-                  <ClipThumb clip={clip} style={StyleSheet.absoluteFill} showLength={false} />
+                  style={[styles.block, { width: w - 2 }, selected && styles.blockSelected]}>
+                  <ClipThumb clip={clip} style={StyleSheet.absoluteFill} showLength={false} at={s.in + 0.1} />
                   <View style={styles.blockShade} />
                   {s.rank ? <Text style={styles.rank}>#{s.rank}</Text> : null}
                   {project.captionsOn && s.caption ? (
@@ -117,9 +125,12 @@ export function Timeline({
 }
 
 const styles = StyleSheet.create({
-  wrap: { height: 112, justifyContent: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', height: 58, gap: 2 },
-  block: { height: 54, borderRadius: 8, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent' },
+  wrap: { height: 132, justifyContent: 'center' },
+  ruler: { height: 14, marginBottom: 2 },
+  tick: { position: 'absolute', top: 0, color: 'rgba(255,255,255,0.4)', fontFamily: Fonts.medium, fontSize: 9, fontVariant: ['tabular-nums'] },
+  // Blocks are 2 px narrower than their time and spaced 2 px apart, so each starts exactly at its second.
+  row: { flexDirection: 'row', alignItems: 'center', height: 58 },
+  block: { height: 54, marginRight: 2, borderRadius: 8, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent' },
   blockSelected: { borderColor: '#fff' },
   blockShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 26, backgroundColor: 'rgba(0,0,0,0.35)' },
   rank: { position: 'absolute', top: 3, left: 5, color: '#fff', fontFamily: Fonts.bold, fontSize: 12 },
@@ -138,5 +149,5 @@ const styles = StyleSheet.create({
   voiceTrack: { backgroundColor: 'rgba(86,105,255,0.45)' },
   musicTrack: { backgroundColor: 'rgba(48,164,108,0.45)' },
   trackText: { color: '#fff', fontFamily: Fonts.medium, fontSize: 9 },
-  playhead: { position: 'absolute', top: 18, bottom: 18, width: 2, borderRadius: 1, backgroundColor: Colors.card },
+  playhead: { position: 'absolute', top: 22, bottom: 14, width: 2, borderRadius: 1, backgroundColor: Colors.card },
 });

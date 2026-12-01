@@ -1,0 +1,294 @@
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import type { ReactNode } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { G, Icon } from '@/components/icon';
+import { Tap } from '@/components/ui';
+import { Colors, Fonts, Gradient } from '@/constants/theme';
+import { Media, type PhotoKey } from '@/content/media';
+import type { Tool, ToolSlug } from '@/content/tools';
+
+export const POSTER_WIDTH = 136;
+const POSTER_HEIGHT = Math.round((POSTER_WIDTH * 16) / 9);
+
+/**
+ * A tool shown as a small vertical video frame that previews what the tool makes:
+ * a rank badge, a split frame, a caption, a waveform. The frame is the app's subject
+ * (9:16 short-form video), so the tool list looks like a shelf of videos, not a menu.
+ */
+export function ToolPoster({ tool, onPress }: { tool: Tool; onPress: () => void }) {
+  return (
+    <Tap onPress={onPress} accessibilityLabel={`${tool.title}. ${tool.blurb}`} style={styles.wrap}>
+      <View style={styles.frame}>{art[tool.slug]()}</View>
+      <Text style={styles.title} numberOfLines={2}>
+        {tool.title}
+      </Text>
+      <Text style={styles.blurb} numberOfLines={2}>
+        {tool.blurb}
+      </Text>
+    </Tap>
+  );
+}
+
+/* ---------- Pieces the previews are built from ---------- */
+
+function Photo({ name, children, shade = true }: { name: PhotoKey; children?: ReactNode; shade?: boolean }) {
+  return (
+    <View style={styles.fill}>
+      <Image source={Media[name]} style={StyleSheet.absoluteFill} contentFit="cover" />
+      {shade ? <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.5)']} style={styles.shade} /> : null}
+      {children}
+    </View>
+  );
+}
+
+function Caption({ children, highlight }: { children: string; highlight?: string }) {
+  const words = children.split(' ');
+  return (
+    <Text style={styles.caption}>
+      {words.map((w, i) => (
+        <Text key={i} style={w === highlight ? styles.captionOn : undefined}>
+          {w}
+          {i < words.length - 1 ? ' ' : ''}
+        </Text>
+      ))}
+    </Text>
+  );
+}
+
+function Bars({ color = Colors.blueDeep }: { color?: string }) {
+  return (
+    <View style={styles.bars}>
+      {[6, 12, 8, 16, 10, 18, 7, 13, 9, 15, 6, 11].map((h, i) => (
+        <View key={i} style={{ width: 2.5, height: h, borderRadius: 2, backgroundColor: color }} />
+      ))}
+    </View>
+  );
+}
+
+/** A white strip of timeline blocks; `on` marks the highlighted ones. */
+function Strip({ blocks }: { blocks: { flex: number; on?: boolean }[] }) {
+  return (
+    <View style={styles.strip}>
+      {blocks.map((b, i) => (
+        <View key={i} style={[styles.stripBlock, { flex: b.flex }, b.on && styles.stripOn]} />
+      ))}
+    </View>
+  );
+}
+
+function Chip({ children }: { children: ReactNode }) {
+  return <View style={styles.chip}>{children}</View>;
+}
+
+/* ---------- One preview per tool ---------- */
+
+const art: Record<ToolSlug, () => ReactNode> = {
+  'video-ranking': () => (
+    <Photo name="skateStreet">
+      <LinearGradient colors={Gradient.button} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.rank}>
+        <Text style={styles.rankText}>#1</Text>
+      </LinearGradient>
+    </Photo>
+  ),
+  'video-commentary': () => (
+    <Photo name="surfWave">
+      <View style={styles.bottom}>
+        <Text style={styles.boxed}>Then the wave broke.</Text>
+      </View>
+    </Photo>
+  ),
+  'ai-video-generator': () => (
+    <Photo name="lakeSunset">
+      <View style={styles.bottom}>
+        <View style={styles.prompt}>
+          <Icon glyph={G.sparkles} size={11} color={Colors.blueDeep} />
+          <Text style={styles.promptText} numberOfLines={1}>
+            Calm lake, sunset
+          </Text>
+        </View>
+      </View>
+    </Photo>
+  ),
+  'ai-image-generator': () => (
+    <View style={styles.grid}>
+      {(['greenPeaks', 'duskWater', 'snowRange', 'surfTube'] as const).map((k) => (
+        <View key={k} style={styles.gridCell}>
+          <Image source={Media[k]} style={StyleSheet.absoluteFill} contentFit="cover" />
+        </View>
+      ))}
+    </View>
+  ),
+  'auto-clipping': () => (
+    <Photo name="surfTube">
+      <View style={styles.bottom}>
+        <Strip blocks={[{ flex: 3 }, { flex: 2, on: true }, { flex: 2 }, { flex: 1.5, on: true }, { flex: 1 }]} />
+      </View>
+    </Photo>
+  ),
+  'auto-highlights': () => (
+    <Photo name="skateIndoor">
+      <View style={styles.top}>
+        <Chip>
+          <Icon glyph={G.highlights} size={11} color={Colors.blueDeep} />
+          <Text style={styles.chipText}>Best moment</Text>
+        </Chip>
+      </View>
+      <View style={styles.bottom}>
+        <Strip blocks={[{ flex: 2 }, { flex: 3, on: true }, { flex: 2 }]} />
+      </View>
+    </Photo>
+  ),
+  'split-screen': () => (
+    <View style={styles.fill}>
+      <View style={styles.half}>
+        <Image source={Media.studioMic} style={StyleSheet.absoluteFill} contentFit="cover" />
+      </View>
+      <View style={styles.splitLine} />
+      <View style={styles.half}>
+        <Image source={Media.surfWave} style={StyleSheet.absoluteFill} contentFit="cover" />
+      </View>
+    </View>
+  ),
+  'project-editor': () => (
+    <Photo name="greenPeaks">
+      <View style={styles.bottom}>
+        <View style={styles.timeline}>
+          {(['greenPeaks', 'lakeSunset', 'snowRange'] as const).map((k) => (
+            <View key={k} style={styles.timelineBlock}>
+              <Image source={Media[k]} style={StyleSheet.absoluteFill} contentFit="cover" />
+            </View>
+          ))}
+          <View style={styles.playhead} />
+        </View>
+      </View>
+    </Photo>
+  ),
+  'ai-voiceover-generator': () => (
+    <Photo name="studioMic">
+      <View style={styles.bottom}>
+        <View style={styles.wave}>
+          <View style={styles.waveDot} />
+          <Bars />
+        </View>
+      </View>
+    </Photo>
+  ),
+  'ai-voice-narration': () => (
+    <Photo name="snowRange">
+      <View style={styles.top}>
+        <Chip>
+          <Icon glyph={G.narration} size={11} color={Colors.blueDeep} />
+          <Bars />
+        </Chip>
+      </View>
+      <View style={styles.bottom}>
+        <Caption>It started like any other day.</Caption>
+      </View>
+    </Photo>
+  ),
+  'video-transcriber': () => (
+    <Photo name="micKit">
+      <View style={styles.bottom}>
+        <Caption highlight="simple.">The trick is to start simple.</Caption>
+      </View>
+    </Photo>
+  ),
+  'video-ranking-insights': () => (
+    <Photo name="duskWater">
+      <View style={styles.top}>
+        <View style={styles.score}>
+          <Text style={styles.scoreText}>93</Text>
+        </View>
+      </View>
+      <View style={[styles.bottom, styles.meters]}>
+        {[0.92, 0.7, 0.84].map((v, i) => (
+          <View key={i} style={styles.meter}>
+            <View style={[styles.meterFill, { width: `${v * 100}%` }]} />
+          </View>
+        ))}
+      </View>
+    </Photo>
+  ),
+};
+
+const textShadow = { textShadowColor: 'rgba(0,0,0,0.7)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 5 };
+
+const styles = StyleSheet.create({
+  wrap: { width: POSTER_WIDTH },
+  frame: { width: POSTER_WIDTH, height: POSTER_HEIGHT, borderRadius: 16, overflow: 'hidden', backgroundColor: '#1B1F3B' },
+  title: { fontFamily: Fonts.semibold, fontSize: 14.5, lineHeight: 18, color: Colors.ink, marginTop: 9 },
+  blurb: { fontFamily: Fonts.regular, fontSize: 12.5, lineHeight: 16, color: Colors.ink70, marginTop: 1 },
+
+  fill: { flex: 1 },
+  shade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '45%' },
+  top: { position: 'absolute', top: 10, left: 10, right: 10, alignItems: 'flex-start' },
+  bottom: { position: 'absolute', left: 10, right: 10, bottom: 12, alignItems: 'center' },
+
+  caption: { color: '#fff', fontFamily: Fonts.bold, fontSize: 15, lineHeight: 18, textAlign: 'center', letterSpacing: -0.2, ...textShadow },
+  captionOn: { color: '#FFD43B' },
+  boxed: {
+    color: Colors.ink,
+    backgroundColor: '#fff',
+    fontFamily: Fonts.semibold,
+    fontSize: 12,
+    lineHeight: 16,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 7,
+    overflow: 'hidden',
+    textAlign: 'center',
+  },
+
+  rank: { position: 'absolute', top: 10, left: 10, paddingHorizontal: 9, paddingVertical: 1, borderRadius: 9 },
+  rankText: { color: '#fff', fontFamily: Fonts.bold, fontSize: 24, lineHeight: 30, letterSpacing: -0.8 },
+
+  prompt: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    height: 28,
+    paddingHorizontal: 9,
+    borderRadius: 14,
+    backgroundColor: '#fff',
+  },
+  promptText: { flex: 1, color: Colors.ink, fontFamily: Fonts.medium, fontSize: 10.5 },
+
+  grid: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 2, backgroundColor: '#fff' },
+  gridCell: { width: (POSTER_WIDTH - 2) / 2, height: (POSTER_HEIGHT - 2) / 2, overflow: 'hidden' },
+
+  strip: { alignSelf: 'stretch', flexDirection: 'row', gap: 2, height: 22, padding: 4, borderRadius: 8, backgroundColor: '#fff' },
+  stripBlock: { borderRadius: 3, backgroundColor: '#DCE3FB' },
+  stripOn: { backgroundColor: Colors.blueDeep },
+
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 24, paddingHorizontal: 8, borderRadius: 12, backgroundColor: '#fff' },
+  chipText: { color: Colors.ink, fontFamily: Fonts.semibold, fontSize: 10.5 },
+
+  half: { flex: 1, overflow: 'hidden' },
+  splitLine: { height: 2, backgroundColor: '#fff' },
+
+  timeline: { alignSelf: 'stretch', flexDirection: 'row', gap: 2, height: 30 },
+  timelineBlock: { flex: 1, borderRadius: 5, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)' },
+  playhead: { position: 'absolute', left: '42%', top: -4, bottom: -4, width: 2, borderRadius: 1, backgroundColor: '#fff' },
+
+  wave: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 6, height: 30, paddingHorizontal: 7, borderRadius: 15, backgroundColor: '#fff' },
+  waveDot: { width: 16, height: 16, borderRadius: 8, backgroundColor: Colors.blueDeep },
+  bars: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+
+  score: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 4,
+    borderColor: '#30A46C',
+    backgroundColor: 'rgba(11,12,16,0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scoreText: { color: '#fff', fontFamily: Fonts.bold, fontSize: 15 },
+  meters: { alignItems: 'stretch', gap: 5 },
+  meter: { height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)', overflow: 'hidden' },
+  meterFill: { height: 5, borderRadius: 3, backgroundColor: '#fff' },
+});
