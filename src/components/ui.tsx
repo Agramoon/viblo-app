@@ -215,6 +215,45 @@ export function TabScreen({
   );
 }
 
+/* Line and dot styles measured on viblo.ai: a 1.5 px grey-blue line in 10-on / 13-off dashes
+   (drawn here at phone scale), and 16 px blue dots with a soft 6 px halo. */
+const TRACK = '#ACBDC7';
+const DASH = 9;
+const GAP = 10;
+const DOT = 14;
+const HALO = 5;
+const DOT_BOX = DOT + 2 * HALO;
+const BACKDROP_HEIGHT = 340;
+
+/** The two big circles, mostly off screen, so only their curves cross the page. */
+const RING_A = { size: 560, left: -220, top: -370 };
+const RING_B = { size: 420, left: 210, top: -60 };
+
+type Dash = { left: number; top: number; rotate: string };
+
+/**
+ * A border with `borderStyle: 'dashed'` gives tiny, faint dashes that differ per platform. So
+ * each dash is its own small bar, placed on the circle and turned to follow it: same length,
+ * gap and sharpness everywhere. Only the dashes that can be on screen are kept.
+ */
+function ringDashes({ size, left, top }: { size: number; left: number; top: number }): Dash[] {
+  const r = size / 2;
+  const cx = left + r;
+  const cy = top + r;
+  const count = Math.round((2 * Math.PI * r) / (DASH + GAP));
+  const dashes: Dash[] = [];
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * 2 * Math.PI;
+    const x = cx + r * Math.cos(angle);
+    const y = cy + r * Math.sin(angle);
+    if (x < -DASH || x > 480 || y < -DASH || y > BACKDROP_HEIGHT + DASH) continue;
+    dashes.push({ left: x - DASH / 2, top: y - 0.75, rotate: `${(angle * 180) / Math.PI + 90}deg` });
+  }
+  return dashes;
+}
+
+const DASHES = [...ringDashes(RING_A), ...ringDashes(RING_B)];
+
 /** One full trip of a dot around its circle, as on viblo.ai (its "rotator" rings spin once every 40 s). */
 const ORBIT_MS = 40000;
 
@@ -239,7 +278,7 @@ function Orbit({ size, left, top, count, phase, reverse }: { size: number; left:
     <Animated.View style={[styles.orbit, { left, top, width: size, height: size }, spin]}>
       {Array.from({ length: count }, (_, i) => {
         const angle = phase + (i / count) * 2 * Math.PI;
-        return <Dot key={i} style={{ left: r + r * Math.cos(angle) - 5, top: r + r * Math.sin(angle) - 5 }} />;
+        return <Dot key={i} style={{ left: r + r * Math.cos(angle) - DOT_BOX / 2, top: r + r * Math.sin(angle) - DOT_BOX / 2 }} />;
       })}
     </Animated.View>
   );
@@ -254,10 +293,11 @@ export function SiteBackdrop({ dots = true }: { dots?: boolean }) {
   return (
     <View pointerEvents="none" style={styles.backdrop}>
       <LinearGradient colors={Gradient.hero} style={StyleSheet.absoluteFill} />
-      <View style={[styles.arc, styles.arcA]} />
-      <View style={[styles.arc, styles.arcB]} />
-      {dots ? <Orbit size={560} left={-220} top={-370} count={4} phase={1.05} /> : null}
-      {dots ? <Orbit size={420} left={210} top={-60} count={3} phase={2.6} reverse /> : null}
+      {DASHES.map((d, i) => (
+        <View key={i} style={[styles.dash, { left: d.left, top: d.top, transform: [{ rotate: d.rotate }] }]} />
+      ))}
+      {dots ? <Orbit {...RING_A} count={4} phase={1.05} /> : null}
+      {dots ? <Orbit {...RING_B} count={3} phase={2.6} reverse /> : null}
     </View>
   );
 }
@@ -318,8 +358,13 @@ export function Chevron({ color = 'rgba(60,60,67,0.3)' }: { color?: string }) {
   return <View style={[styles.chevron, { borderColor: color }]} />;
 }
 
+/** A blue dot inside a soft halo, as on viblo.ai. `style` places the halo's top-left corner. */
 export function Dot({ style }: { style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.dot, style]} />;
+  return (
+    <View style={[styles.dotHalo, style]}>
+      <View style={styles.dot} />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -328,11 +373,8 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.88, transform: [{ scale: 0.97 }] },
   largeTitle: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 4 },
   statusFade: { position: 'absolute', top: 0, left: 0, right: 0 },
-  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: 340, overflow: 'hidden' },
-  arc: { position: 'absolute', borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(25,65,227,0.16)' },
-  // Two big circles, mostly off screen, so only their curves cross the page.
-  arcA: { width: 560, height: 560, borderRadius: 280, left: -220, top: -370 },
-  arcB: { width: 420, height: 420, borderRadius: 210, left: 210, top: -60 },
+  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: BACKDROP_HEIGHT, overflow: 'hidden' },
+  dash: { position: 'absolute', width: DASH, height: 1.5, borderRadius: 1, backgroundColor: TRACK },
   orbit: { position: 'absolute' },
   subtitle: { paddingHorizontal: 16, marginTop: 2, marginBottom: Spacing.sm },
   sectionHeading: { marginTop: Spacing.xxl, marginBottom: Spacing.lg, paddingHorizontal: Spacing.lg },
@@ -344,13 +386,14 @@ const styles = StyleSheet.create({
   buttonLabel: { fontFamily: Fonts.semibold, letterSpacing: -0.2 },
   buttonCentered: { alignSelf: 'center', minWidth: 180 },
   chevron: { width: 9, height: 9, borderTopWidth: 2, borderRightWidth: 2, transform: [{ rotate: '45deg' }], marginRight: 4 },
-  dot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: Colors.blueDeep,
-    borderWidth: 2,
-    borderColor: '#C9D4FF',
+  dotHalo: {
     position: 'absolute',
+    width: DOT_BOX,
+    height: DOT_BOX,
+    borderRadius: DOT_BOX / 2,
+    backgroundColor: 'rgba(59,91,219,0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  dot: { width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: Colors.blue },
 });
