@@ -51,3 +51,6 @@ example
 .superpowers/
 
 !.env.example
+
+# QR code for opening the dev server on a phone (machine-specific)
+/viblo-phone-qr.png
