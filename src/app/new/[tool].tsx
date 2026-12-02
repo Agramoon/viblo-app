@@ -120,7 +120,7 @@ function Flow({ tool, initialPrompt, autoStart }: { tool: Tool; initialPrompt: s
 
   return (
     <View style={styles.root}>
-      <SiteBackdrop dots={false} />
+      <SiteBackdrop />
       <View style={[styles.top, { paddingTop: insets.top }]}>
         <View style={styles.topSide}>
           <Tap onPress={close} accessibilityLabel="Close" style={styles.close}>

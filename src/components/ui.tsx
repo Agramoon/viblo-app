@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as WebBrowser from 'expo-web-browser';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import {
   Platform,
   Pressable,
@@ -15,6 +15,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type Glyph } from '@/components/icon';
@@ -214,9 +215,40 @@ export function TabScreen({
   );
 }
 
+/** One full trip of a dot around its circle, as on viblo.ai (its "rotator" rings spin once every 40 s). */
+const ORBIT_MS = 40000;
+
+/**
+ * Blue dots travelling along one of the backdrop's dashed circles. The dots sit on an invisible
+ * ring the same size as the circle, and the ring turns slowly, so each dot follows the dashed
+ * line. Several dots are spread around the ring so one is nearly always in the visible part.
+ */
+function Orbit({ size, left, top, count, phase, reverse }: { size: number; left: number; top: number; count: number; phase: number; reverse?: boolean }) {
+  const turn = useSharedValue(0);
+  const still = useReducedMotion();
+
+  useEffect(() => {
+    if (still) return;
+    turn.set(withRepeat(withTiming(1, { duration: ORBIT_MS, easing: Easing.linear }), -1, false));
+  }, [still, turn]);
+
+  const spin = useAnimatedStyle(() => ({ transform: [{ rotate: `${(reverse ? -360 : 360) * turn.get()}deg` }] }));
+  const r = size / 2;
+
+  return (
+    <Animated.View style={[styles.orbit, { left, top, width: size, height: size }, spin]}>
+      {Array.from({ length: count }, (_, i) => {
+        const angle = phase + (i / count) * 2 * Math.PI;
+        return <Dot key={i} style={{ left: r + r * Math.cos(angle) - 5, top: r + r * Math.sin(angle) - 5 }} />;
+      })}
+    </Animated.View>
+  );
+}
+
 /**
  * The look of the viblo.ai hero, behind the top of every light screen: a soft lavender wash
- * with thin dashed arcs and two blue dots where they would cross. It scrolls with the page.
+ * with thin dashed circles and blue dots that drift along them, one ring each way, like the
+ * site's. It scrolls with the page. With "reduce motion" on, the dots stay still.
  */
 export function SiteBackdrop({ dots = true }: { dots?: boolean }) {
   return (
@@ -224,9 +256,8 @@ export function SiteBackdrop({ dots = true }: { dots?: boolean }) {
       <LinearGradient colors={Gradient.hero} style={StyleSheet.absoluteFill} />
       <View style={[styles.arc, styles.arcA]} />
       <View style={[styles.arc, styles.arcB]} />
-      {/* Off on text-heavy screens, where a dot could land on a word. */}
-      {dots ? <Dot style={styles.dotA} /> : null}
-      {dots ? <Dot style={styles.dotB} /> : null}
+      {dots ? <Orbit size={560} left={-220} top={-370} count={4} phase={1.05} /> : null}
+      {dots ? <Orbit size={420} left={210} top={-60} count={3} phase={2.6} reverse /> : null}
     </View>
   );
 }
@@ -302,8 +333,7 @@ const styles = StyleSheet.create({
   // Two big circles, mostly off screen, so only their curves cross the page.
   arcA: { width: 560, height: 560, borderRadius: 280, left: -220, top: -370 },
   arcB: { width: 420, height: 420, borderRadius: 210, left: 210, top: -60 },
-  dotA: { left: 195, top: 147 },
-  dotB: { left: 233, top: 250 },
+  orbit: { position: 'absolute' },
   subtitle: { paddingHorizontal: 16, marginTop: 2, marginBottom: Spacing.sm },
   sectionHeading: { marginTop: Spacing.xxl, marginBottom: Spacing.lg, paddingHorizontal: Spacing.lg },
   kicker: { color: Colors.link, fontSize: 11, marginBottom: Spacing.sm },
