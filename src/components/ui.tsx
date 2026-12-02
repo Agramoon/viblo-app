@@ -19,7 +19,7 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type Glyph } from '@/components/icon';
-import { Colors, Fonts, Gradient, Radius, SITE_URL, Spacing, Studio, WebTabBarHeight } from '@/constants/theme';
+import { Colors, Fonts, Gradient, Radius, SectionHeaderText, SITE_URL, Spacing, Studio, WebTabBarHeight } from '@/constants/theme';
 import { haptic, type HapticKind } from '@/lib/haptics';
 
 /** Opens a viblo.ai page in the in-app browser (Safari view controller on iOS). */
@@ -53,6 +53,18 @@ export function T({ variant = 'body', center, style, ...rest }: TextProps & { va
   return <Text {...rest} style={[variantStyle[variant], center && styles.center, style]} />;
 }
 
+/**
+ * The heading above a group of things (a shelf of tools, a list of settings, a panel section).
+ * Every section in the app uses this, so they all match. `tone` is the surface it sits on.
+ */
+export function SectionHeader({ children, tone = 'light', style }: { children: string; tone?: 'light' | 'dark'; style?: StyleProp<TextStyle> }) {
+  return (
+    <Text accessibilityRole="header" style={[SectionHeaderText, { color: tone === 'dark' ? '#fff' : Colors.ink }, style]}>
+      {children}
+    </Text>
+  );
+}
+
 /* ---------- Touch: haptic tick, ripple on Android, dim elsewhere ---------- */
 
 export function Tap({
@@ -71,7 +83,7 @@ export function Tap({
         if (kind) haptic[kind]();
         onPress?.(e);
       }}
-      style={({ pressed }) => [style, Platform.OS !== 'android' && pressed && styles.pressed]}
+      style={({ pressed }) => [style, pressed && (Platform.OS === 'android' ? styles.pressedAndroid : styles.pressed)]}
     />
   );
 }
@@ -169,11 +181,14 @@ export function TabScreen({
   subtitle,
   children,
   background = Colors.bg,
+  decoration,
 }: {
   title?: string;
   subtitle?: string;
   children: ReactNode;
   background?: string;
+  /** Dashed curves and dots beside the title. Only where the title is drawn in the page (not under the iOS title bar). */
+  decoration?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const ios = Platform.OS === 'ios';
@@ -192,6 +207,7 @@ export function TabScreen({
         paddingBottom: ios ? Spacing.lg : insets.bottom + WebTabBarHeight + Spacing.lg,
       }}>
       <SiteBackdrop />
+      {decoration && title && !ios ? <TitleDecoration top={insets.top} /> : null}
       {title && !ios ? (
         <T variant="largeTitle" style={styles.largeTitle} accessibilityRole="header">
           {title}
@@ -215,8 +231,8 @@ export function TabScreen({
   );
 }
 
-/* Line and dot styles measured on viblo.ai: a 1.5 px grey-blue line in 10-on / 13-off dashes
-   (drawn here smaller, at phone scale), and 16 px blue dots with a soft 6 px halo. */
+/* Line and dot styles measured on viblo.ai (a 1.5 px grey-blue line in 10-on / 13-off dashes,
+   16 px blue dots with a soft 6 px halo), drawn a little smaller at phone scale. */
 const TRACK = '#ACBDC7';
 const LINE = 1.25;
 const DASH = 7;
@@ -224,18 +240,29 @@ const GAP = 8;
 const DOT = 11;
 const HALO = 4;
 const DOT_BOX = DOT + 2 * HALO;
-const BACKDROP_HEIGHT = 340;
 
-/** The two big circles, mostly off screen, so only their curves cross the page. */
-const RING_A = { size: 500, left: -190, top: -340 };
-const RING_B = { size: 380, left: 230, top: -40 };
+/**
+ * The decoration lives in one small box: the empty space to the right of a page's large title,
+ * below the status bar and above the first card. Nothing is drawn outside it, so a line can
+ * never cross a title, a control, a step bar or a card.
+ */
+const DECOR_WIDTH = 240;
+const DECOR_HEIGHT = 61;
+
+/**
+ * Two big circles, mostly outside the box, so only two crossing curves show (box coordinates).
+ * Both come in through the top, where the status-bar fade softens them, and leave through the
+ * bottom (under the first card) or the screen edge. Neither touches the left side, by the title.
+ */
+const RING_A = { size: 300, left: 100, top: -220 };
+const RING_B = { size: 580, left: -30, top: -530 };
 
 type Dash = { left: number; top: number; rotate: string };
 
 /**
  * A border with `borderStyle: 'dashed'` gives tiny, faint dashes that differ per platform. So
  * each dash is its own small bar, placed on the circle and turned to follow it: same length,
- * gap and sharpness everywhere. Only the dashes that can be on screen are kept.
+ * gap and sharpness everywhere. Only the dashes inside the box are kept.
  */
 function ringDashes({ size, left, top }: { size: number; left: number; top: number }): Dash[] {
   const r = size / 2;
@@ -247,7 +274,7 @@ function ringDashes({ size, left, top }: { size: number; left: number; top: numb
     const angle = (i / count) * 2 * Math.PI;
     const x = cx + r * Math.cos(angle);
     const y = cy + r * Math.sin(angle);
-    if (x < -DASH || x > 480 || y < -DASH || y > BACKDROP_HEIGHT + DASH) continue;
+    if (x < -DASH || x > DECOR_WIDTH + DASH || y < -DASH || y > DECOR_HEIGHT + DASH) continue;
     dashes.push({ left: x - DASH / 2, top: y - LINE / 2, rotate: `${(angle * 180) / Math.PI + 90}deg` });
   }
   return dashes;
@@ -259,9 +286,9 @@ const DASHES = [...ringDashes(RING_A), ...ringDashes(RING_B)];
 const ORBIT_MS = 40000;
 
 /**
- * Blue dots travelling along one of the backdrop's dashed circles. The dots sit on an invisible
- * ring the same size as the circle, and the ring turns slowly, so each dot follows the dashed
- * line. Several dots are spread around the ring so one is nearly always in the visible part.
+ * Blue dots travelling along one of the dashed circles. The dots sit on an invisible ring the
+ * same size as the circle, and the ring turns slowly, so each dot follows the dashed line.
+ * Several dots are spread around the ring so one is usually inside the box.
  */
 function Orbit({ size, left, top, count, phase, reverse }: { size: number; left: number; top: number; count: number; phase: number; reverse?: boolean }) {
   const turn = useSharedValue(0);
@@ -286,21 +313,25 @@ function Orbit({ size, left, top, count, phase, reverse }: { size: number; left:
 }
 
 /**
- * The look of the viblo.ai hero, behind the top of every light screen: a soft lavender wash
- * with thin dashed circles and blue dots that drift along them, one ring each way, like the
- * site's. It scrolls with the page. With "reduce motion" on, the dots stay still.
+ * The dashed curves and travelling dots from the viblo.ai hero, in the free corner beside the
+ * page title. `top` is where the title row starts (just under the status bar). With "reduce
+ * motion" on, the dots stay still.
  */
-export function SiteBackdrop({ dots = true }: { dots?: boolean }) {
+export function TitleDecoration({ top }: { top: number }) {
   return (
-    <View pointerEvents="none" style={styles.backdrop}>
-      <LinearGradient colors={Gradient.hero} style={StyleSheet.absoluteFill} />
+    <View pointerEvents="none" style={[styles.decor, { top }]}>
       {DASHES.map((d, i) => (
         <View key={i} style={[styles.dash, { left: d.left, top: d.top, transform: [{ rotate: d.rotate }] }]} />
       ))}
-      {dots ? <Orbit {...RING_A} count={4} phase={1.05} /> : null}
-      {dots ? <Orbit {...RING_B} count={3} phase={2.6} reverse /> : null}
+      <Orbit {...RING_A} count={8} phase={0.4} />
+      <Orbit {...RING_B} count={12} phase={1.1} reverse />
     </View>
   );
+}
+
+/** The soft lavender wash from the top of viblo.ai, behind the top of every light screen. It scrolls with the page. */
+export function SiteBackdrop() {
+  return <LinearGradient pointerEvents="none" colors={Gradient.hero} style={styles.backdrop} />;
 }
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
@@ -372,9 +403,12 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   // A small squeeze, so every tap feels like pressing something.
   pressed: { opacity: 0.88, transform: [{ scale: 0.97 }] },
+  // Android already shows a ripple, so it only shrinks.
+  pressedAndroid: { transform: [{ scale: 0.97 }] },
   largeTitle: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 4 },
   statusFade: { position: 'absolute', top: 0, left: 0, right: 0 },
-  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: BACKDROP_HEIGHT, overflow: 'hidden' },
+  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: 340 },
+  decor: { position: 'absolute', right: 0, width: DECOR_WIDTH, height: DECOR_HEIGHT, overflow: 'hidden' },
   dash: { position: 'absolute', width: DASH, height: LINE, borderRadius: 1, backgroundColor: TRACK },
   orbit: { position: 'absolute' },
   subtitle: { paddingHorizontal: 16, marginTop: 2, marginBottom: Spacing.sm },

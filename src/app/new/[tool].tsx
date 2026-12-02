@@ -503,14 +503,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  steps: { flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingBottom: 6 },
+  steps: { flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingBottom: 8 },
   step: { flex: 1, gap: 5 },
   stepBar: { height: 3, borderRadius: 2, backgroundColor: 'rgba(15,15,17,0.12)' },
   stepBarOn: { backgroundColor: Colors.blueDeep },
   stepLabel: { fontFamily: Fonts.medium, fontSize: 12, color: Colors.ink45 },
   stepLabelOn: { fontFamily: Fonts.semibold, color: Colors.ink },
 
-  content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 },
+  content: { paddingHorizontal: 16, paddingTop: 22, paddingBottom: 24 },
   intro: { marginBottom: 18 },
   introIcon: {
     width: 44,

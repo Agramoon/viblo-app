@@ -1,12 +1,12 @@
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { G, Icon } from '@/components/icon';
+import { Photo } from '@/components/photo';
 import { Tap } from '@/components/ui';
 import { Colors, Fonts, Gradient } from '@/constants/theme';
-import { Media, type PhotoKey } from '@/content/media';
+import type { PhotoKey } from '@/content/media';
 import type { Tool, ToolSlug } from '@/content/tools';
 
 export const POSTER_WIDTH = 136;
@@ -33,13 +33,13 @@ export function ToolPoster({ tool, onPress }: { tool: Tool; onPress: () => void 
 
 /* ---------- Pieces the previews are built from ---------- */
 
-function Photo({ name, children, shade = true }: { name: PhotoKey; children?: ReactNode; shade?: boolean }) {
+/** A photo filling the frame, shaded at the bottom so what sits on it reads. */
+function Scene({ name, children }: { name: PhotoKey; children?: ReactNode }) {
   return (
-    <View style={styles.fill}>
-      <Image source={Media[name]} style={StyleSheet.absoluteFill} contentFit="cover" />
-      {shade ? <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.5)']} style={styles.shade} /> : null}
+    <Photo name={name} thumb style={styles.fill}>
+      <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.5)']} style={styles.shade} />
       {children}
-    </View>
+    </Photo>
   );
 }
 
@@ -86,21 +86,21 @@ function Chip({ children }: { children: ReactNode }) {
 
 const art: Record<ToolSlug, () => ReactNode> = {
   'video-ranking': () => (
-    <Photo name="skateStreet">
+    <Scene name="skateStreet">
       <LinearGradient colors={Gradient.button} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.rank}>
         <Text style={styles.rankText}>#1</Text>
       </LinearGradient>
-    </Photo>
+    </Scene>
   ),
   'video-commentary': () => (
-    <Photo name="surfWave">
+    <Scene name="surfWave">
       <View style={styles.bottom}>
         <Text style={styles.boxed}>Then the wave broke.</Text>
       </View>
-    </Photo>
+    </Scene>
   ),
   'ai-video-generator': () => (
-    <Photo name="lakeSunset">
+    <Scene name="lakeSunset">
       <View style={styles.bottom}>
         <View style={styles.prompt}>
           <Icon glyph={G.sparkles} size={11} color={Colors.blueDeep} />
@@ -109,26 +109,24 @@ const art: Record<ToolSlug, () => ReactNode> = {
           </Text>
         </View>
       </View>
-    </Photo>
+    </Scene>
   ),
   'ai-image-generator': () => (
     <View style={styles.grid}>
       {(['greenPeaks', 'duskWater', 'snowRange', 'surfTube'] as const).map((k) => (
-        <View key={k} style={styles.gridCell}>
-          <Image source={Media[k]} style={StyleSheet.absoluteFill} contentFit="cover" />
-        </View>
+        <Photo key={k} name={k} thumb style={styles.gridCell} />
       ))}
     </View>
   ),
   'auto-clipping': () => (
-    <Photo name="surfTube">
+    <Scene name="surfTube">
       <View style={styles.bottom}>
         <Strip blocks={[{ flex: 3 }, { flex: 2, on: true }, { flex: 2 }, { flex: 1.5, on: true }, { flex: 1 }]} />
       </View>
-    </Photo>
+    </Scene>
   ),
   'auto-highlights': () => (
-    <Photo name="skateIndoor">
+    <Scene name="skateIndoor">
       <View style={styles.top}>
         <Chip>
           <Icon glyph={G.highlights} size={11} color={Colors.blueDeep} />
@@ -138,45 +136,40 @@ const art: Record<ToolSlug, () => ReactNode> = {
       <View style={styles.bottom}>
         <Strip blocks={[{ flex: 2 }, { flex: 3, on: true }, { flex: 2 }]} />
       </View>
-    </Photo>
+    </Scene>
   ),
   'split-screen': () => (
     <View style={styles.fill}>
-      <View style={styles.half}>
-        <Image source={Media.studioMic} style={StyleSheet.absoluteFill} contentFit="cover" />
-      </View>
+      {/* Full size on top: a half is wider than 9:16, and the small crop would cut the microphone off. */}
+      <Photo name="studioMic" style={styles.half} />
       <View style={styles.splitLine} />
-      <View style={styles.half}>
-        <Image source={Media.surfWave} style={StyleSheet.absoluteFill} contentFit="cover" />
-      </View>
+      <Photo name="surfWave" thumb style={styles.half} />
     </View>
   ),
   'project-editor': () => (
-    <Photo name="greenPeaks">
+    <Scene name="greenPeaks">
       <View style={styles.bottom}>
         <View style={styles.timeline}>
           {(['greenPeaks', 'lakeSunset', 'snowRange'] as const).map((k) => (
-            <View key={k} style={styles.timelineBlock}>
-              <Image source={Media[k]} style={StyleSheet.absoluteFill} contentFit="cover" />
-            </View>
+            <Photo key={k} name={k} thumb style={styles.timelineBlock} />
           ))}
           <View style={styles.playhead} />
         </View>
       </View>
-    </Photo>
+    </Scene>
   ),
   'ai-voiceover-generator': () => (
-    <Photo name="studioMic">
+    <Scene name="studioMic">
       <View style={styles.bottom}>
         <View style={styles.wave}>
           <View style={styles.waveDot} />
           <Bars />
         </View>
       </View>
-    </Photo>
+    </Scene>
   ),
   'ai-voice-narration': () => (
-    <Photo name="snowRange">
+    <Scene name="snowRange">
       <View style={styles.top}>
         <Chip>
           <Icon glyph={G.narration} size={11} color={Colors.blueDeep} />
@@ -186,17 +179,17 @@ const art: Record<ToolSlug, () => ReactNode> = {
       <View style={styles.bottom}>
         <Caption>It started like any other day.</Caption>
       </View>
-    </Photo>
+    </Scene>
   ),
   'video-transcriber': () => (
-    <Photo name="micKit">
+    <Scene name="micKit">
       <View style={styles.bottom}>
         <Caption highlight="simple.">The trick is to start simple.</Caption>
       </View>
-    </Photo>
+    </Scene>
   ),
   'video-ranking-insights': () => (
-    <Photo name="duskWater">
+    <Scene name="duskWater">
       <View style={styles.top}>
         <View style={styles.score}>
           <Text style={styles.scoreText}>93</Text>
@@ -209,7 +202,7 @@ const art: Record<ToolSlug, () => ReactNode> = {
           </View>
         ))}
       </View>
-    </Photo>
+    </Scene>
   ),
 };
 
@@ -217,7 +210,7 @@ const textShadow = { textShadowColor: 'rgba(0,0,0,0.7)', textShadowOffset: { wid
 
 const styles = StyleSheet.create({
   wrap: { width: POSTER_WIDTH },
-  frame: { width: POSTER_WIDTH, height: POSTER_HEIGHT, borderRadius: 16, overflow: 'hidden', backgroundColor: '#1B1F3B' },
+  frame: { width: POSTER_WIDTH, height: POSTER_HEIGHT, borderRadius: 16, overflow: 'hidden', backgroundColor: Colors.line },
   title: { fontFamily: Fonts.semibold, fontSize: 14.5, lineHeight: 18, color: Colors.ink, marginTop: 9 },
   blurb: { fontFamily: Fonts.regular, fontSize: 13, lineHeight: 17, color: Colors.ink70, marginTop: 1 },
 
@@ -257,7 +250,7 @@ const styles = StyleSheet.create({
   promptText: { flex: 1, color: Colors.ink, fontFamily: Fonts.medium, fontSize: 10.5 },
 
   grid: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 2, backgroundColor: '#fff' },
-  gridCell: { width: (POSTER_WIDTH - 2) / 2, height: (POSTER_HEIGHT - 2) / 2, overflow: 'hidden' },
+  gridCell: { width: (POSTER_WIDTH - 2) / 2, height: (POSTER_HEIGHT - 2) / 2 },
 
   strip: { alignSelf: 'stretch', flexDirection: 'row', gap: 2, height: 22, padding: 4, borderRadius: 8, backgroundColor: '#fff' },
   stripBlock: { borderRadius: 3, backgroundColor: '#DCE3FB' },
@@ -266,11 +259,11 @@ const styles = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 24, paddingHorizontal: 8, borderRadius: 12, backgroundColor: '#fff' },
   chipText: { color: Colors.ink, fontFamily: Fonts.semibold, fontSize: 10.5 },
 
-  half: { flex: 1, overflow: 'hidden' },
+  half: { flex: 1 },
   splitLine: { height: 2, backgroundColor: '#fff' },
 
   timeline: { alignSelf: 'stretch', flexDirection: 'row', gap: 2, height: 30 },
-  timelineBlock: { flex: 1, borderRadius: 5, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)' },
+  timelineBlock: { flex: 1, borderRadius: 5, borderWidth: 1, borderColor: 'rgba(255,255,255,0.85)' },
   playhead: { position: 'absolute', left: '42%', top: -4, bottom: -4, width: 2, borderRadius: 1, backgroundColor: '#fff' },
 
   wave: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 6, height: 30, paddingHorizontal: 7, borderRadius: 15, backgroundColor: '#fff' },

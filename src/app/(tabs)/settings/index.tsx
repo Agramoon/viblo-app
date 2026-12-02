@@ -1,12 +1,12 @@
 import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { LayoutAnimation, StyleSheet, Switch, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { LayoutAnimation, StyleSheet, Switch, View } from 'react-native';
 
 import { G, Icon } from '@/components/icon';
 import { CaptionStylePicker } from '@/components/settings/caption-styles';
-import { Group, LinkRow, rowStyles, Sep } from '@/components/settings/grouped';
-import { Chevron, Logo, openSite, T, TabScreen, Tap, webSwitch } from '@/components/ui';
+import { Group, GROUP_GAP, LinkRow, ROW_INSET, RowChevron, Rows, rowStyles } from '@/components/settings/grouped';
+import { Logo, openSite, T, TabScreen, Tap, webSwitch } from '@/components/ui';
 import { Colors, Fonts, Spacing } from '@/constants/theme';
 import { links } from '@/content/site';
 import { haptic } from '@/lib/haptics';
@@ -55,7 +55,7 @@ export default function SettingsScreen() {
 
   return (
     <TabScreen title="Settings">
-      <View style={styles.wrap}>
+      <View style={styles.groups}>
         <Group title="New projects" footer="Every new video starts with these. You can change them for each video in the editor.">
           <ExpandRow
             label="Platform"
@@ -63,79 +63,77 @@ export default function SettingsScreen() {
             expanded={open === 'platform'}
             onPress={() => toggle('platform')}
           />
-          {open === 'platform'
-            ? platformOrder.map((p) => (
-                <View key={p}>
-                  <Sep inset={32} />
-                  <Tap
-                    haptic="select"
-                    onPress={() => set({ platform: p })}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: settings.platform === p }}
-                    style={[rowStyles.row, styles.subRow]}>
-                    <T style={rowStyles.label}>{platformLabel[p]}</T>
-                    {settings.platform === p ? <Icon glyph={G.check} size={18} color={Colors.blueDeep} /> : null}
-                  </Tap>
-                </View>
-              ))
-            : null}
+          {open === 'platform' ? (
+            <Choices label="Platform">
+              {platformOrder.map((p) => (
+                <Tap
+                  key={p}
+                  haptic="select"
+                  onPress={() => set({ platform: p })}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: settings.platform === p }}
+                  style={rowStyles.row}>
+                  <T style={rowStyles.label}>{platformLabel[p]}</T>
+                  {settings.platform === p ? <Icon glyph={G.check} size={18} color={Colors.blueDeep} /> : null}
+                </Tap>
+              ))}
+            </Choices>
+          ) : null}
 
-          <Sep />
           <ExpandRow
             label="Voice"
             value={getVoice(settings.voice)?.name ?? voices[0].name}
             expanded={open === 'voice'}
             onPress={() => toggle('voice')}
           />
-          {open === 'voice'
-            ? voices.map((v) => {
+          {open === 'voice' ? (
+            <Choices label="Voice">
+              {voices.map((v) => {
                 const selected = settings.voice === v.id;
                 const isPlaying = playing === v.id;
                 return (
-                  <View key={v.id}>
-                    <Sep inset={32} />
-                    <View style={[styles.voiceRow, styles.subRow]}>
-                      <Tap
-                        onPress={() => play(v.id, v.name)}
-                        accessibilityLabel={isPlaying ? `Stop ${v.name}` : `Play a sample of ${v.name}`}
-                        hitSlop={6}
-                        style={[styles.playBtn, isPlaying && styles.playBtnOn]}>
-                        <Icon glyph={isPlaying ? G.pause : G.play} size={14} color={isPlaying ? '#fff' : Colors.blueDeep} />
-                      </Tap>
-                      <Tap
-                        haptic="select"
-                        onPress={() => set({ voice: v.id })}
-                        accessibilityRole="radio"
-                        accessibilityLabel={`${v.name}, ${v.tone}`}
-                        accessibilityState={{ selected }}
-                        style={styles.voicePick}>
-                        <View style={{ flex: 1 }}>
-                          <T style={styles.voiceName}>{v.name}</T>
-                          <T variant="small" style={styles.voiceTone}>
-                            {v.tone}
-                          </T>
-                        </View>
-                        {selected ? <Icon glyph={G.check} size={18} color={Colors.blueDeep} /> : null}
-                      </Tap>
-                    </View>
+                  <View key={v.id} style={styles.voiceRow}>
+                    <Tap
+                      haptic="select"
+                      onPress={() => set({ voice: v.id })}
+                      accessibilityRole="radio"
+                      accessibilityLabel={`${v.name}, ${v.tone}`}
+                      accessibilityState={{ selected }}
+                      style={styles.voicePick}>
+                      <View style={styles.voiceText}>
+                        <T style={styles.voiceName}>{v.name}</T>
+                        <T variant="small" style={styles.voiceTone}>
+                          {v.tone}
+                        </T>
+                      </View>
+                      {selected ? <Icon glyph={G.check} size={18} color={Colors.blueDeep} /> : null}
+                    </Tap>
+                    {/* The sample button sits on the right edge, so the voice's name starts at the row indent. */}
+                    <Tap
+                      onPress={() => play(v.id, v.name)}
+                      accessibilityLabel={isPlaying ? `Stop ${v.name}` : `Play a sample of ${v.name}`}
+                      hitSlop={6}
+                      style={[styles.playBtn, isPlaying && styles.playBtnOn]}>
+                      <Icon glyph={isPlaying ? G.pause : G.play} size={14} color={isPlaying ? '#fff' : Colors.blueDeep} />
+                    </Tap>
                   </View>
                 );
-              })
-            : null}
+              })}
+            </Choices>
+          ) : null}
 
-          <Sep />
-          <View style={styles.captionHead}>
-            <T style={rowStyles.label}>Caption style</T>
+          <View>
+            <View style={styles.captionHead}>
+              <T style={rowStyles.label}>Caption style</T>
+            </View>
+            <CaptionStylePicker value={settings.captionStyle} onChange={(captionStyle) => set({ captionStyle })} />
           </View>
-          <CaptionStylePicker value={settings.captionStyle} onChange={(captionStyle) => set({ captionStyle })} />
 
-          <Sep />
           <SwitchRow
             label="Captions on by default"
             value={settings.captionsOn}
             onChange={(captionsOn) => set({ captionsOn })}
           />
-          <Sep />
           <SwitchRow
             label="Add a voiceover automatically"
             value={settings.autoVoice}
@@ -146,25 +144,25 @@ export default function SettingsScreen() {
         <StorageGroup />
 
         <Group title="Help">
-          <LinkRow first label="Questions and answers" onPress={() => router.push('/settings/faq')} />
+          <LinkRow label="Questions and answers" onPress={() => router.push('/settings/faq')} />
           <LinkRow label="Show the intro again" onPress={replay} />
         </Group>
 
         <Group title="Legal">
-          {links.legal.map((l, i) => (
-            <LinkRow key={l.label} link first={i === 0} label={l.label} onPress={() => openSite(l.path)} />
+          {links.legal.map((l) => (
+            <LinkRow key={l.label} link label={l.label} onPress={() => openSite(l.path)} />
           ))}
         </Group>
+      </View>
 
-        <View style={styles.footer}>
-          <Logo size={18} />
-          <T variant="small" center style={styles.footerLine}>
-            Version {Constants.expoConfig?.version ?? '1.0.0'}
-          </T>
-          <T variant="small" center style={styles.footerLine}>
-            Your projects stay on this phone.
-          </T>
-        </View>
+      <View style={styles.footer}>
+        <Logo size={18} />
+        <T variant="small" center style={styles.footerLine}>
+          Version {Constants.expoConfig?.version ?? '1.0.0'}
+        </T>
+        <T variant="small" center style={styles.footerLine}>
+          Your projects stay on this phone.
+        </T>
       </View>
     </TabScreen>
   );
@@ -191,10 +189,20 @@ function ExpandRow({
       style={rowStyles.row}>
       <T style={rowStyles.label}>{label}</T>
       <T style={rowStyles.value}>{value}</T>
-      <View style={{ transform: [{ rotate: expanded ? '90deg' : '0deg' }] }}>
-        <Chevron />
-      </View>
+      <RowChevron down={expanded} />
     </Tap>
+  );
+}
+
+/**
+ * The choices that open under an ExpandRow. They keep the same text indent and the same
+ * separators as every other row; a faint fill, not an indent, shows they belong to the row above.
+ */
+function Choices({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <View style={styles.choices} accessibilityRole="radiogroup" accessibilityLabel={label}>
+      <Rows>{children}</Rows>
+    </View>
   );
 }
 
@@ -249,7 +257,7 @@ function StorageGroup() {
         <T style={rowStyles.label}>Projects on this phone</T>
         <T style={rowStyles.value}>{projects === null ? '–' : count}</T>
       </View>
-      <Sep />
+      {/* No icon on the left: the label starts where every other row's label starts. Red marks it as destructive. */}
       <Tap
         onPress={press}
         haptic={count === 0 ? false : 'select'}
@@ -257,19 +265,30 @@ function StorageGroup() {
         accessibilityState={{ disabled: count === 0 }}
         accessibilityHint={armed ? undefined : 'Tap twice to confirm'}
         style={[rowStyles.row, armed && styles.armed]}>
-        <Icon glyph={G.trash} size={18} color={armed ? '#fff' : count === 0 ? Colors.ink45 : Colors.bad} />
-        <Text style={[styles.danger, count === 0 && { color: Colors.ink45 }, armed && { color: '#fff' }]}>
+        <T style={[rowStyles.label, styles.danger, count === 0 && styles.dangerOff, armed && styles.dangerArmed]}>
           {armed ? `Tap again to delete ${count === 1 ? '1 project' : `all ${count} projects`}` : 'Delete all projects'}
-        </Text>
+        </T>
       </Tap>
     </Group>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: Spacing.md },
-  subRow: { paddingLeft: 32 },
-  voiceRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingRight: 0 },
+  groups: { paddingHorizontal: Spacing.md, paddingTop: 20, gap: GROUP_GAP },
+  choices: { backgroundColor: 'rgba(15,15,17,0.03)' },
+  voiceRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: ROW_INSET },
+  voicePick: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 56,
+    paddingVertical: 10,
+    paddingLeft: ROW_INSET,
+  },
+  voiceText: { flex: 1 },
+  voiceName: { color: Colors.ink, fontSize: 16, lineHeight: 21, fontFamily: Fonts.medium },
+  voiceTone: { color: Colors.ink45 },
   playBtn: {
     width: 32,
     height: 32,
@@ -279,12 +298,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.tint,
   },
   playBtnOn: { backgroundColor: Colors.blueDeep },
-  voicePick: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingRight: 16 },
-  voiceName: { color: Colors.ink, fontSize: 16, lineHeight: 21, fontFamily: Fonts.medium },
-  voiceTone: { color: Colors.ink45 },
-  captionHead: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8 },
+  captionHead: { paddingHorizontal: ROW_INSET, paddingTop: 14, paddingBottom: 8 },
   armed: { backgroundColor: Colors.bad },
-  danger: { flex: 1, color: Colors.bad, fontSize: 16, fontFamily: Fonts.medium },
-  footer: { alignItems: 'center', marginTop: Spacing.xl, paddingHorizontal: Spacing.md, gap: 6 },
+  danger: { color: Colors.bad },
+  dangerOff: { color: Colors.ink45 },
+  dangerArmed: { color: '#fff' },
+  footer: { alignItems: 'center', marginTop: Spacing.xl, paddingHorizontal: Spacing.xl, gap: 6 },
   footerLine: { color: Colors.ink45 },
 });

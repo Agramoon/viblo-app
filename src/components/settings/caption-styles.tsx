@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { G, Icon } from '@/components/icon';
+import { ROW_INSET } from '@/components/settings/grouped';
 import { Tap } from '@/components/ui';
 import { Colors, Fonts } from '@/constants/theme';
 import type { CaptionStyle } from '@/lib/projects';
@@ -12,6 +13,9 @@ export const captionStyles: { id: CaptionStyle; label: string }[] = [
   { id: 'karaoke', label: 'Karaoke' },
   { id: 'boxed', label: 'Boxed' },
 ];
+
+/** Width of the ring around the chosen tile. */
+const RING = 2;
 
 /** A tiny caption drawn the way each style looks on a video. */
 function Sample({ id }: { id: CaptionStyle }) {
@@ -68,7 +72,8 @@ export function CaptionStylePicker({ value, onChange }: { value: CaptionStyle; o
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingTop: 4, paddingBottom: 12 },
+  // 14 + the tile's 2 pt ring = 16: the pictures start at the row text indent and end on the row's right edge.
+  row: { flexDirection: 'row', gap: 8, paddingHorizontal: ROW_INSET - RING, paddingTop: 4, paddingBottom: 12 },
   item: { flex: 1, alignItems: 'center', gap: 6 },
   tile: {
     alignSelf: 'stretch',
@@ -79,7 +84,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     paddingBottom: 14,
     paddingHorizontal: 4,
-    borderWidth: 2,
+    borderWidth: RING,
     borderColor: 'transparent',
   },
   tileSelected: { borderColor: Colors.blueDeep },

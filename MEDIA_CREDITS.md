@@ -23,6 +23,8 @@ legally required; it is recorded anyway. Photos in `assets/media/` are 640px-wid
 | `onboarding/onboard-reach.jpg` | Concert crowd (Unsplash) | CC0 | Hannah Rodrigo | https://commons.wikimedia.org/wiki/File:Concert_crowd_(Unsplash).jpg |
 | `montage.mp4` | — | Derived from the above | Made for this project with ffmpeg from `surf-wave`, `skate-street`, `lake-sunset` and `surf-tube` | — |
 
+`assets/media/thumbs/*.jpg` are small 9:16 crops of the photos above with the same file names, made by `scripts/optimize-media.py` (which also re-saves the photos as progressive JPEGs); same licences.
+
 Logo: `assets/images/viblo-logo.svg` is the official Viblo logo from viblo.ai
 (https://viblo.ai/assets-landing/images/viblo-logo.svg), copied on 2026-12-02 at the project owner's
 request. It is the one item taken from the website: the app is Viblo's own, so it carries Viblo's own logo.

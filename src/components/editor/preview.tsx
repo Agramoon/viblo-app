@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
 import { useEffect } from 'react';
@@ -6,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { clipSource } from '@/components/clip-thumb';
 import { G, Icon } from '@/components/icon';
+import { Photo } from '@/components/photo';
 import { Fonts, Gradient, Studio } from '@/constants/theme';
 import { segLength, type CaptionStyle, type Clip, type Project, type Segment } from '@/lib/projects';
 import { tracks } from '@/lib/voice';
@@ -48,11 +48,11 @@ export function Preview({ project, cursor, playing, width }: { project: Project;
       ) : project.layout === 'split' ? (
         <>
           <View style={styles.half}>
-            <Visual key={`${seg.id}-a`} clip={clip} at={seg.in + cursor.local} progress={cursor.local / segLength(seg)} playing={playing} />
+            <Visual key={`${seg.id}-a`} clip={clip} at={seg.in + cursor.local} progress={cursor.local / segLength(seg)} playing={playing} half />
           </View>
           <View style={[styles.half, styles.halfBottom]}>
             {second ? (
-              <Visual key={`${second.id}-b`} clip={second} at={Math.min(second.duration, cursor.start + cursor.local)} progress={cursor.local / segLength(seg)} playing={playing} muted />
+              <Visual key={`${second.id}-b`} clip={second} at={Math.min(second.duration, cursor.start + cursor.local)} progress={cursor.local / segLength(seg)} playing={playing} muted half />
             ) : (
               <View style={styles.empty}>
                 <Text style={styles.emptyText}>Add a second clip</Text>
@@ -86,14 +86,35 @@ export function Preview({ project, cursor, playing, width }: { project: Project;
   );
 }
 
-function Visual({ clip, at, progress, playing, muted }: { clip: Clip; at: number; progress: number; playing: boolean; muted?: boolean }) {
+function Visual({
+  clip,
+  at,
+  progress,
+  playing,
+  muted,
+  half,
+}: {
+  clip: Clip;
+  at: number;
+  progress: number;
+  playing: boolean;
+  muted?: boolean;
+  /** Half of a split screen: wider than 9:16, so the small 9:16 file can't stand in for the full one. */
+  half?: boolean;
+}) {
   if (clip.kind === 'image') {
-    // Slow push-in, like most short-form slideshows.
+    // Full size, over the dark frame (a light tile would flash here). A sample photo shows its
+    // small file at once and sharpens; while paused the picture fades in. During playback
+    // nothing fades, so a cut stays a cut, as in the exported video.
     return (
-      <Image
-        source={clipSource(clip.uri)}
-        style={[StyleSheet.absoluteFill, { transform: [{ scale: 1.02 + 0.08 * Math.min(1, progress) }] }]}
-        contentFit="cover"
+      <Photo
+        uri={clip.uri}
+        backdrop={false}
+        sharpen={!half}
+        fade={playing ? 0 : 150}
+        style={StyleSheet.absoluteFill}
+        // Slow push-in, like most short-form slideshows.
+        imageStyle={{ transform: [{ scale: 1.02 + 0.08 * Math.min(1, progress) }] }}
       />
     );
   }

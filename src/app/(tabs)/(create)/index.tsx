@@ -8,7 +8,7 @@ import { ContinueCard, DemoCard } from '@/components/create/spotlight';
 import { RecentStrip } from '@/components/create/recent';
 import { ToolPoster } from '@/components/create/tool-poster';
 import { G, Icon, type Glyph } from '@/components/icon';
-import { Button, TabScreen, Tap } from '@/components/ui';
+import { Button, SectionHeader, TabScreen, Tap } from '@/components/ui';
 import { Colors, Fonts, Radius, Studio } from '@/constants/theme';
 import { getTool, toolGroups, type Tool, type ToolSlug } from '@/content/tools';
 import { useProjects } from '@/lib/projects';
@@ -43,7 +43,7 @@ export default function CreateScreen() {
   };
 
   return (
-    <TabScreen title="Create">
+    <TabScreen title="Create" decoration>
       {/* Idea box: dark like the editor, because it is the door into it. */}
       <View style={[styles.section, styles.first]}>
         <View style={styles.promptCard}>
@@ -86,18 +86,14 @@ export default function CreateScreen() {
 
       {recent && recent.length > 1 ? (
         <View style={styles.sectionFlush}>
-          <Text style={[styles.heading, styles.inset]} accessibilityRole="header">
-            Recent
-          </Text>
+          <SectionHeader style={[styles.heading, styles.inset]}>Recent</SectionHeader>
           <RecentStrip projects={recent.slice(1)} onOpen={openProject} />
         </View>
       ) : null}
 
       {/* Start from */}
       <View style={styles.section}>
-        <Text style={styles.heading} accessibilityRole="header">
-          Start from
-        </Text>
+        <SectionHeader style={styles.heading}>Start from</SectionHeader>
         <View style={styles.quickRow}>
           {quickStart.map((q) => (
             <Tap key={q.tool} onPress={() => openTool(q.tool)} accessibilityLabel={`${q.label}. ${q.detail}`} style={styles.quick}>
@@ -120,9 +116,7 @@ export default function CreateScreen() {
         const list = group.slugs.map(getTool).filter((t): t is Tool => !!t);
         return (
           <View key={group.title} style={styles.sectionFlush}>
-            <Text style={[styles.heading, styles.inset]} accessibilityRole="header">
-              {group.title}
-            </Text>
+            <SectionHeader style={[styles.heading, styles.inset]}>{group.title}</SectionHeader>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shelf}>
               {list.map((t) => (
                 <ToolPoster key={t.slug} tool={t} onPress={() => openTool(t.slug)} />
@@ -140,7 +134,7 @@ const styles = StyleSheet.create({
   sectionFlush: { marginTop: 26 },
   first: { marginTop: 10 },
   inset: { paddingHorizontal: 16 },
-  heading: { fontFamily: Fonts.bold, fontSize: 18, lineHeight: 22, letterSpacing: -0.5, textTransform: 'uppercase', color: Colors.ink, marginBottom: 12 },
+  heading: { marginBottom: 12 },
 
   promptCard: { backgroundColor: Studio.surface, borderRadius: 24, padding: 16, paddingBottom: 14, overflow: 'hidden' },
   promptInput: {

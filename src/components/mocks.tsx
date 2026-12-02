@@ -1,17 +1,14 @@
-import { Image } from 'expo-image';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
-import { Colors, Radius } from '@/constants/theme';
-import { Media, type PhotoKey } from '@/content/media';
+import { Photo as SoftPhoto } from '@/components/photo';
+import { Radius } from '@/constants/theme';
+import type { PhotoKey } from '@/content/media';
 
+/** A full-size bundled photo in a rounded tile. Loads softly: see `Photo` in photo.tsx. */
 export function Photo({ name, style }: { name: PhotoKey; style?: StyleProp<ViewStyle> }) {
-  return (
-    <View style={[styles.photo, style]}>
-      <Image source={Media[name]} style={StyleSheet.absoluteFill} contentFit="cover" />
-    </View>
-  );
+  return <SoftPhoto name={name} style={[styles.photo, style]} />;
 }
 
 const styles = StyleSheet.create({
-  photo: { borderRadius: Radius.tile, overflow: 'hidden', backgroundColor: Colors.line },
+  photo: { borderRadius: Radius.tile },
 });

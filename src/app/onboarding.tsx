@@ -70,7 +70,7 @@ export default function OnboardingScreen() {
       <View style={[styles.top, { paddingTop: insets.top, height: insets.top + 52 }]}>
         <Logo size={20} />
         {!last ? (
-          <Tap onPress={done} haptic={false} style={styles.skip} accessibilityLabel="Skip introduction">
+          <Tap onPress={done} style={styles.skip} accessibilityLabel="Skip introduction">
             <Text style={styles.skipText}>Skip</Text>
           </Tap>
         ) : null}

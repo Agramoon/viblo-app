@@ -267,6 +267,13 @@ export default function EditorScreen() {
     );
   }
 
+  // Whole seconds passed (never rounded up), so it starts at 0:00 and only matches the length at the very end.
+  const totalSeconds = Math.round(total);
+  const clock = {
+    now: formatTime(time >= total - 0.05 ? totalSeconds : Math.min(Math.floor(time), totalSeconds)),
+    total: formatTime(totalSeconds),
+  };
+
   /** Previous: back to the start of this scene, or the one before if already there. Next: the following scene. */
   const jump = (by: -1 | 1) => {
     if (!project.segments.length) return;
@@ -300,7 +307,7 @@ export default function EditorScreen() {
             accessibilityLabel="Project name"
           />
         ) : (
-          <Tap haptic={false} onPress={() => setEditingTitle(true)} style={styles.titleTap} accessibilityLabel={`Project name: ${project.title}. Tap to rename.`}>
+          <Tap haptic="select" onPress={() => setEditingTitle(true)} style={styles.titleTap} accessibilityLabel={`Project name: ${project.title}. Tap to rename.`}>
             <Text style={styles.title} numberOfLines={1}>
               {project.title}
             </Text>
@@ -353,7 +360,10 @@ export default function EditorScreen() {
 
       {/* Transport */}
       <View style={styles.transport}>
-        <Text style={styles.time}>{formatTime(time)}</Text>
+        {/* Left: where the playhead is, counting up from 0:00. Right: the whole video's length. */}
+        <Text style={styles.time} accessibilityLabel={`Current time ${clock.now}`}>
+          {clock.now}
+        </Text>
         <View style={styles.transportMid}>
           <Tap onPress={() => jump(-1)} style={styles.skip} accessibilityLabel="Previous scene">
             <Icon glyph={G.prev} size={20} color="#fff" />
@@ -367,7 +377,9 @@ export default function EditorScreen() {
             <Icon glyph={G.next} size={20} color="#fff" />
           </Tap>
         </View>
-        <Text style={[styles.time, styles.timeEnd]}>{formatTime(total)}</Text>
+        <Text style={[styles.time, styles.timeEnd]} accessibilityLabel={`Video length ${clock.total}`}>
+          {clock.total}
+        </Text>
       </View>
 
       {/* The console: everything you edit with, on one raised surface under the video */}

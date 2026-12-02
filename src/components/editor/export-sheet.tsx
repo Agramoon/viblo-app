@@ -4,7 +4,7 @@ import { Platform as RNPlatform, Share, StyleSheet, Text, View } from 'react-nat
 import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
 
 import { G, Icon } from '@/components/icon';
-import { Button, Tap } from '@/components/ui';
+import { Button, SectionHeader, Tap } from '@/components/ui';
 import { Colors, Fonts, Gradient, Studio } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 import { formatTime, isSample, platformLabel, totalLength, type Platform, type Project } from '@/lib/projects';
@@ -89,14 +89,18 @@ export function ExportSheet({
               {voice ? ` · voice: ${voice.name}` : ''}
             </Text>
 
-            <Text style={styles.label}>Made for</Text>
+            <SectionHeader tone="dark" style={styles.label}>
+              Made for
+            </SectionHeader>
             <View style={styles.row}>
               {(Object.keys(platformLabel) as Platform[]).map((k) => (
                 <Option key={k} label={platformLabel[k]} selected={platform === k} onPress={() => setPlatform(k)} />
               ))}
             </View>
 
-            <Text style={styles.label}>Quality</Text>
+            <SectionHeader tone="dark" style={styles.label}>
+              Quality
+            </SectionHeader>
             <View style={styles.row}>
               {qualities.map((q) => (
                 <Option key={q.id} label={q.label} selected={quality === q.id} onPress={() => setQuality(q.id)} />
@@ -179,7 +183,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     textAlign: 'center',
   },
-  label: { color: 'rgba(255,255,255,0.5)', fontFamily: Fonts.semibold, fontSize: 12, letterSpacing: 0.4, textTransform: 'uppercase', marginTop: 8 },
+  label: { marginTop: 10 },
   row: { flexDirection: 'row', gap: 8 },
   option: { flex: 1, height: 44, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   optionOn: { backgroundColor: Colors.blueDeep },

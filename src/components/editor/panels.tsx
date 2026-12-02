@@ -2,7 +2,7 @@ import { ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from 're
 
 import { captionStyles } from '@/components/editor/preview';
 import { G, Icon, type Glyph } from '@/components/icon';
-import { Tap, webSwitch } from '@/components/ui';
+import { SectionHeader, Tap, webSwitch } from '@/components/ui';
 import { Colors, Fonts } from '@/constants/theme';
 import { scoreProject } from '@/lib/generate';
 import { formatTime, platformLabel, segStarts, type Layout, type Platform, type Project } from '@/lib/projects';
@@ -269,7 +269,11 @@ function PreviewNote({ children }: { children: string }) {
 }
 
 function Heading({ children }: { children: string }) {
-  return <Text style={styles.heading}>{children}</Text>;
+  return (
+    <SectionHeader tone="dark" style={styles.heading}>
+      {children}
+    </SectionHeader>
+  );
 }
 
 function ToggleRow({ label, detail, value, onChange }: { label: string; detail?: string; value: boolean; onChange: (v: boolean) => void }) {
@@ -295,7 +299,7 @@ function Choice({ label, selected, onPress }: { label: string; selected: boolean
 const styles = StyleSheet.create({
   panel: { flex: 1 },
   panelBody: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 20, gap: 8 },
-  heading: { color: 'rgba(255,255,255,0.5)', fontFamily: Fonts.semibold, fontSize: 12, letterSpacing: 0.4, textTransform: 'uppercase', marginTop: 10 },
+  heading: { marginTop: 12, marginBottom: 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   choice: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.08)' },
   choiceOn: { backgroundColor: Colors.blueDeep },

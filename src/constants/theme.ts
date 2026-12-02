@@ -45,6 +45,18 @@ export const Fonts = {
   bold: 'BricolageGrotesque_700Bold',
 } as const;
 
+/**
+ * The one section-header style for the whole app: heavy, tight and upper case, like the
+ * headings on viblo.ai. Use it through <SectionHeader> in components/ui, which adds the colour.
+ */
+export const SectionHeaderText = {
+  fontFamily: Fonts.bold,
+  fontSize: 16,
+  lineHeight: 20,
+  letterSpacing: -0.4,
+  textTransform: 'uppercase',
+} as const;
+
 export const Spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 56 } as const;
 
 export const Radius = { card: 18, tile: 12, pill: 50 } as const;

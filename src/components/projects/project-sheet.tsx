@@ -117,7 +117,7 @@ export function ProjectSheet({
                 />
                 <Tap
                   onPress={save}
-                  haptic={false}
+                  haptic="success"
                   disabled={!trimmed}
                   accessibilityState={{ disabled: !trimmed }}
                   style={[styles.save, !trimmed && { opacity: 0.4 }]}>
@@ -143,7 +143,7 @@ export function ProjectSheet({
             />
           </View>
 
-          <Tap onPress={onClose} haptic={false} style={styles.cancel}>
+          <Tap onPress={onClose} style={styles.cancel}>
             <Text style={styles.cancelText}>Cancel</Text>
           </Tap>
         </Animated.View>

@@ -138,3 +138,78 @@ tile.putalpha(rounded_mask(256, 60))
 tile.resize((64, 64), Image.LANCZOS).save(OUT + 'favicon.png')
 
 print('icons written to', OUT)
+
+
+# ---------- web tab bar icons ----------
+# The web preview's tab bar used an icon font (about 1 MB) that could arrive late or not at
+# all, leaving the tabs blank. These three small images ship with the app instead, so the
+# tab icons always show. White on transparent; the app tints them.
+
+import math
+
+T = 96           # 24 pt at 4x
+TS = T * SS
+STROKE = 7 * SS
+
+
+def tab_canvas():
+    return Image.new('L', (TS, TS), 0)
+
+
+def save_tab(mask, name):
+    alpha = mask.resize((T, T), Image.LANCZOS)
+    img = Image.new('RGBA', (T, T), (255, 255, 255, 255))
+    img.putalpha(alpha)
+    img.save(OUT + name)
+
+
+def u(v):
+    """96-px design units to supersampled pixels."""
+    return v * SS
+
+
+# Create: a plus in a circle.
+m = tab_canvas()
+d = ImageDraw.Draw(m)
+d.ellipse([u(9), u(9), u(87), u(87)], outline=255, width=STROKE)
+d.rounded_rectangle([u(44.5), u(28), u(51.5), u(68)], radius=u(3.5), fill=255)
+d.rounded_rectangle([u(28), u(44.5), u(68), u(51.5)], radius=u(3.5), fill=255)
+save_tab(m, 'tab-create.png')
+
+# Projects: a video frame with a play triangle, and the edge of another frame behind it.
+m = tab_canvas()
+d = ImageDraw.Draw(m)
+d.rounded_rectangle([u(9), u(27), u(69), u(87)], radius=u(9), outline=255, width=STROKE)   # the frame behind
+d.rectangle([u(20), u(0), u(96), u(76)], fill=0)                                            # keep only its left and bottom edge
+d.rounded_rectangle([u(27), u(9), u(87), u(69)], radius=u(9), outline=255, width=STROKE)   # the frame in front
+d.polygon([(u(49), u(27)), (u(49), u(51)), (u(69), u(39))], fill=255)
+save_tab(m, 'tab-projects.png')
+
+
+def gear(body, tip, tooth, teeth=8):
+    """A solid gear: a disc of radius `body` with `teeth` rounded teeth reaching out to `tip`."""
+    g = tab_canvas()
+    gd = ImageDraw.Draw(g)
+    c = TS / 2
+    gd.ellipse([c - u(body), c - u(body), c + u(body), c + u(body)], fill=255)
+    for i in range(teeth):
+        a = i * 2 * math.pi / teeth
+        dx, dy = math.cos(a), math.sin(a)
+        px, py = -dy, dx
+        h = u(tooth) / 2
+        r0, r1 = u(body - 6), u(tip)
+        pts = [(c + dx * r0 + px * h, c + dy * r0 + py * h), (c + dx * r1 + px * h * 0.72, c + dy * r1 + py * h * 0.72),
+               (c + dx * r1 - px * h * 0.72, c + dy * r1 - py * h * 0.72), (c + dx * r0 - px * h, c + dy * r0 - py * h)]
+        gd.polygon(pts, fill=255)
+    return g
+
+
+# Settings: a gear drawn as an outline, with a ring in the middle.
+outer = gear(31, 42, 22)
+inner = gear(24, 35, 12)
+m = ImageChops.subtract(outer, inner)
+d = ImageDraw.Draw(m)
+d.ellipse([u(34), u(34), u(62), u(62)], outline=255, width=STROKE)
+save_tab(m, 'tab-settings.png')
+
+print('tab icons written to', OUT)

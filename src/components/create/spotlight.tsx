@@ -6,6 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { ProjectCover } from '@/components/clip-thumb';
 import { relativeTime } from '@/components/create/recent';
 import { G, Icon } from '@/components/icon';
+import { Photo } from '@/components/photo';
 import { Button, Tap } from '@/components/ui';
 import { Colors, Fonts } from '@/constants/theme';
 import { Media } from '@/content/media';
@@ -32,6 +33,8 @@ export function DemoCard({ onTry }: { onTry: () => void }) {
   return (
     <View style={styles.card}>
       <View style={styles.frame}>
+        {/* The video opens on this photo, so it stands in until the first frame is there. */}
+        <Photo name="surfWave" thumb style={StyleSheet.absoluteFill} />
         <LoopingVideo />
         <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.45)']} style={styles.shade} />
         <Text style={styles.caption}>{demoCaptions[line]}</Text>
@@ -91,7 +94,7 @@ export function ContinueCard({ project, onOpen }: { project: Project; onOpen: ()
 
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', gap: 14, padding: 12, borderRadius: 22, backgroundColor: Colors.card },
-  frame: { width: FRAME, height: Math.round((FRAME * 16) / 9), borderRadius: 14, overflow: 'hidden', backgroundColor: '#1B1F3B' },
+  frame: { width: FRAME, height: Math.round((FRAME * 16) / 9), borderRadius: 14, overflow: 'hidden', backgroundColor: Colors.line },
   shade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '45%' },
   caption: {
     position: 'absolute',

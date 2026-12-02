@@ -1,18 +1,20 @@
 import { TabList, Tabs, TabSlot, TabTrigger, type TabListProps, type TabTriggerSlotProps } from 'expo-router/ui';
-import { SymbolView } from 'expo-symbols';
-import type { ComponentProps } from 'react';
+import { Image, type ImageSource } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Colors, Fonts, WebTabBarHeight } from '@/constants/theme';
 
-type Icon = ComponentProps<typeof SymbolView>['name'];
-
-const tabs: { name: string; href: '/' | '/projects' | '/settings'; label: string; icon: Icon }[] = [
-  { name: '(create)', href: '/', label: 'Create', icon: { web: 'add_circle' } },
-  { name: 'projects', href: '/projects', label: 'Projects', icon: { web: 'video_library' } },
-  { name: 'settings', href: '/settings', label: 'Settings', icon: { web: 'settings' } },
+const tabs: { name: string; href: '/' | '/projects' | '/settings'; label: string; icon: ImageSource }[] = [
+  { name: '(create)', href: '/', label: 'Create', icon: require('@/assets/images/tab-create.png') },
+  { name: 'projects', href: '/projects', label: 'Projects', icon: require('@/assets/images/tab-projects.png') },
+  { name: 'settings', href: '/settings', label: 'Settings', icon: require('@/assets/images/tab-settings.png') },
 ];
+
+/*
+ * The icons are small images that ship with the app (made by scripts/make-icons.py), not an icon
+ * font: the font is about 1 MB, so on a slow link or after a reload the tabs could stay blank.
+ */
 
 /**
  * Web preview only: stands in for the iOS 26 floating tab bar so the layout can be
@@ -45,11 +47,11 @@ function Bar(props: TabListProps) {
   );
 }
 
-function TabButton({ children, isFocused, icon, ref: _ref, ...props }: TabTriggerSlotProps & { icon: Icon }) {
+function TabButton({ children, isFocused, icon, ref: _ref, ...props }: TabTriggerSlotProps & { icon: ImageSource }) {
   const color = isFocused ? Colors.blueDeep : '#404040';
   return (
-    <Pressable {...props} style={[styles.tab, isFocused && styles.tabFocused]}>
-      <SymbolView name={icon} size={24} tintColor={color} />
+    <Pressable {...props} style={({ pressed }) => [styles.tab, isFocused && styles.tabFocused, pressed && styles.tabPressed]}>
+      <Image source={icon} style={styles.icon} tintColor={color} contentFit="contain" />
       <Text style={[styles.label, { color }]}>{children}</Text>
     </Pressable>
   );
@@ -71,5 +73,7 @@ const styles = StyleSheet.create({
   },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 36, gap: 1 },
   tabFocused: { backgroundColor: 'rgba(25,65,227,0.10)' },
+  tabPressed: { opacity: 0.88, transform: [{ scale: 0.96 }] },
+  icon: { width: 24, height: 24 },
   label: { fontSize: 10.5, fontFamily: Fonts.semibold },
 });

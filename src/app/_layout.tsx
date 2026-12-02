@@ -2,11 +2,13 @@ import { BricolageGrotesque_400Regular } from '@expo-google-fonts/bricolage-grot
 import { BricolageGrotesque_500Medium } from '@expo-google-fonts/bricolage-grotesque/500Medium';
 import { BricolageGrotesque_600SemiBold } from '@expo-google-fonts/bricolage-grotesque/600SemiBold';
 import { BricolageGrotesque_700Bold } from '@expo-google-fonts/bricolage-grotesque/700Bold';
+import { MaterialSymbols_400Regular } from '@expo-google-fonts/material-symbols/400Regular';
 import { useFonts } from 'expo-font';
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 
 import { DeviceFrame } from '@/components/device-frame';
 import { Colors, Studio } from '@/constants/theme';
@@ -15,6 +17,13 @@ import { ProjectsProvider } from '@/lib/projects';
 import { SettingsProvider } from '@/lib/settings';
 
 SplashScreen.preventAutoHideAsync();
+
+/**
+ * Icons on Android and web are drawn with this icon font (iOS uses its built-in SF Symbols).
+ * Loading it with the text fonts, under the splash screen, means no icon shows up late or
+ * blank. The name is the one expo-symbols looks for, so its own load then finds it ready.
+ */
+const symbolFont: Record<string, number> = Platform.OS === 'ios' ? {} : { MaterialSymbols_400Regular };
 
 const theme = {
   ...DefaultTheme,
@@ -39,6 +48,7 @@ function Root() {
     BricolageGrotesque_500Medium,
     BricolageGrotesque_600SemiBold,
     BricolageGrotesque_700Bold,
+    ...symbolFont,
   });
   const { done } = useOnboarding();
   const ready = (fontsLoaded || !!fontError) && done !== null;

@@ -68,7 +68,7 @@ export function ProjectCard({
       </Tap>
 
       <View style={styles.meta}>
-        <Tap onPress={onOpen} haptic={false} style={styles.metaText} accessible={false}>
+        <Tap onPress={onOpen} style={styles.metaText} accessible={false}>
           <T style={styles.title} numberOfLines={1}>
             {project.title || 'Untitled'}
           </T>
@@ -88,14 +88,12 @@ export function ProjectCard({
   );
 }
 
+/** The shape of every cell in the projects grid: a 9:16 cover with these corners. */
+export const coverShape = { aspectRatio: 9 / 16, borderRadius: 14, overflow: 'hidden' } as const;
+
 const styles = StyleSheet.create({
   card: { flex: 1 },
-  coverWrap: {
-    aspectRatio: 9 / 16,
-    borderRadius: 14,
-    overflow: 'hidden',
-    backgroundColor: Colors.line,
-  },
+  coverWrap: { ...coverShape, backgroundColor: Colors.line },
   shade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '35%' },
   badge: {
     position: 'absolute',

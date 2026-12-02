@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { G, Icon } from '@/components/icon';
+import { MakeAnotherCard } from '@/components/projects/make-another-card';
 import { ProjectCard } from '@/components/projects/project-card';
 import { ProjectSheet } from '@/components/projects/project-sheet';
 import { Segmented } from '@/components/projects/segmented';
@@ -102,6 +103,9 @@ function Grid({
 }) {
   const rows: Project[][] = [];
   for (let i = 0; i < projects.length; i += 2) rows.push(projects.slice(i, i + 2));
+  // With 1 or 3 projects showing, the last row has an empty cell and the screen looks bare:
+  // fill that cell with an invitation. From 5 up, the grid is full enough to leave the cell empty.
+  const invite = projects.length % 2 === 1 && projects.length <= 3;
   return (
     <View style={styles.grid}>
       {rows.map((row) => (
@@ -109,7 +113,11 @@ function Grid({
           {row.map((p) => (
             <ProjectCard key={p.id} project={p} now={now} onOpen={() => onOpen(p.id)} onMore={() => onMore(p.id)} />
           ))}
-          {row.length === 1 ? <View style={{ flex: 1 }} /> : null}
+          {row.length === 2 ? null : invite ? (
+            <MakeAnotherCard onPress={() => router.navigate('/')} />
+          ) : (
+            <View style={styles.cell} />
+          )}
         </View>
       ))}
     </View>
@@ -137,6 +145,7 @@ const styles = StyleSheet.create({
   segmented: { marginHorizontal: Spacing.md, marginTop: Spacing.sm },
   grid: { paddingHorizontal: Spacing.md, marginTop: Spacing.md, gap: 20 },
   row: { flexDirection: 'row', gap: 12 },
+  cell: { flex: 1 },
   filterEmpty: { marginTop: Spacing.xxl, paddingHorizontal: Spacing.lg, color: Colors.ink45 },
   empty: { alignItems: 'center', paddingHorizontal: Spacing.xl, marginTop: 96 },
   emptyIcon: {
