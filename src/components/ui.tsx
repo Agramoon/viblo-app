@@ -216,18 +216,19 @@ export function TabScreen({
 }
 
 /* Line and dot styles measured on viblo.ai: a 1.5 px grey-blue line in 10-on / 13-off dashes
-   (drawn here at phone scale), and 16 px blue dots with a soft 6 px halo. */
+   (drawn here smaller, at phone scale), and 16 px blue dots with a soft 6 px halo. */
 const TRACK = '#ACBDC7';
-const DASH = 9;
-const GAP = 10;
-const DOT = 14;
-const HALO = 5;
+const LINE = 1.25;
+const DASH = 7;
+const GAP = 8;
+const DOT = 11;
+const HALO = 4;
 const DOT_BOX = DOT + 2 * HALO;
 const BACKDROP_HEIGHT = 340;
 
 /** The two big circles, mostly off screen, so only their curves cross the page. */
-const RING_A = { size: 560, left: -220, top: -370 };
-const RING_B = { size: 420, left: 210, top: -60 };
+const RING_A = { size: 500, left: -190, top: -340 };
+const RING_B = { size: 380, left: 230, top: -40 };
 
 type Dash = { left: number; top: number; rotate: string };
 
@@ -247,7 +248,7 @@ function ringDashes({ size, left, top }: { size: number; left: number; top: numb
     const x = cx + r * Math.cos(angle);
     const y = cy + r * Math.sin(angle);
     if (x < -DASH || x > 480 || y < -DASH || y > BACKDROP_HEIGHT + DASH) continue;
-    dashes.push({ left: x - DASH / 2, top: y - 0.75, rotate: `${(angle * 180) / Math.PI + 90}deg` });
+    dashes.push({ left: x - DASH / 2, top: y - LINE / 2, rotate: `${(angle * 180) / Math.PI + 90}deg` });
   }
   return dashes;
 }
@@ -374,7 +375,7 @@ const styles = StyleSheet.create({
   largeTitle: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 4 },
   statusFade: { position: 'absolute', top: 0, left: 0, right: 0 },
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: BACKDROP_HEIGHT, overflow: 'hidden' },
-  dash: { position: 'absolute', width: DASH, height: 1.5, borderRadius: 1, backgroundColor: TRACK },
+  dash: { position: 'absolute', width: DASH, height: LINE, borderRadius: 1, backgroundColor: TRACK },
   orbit: { position: 'absolute' },
   subtitle: { paddingHorizontal: 16, marginTop: 2, marginBottom: Spacing.sm },
   sectionHeading: { marginTop: Spacing.xxl, marginBottom: Spacing.lg, paddingHorizontal: Spacing.lg },
