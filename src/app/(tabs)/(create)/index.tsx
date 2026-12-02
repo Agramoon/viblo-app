@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -47,6 +48,8 @@ export default function CreateScreen() {
       {/* Idea box: dark like the editor, because it is the door into it. */}
       <View style={[styles.section, styles.first]}>
         <View style={styles.promptCard}>
+          {/* A soft lift of brand blue from the bottom, fading up into the dark card. */}
+          <LinearGradient pointerEvents="none" colors={['#1B2C8F', Studio.surface]} start={{ x: 0.5, y: 1 }} end={{ x: 0.5, y: 0.15 }} style={StyleSheet.absoluteFill} />
           <TextInput
             value={idea}
             onChangeText={setIdea}
@@ -138,6 +141,9 @@ const styles = StyleSheet.create({
 
   promptCard: { backgroundColor: Studio.surface, borderRadius: 24, padding: 16, paddingBottom: 14, overflow: 'hidden' },
   promptInput: {
+    // Above the card's gradient (the field is not a positioned element on web otherwise).
+    position: 'relative',
+    zIndex: 1,
     minHeight: 64,
     maxHeight: 160,
     fontFamily: Fonts.medium,
