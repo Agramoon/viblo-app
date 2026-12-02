@@ -49,7 +49,7 @@ export default function CreateScreen() {
       <View style={[styles.section, styles.first]}>
         <View style={styles.promptCard}>
           {/* A soft lift of brand blue from the bottom, fading up into the dark card. */}
-          <LinearGradient pointerEvents="none" colors={['#1B2C8F', Studio.surface]} start={{ x: 0.5, y: 1 }} end={{ x: 0.5, y: 0.15 }} style={StyleSheet.absoluteFill} />
+          <LinearGradient pointerEvents="none" colors={['#263484', Studio.surface]} start={{ x: 0.5, y: 1 }} end={{ x: 0.5, y: 0.15 }} style={StyleSheet.absoluteFill} />
           <TextInput
             value={idea}
             onChangeText={setIdea}
