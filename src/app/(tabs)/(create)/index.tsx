@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ExampleChips } from '@/components/create/chips';
-import { videoPrompts } from '@/components/create/examples';
+import { videoIdeas, videoPrompts } from '@/components/create/examples';
 import { ContinueCard, DemoCard } from '@/components/create/spotlight';
 import { RecentStrip } from '@/components/create/recent';
 import { ToolPoster } from '@/components/create/tool-poster';
@@ -60,13 +60,13 @@ export default function CreateScreen() {
             returnKeyType="go"
             onSubmitEditing={generate}
           />
+          <ExampleChips items={videoIdeas} onPick={setIdea} tone="dark" scroll style={styles.ideas} />
           <View style={styles.promptFoot}>
-            <Text style={styles.promptHint}>Viblo writes the script, builds scenes and adds a voice.</Text>
+            <Text style={styles.promptHint}>Viblo writes the script, scenes and voice.</Text>
             <Button label="Generate" glyph={G.sparkles} size="md" onPress={generate} disabled={!ready} onDark accessibilityLabel="Generate video" />
           </View>
         </View>
       </View>
-      <ExampleChips items={videoPrompts} onPick={setIdea} scroll style={styles.chips} />
 
       {/* Spotlight: a live demo for newcomers, the latest video for everyone else */}
       {recent ? (
@@ -142,9 +142,9 @@ const styles = StyleSheet.create({
   inset: { paddingHorizontal: 16 },
   heading: { fontFamily: Fonts.bold, fontSize: 18, lineHeight: 22, letterSpacing: -0.5, textTransform: 'uppercase', color: Colors.ink, marginBottom: 12 },
 
-  promptCard: { backgroundColor: Studio.surface, borderRadius: 24, padding: 16, paddingBottom: 14 },
+  promptCard: { backgroundColor: Studio.surface, borderRadius: 24, padding: 16, paddingBottom: 14, overflow: 'hidden' },
   promptInput: {
-    minHeight: 76,
+    minHeight: 64,
     maxHeight: 160,
     fontFamily: Fonts.medium,
     fontSize: 19,
@@ -153,9 +153,19 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
     padding: 0,
   },
-  promptFoot: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginTop: 10 },
+  // Runs edge to edge inside the card (the card clips it), so a swipe reveals the rest.
+  ideas: { marginTop: 4, marginHorizontal: -16 },
+  // A hairline separates what you type from the action, so the button never crowds the text.
+  promptFoot: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: 'rgba(255,255,255,0.12)',
+  },
   promptHint: { flex: 1, fontFamily: Fonts.regular, fontSize: 13, lineHeight: 17, color: 'rgba(255,255,255,0.55)' },
-  chips: { marginTop: 12 },
 
   quickRow: { flexDirection: 'row', gap: 10 },
   quick: { flex: 1, backgroundColor: Colors.card, borderRadius: Radius.card, padding: 12, paddingBottom: 14 },

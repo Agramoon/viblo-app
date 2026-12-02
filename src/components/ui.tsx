@@ -218,14 +218,15 @@ export function TabScreen({
  * The look of the viblo.ai hero, behind the top of every light screen: a soft lavender wash
  * with thin dashed arcs and two blue dots where they would cross. It scrolls with the page.
  */
-export function SiteBackdrop() {
+export function SiteBackdrop({ dots = true }: { dots?: boolean }) {
   return (
     <View pointerEvents="none" style={styles.backdrop}>
       <LinearGradient colors={Gradient.hero} style={StyleSheet.absoluteFill} />
       <View style={[styles.arc, styles.arcA]} />
       <View style={[styles.arc, styles.arcB]} />
-      <Dot style={styles.dotA} />
-      <Dot style={styles.dotB} />
+      {/* Off on text-heavy screens, where a dot could land on a word. */}
+      {dots ? <Dot style={styles.dotA} /> : null}
+      {dots ? <Dot style={styles.dotB} /> : null}
     </View>
   );
 }

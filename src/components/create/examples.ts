@@ -7,6 +7,13 @@ export const videoPrompts = [
   'Why a mountain morning beats any alarm clock',
 ];
 
+/** The same ideas with short labels, for chips inside the idea box (the full idea is what gets filled in). */
+export const videoIdeas: { label: string; prompt: string }[] = [
+  { label: 'Surf at sunrise', prompt: videoPrompts[0] },
+  { label: 'Skate tricks', prompt: videoPrompts[1] },
+  { label: 'Mountain morning', prompt: videoPrompts[2] },
+];
+
 const imagePrompts = [
   'Golden hour over a calm mountain lake',
   'Surfers at dawn with a soft film look',

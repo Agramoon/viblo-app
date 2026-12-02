@@ -9,28 +9,37 @@ export function ExampleChips({
   items,
   onPick,
   scroll,
+  tone = 'light',
   style,
 }: {
-  items: string[];
+  /** A plain string, or a short label that fills in a longer text. */
+  items: (string | { label: string; prompt: string })[];
   onPick: (text: string) => void;
+  /** Light pills for light screens, translucent ones for dark cards. */
+  tone?: 'light' | 'dark';
   /** One swipeable line instead of wrapping onto several. */
   scroll?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const chips = items.map((text) => (
-        <Tap
-          key={text}
-          haptic="select"
-          onPress={() => onPick(text)}
-          hitSlop={4}
-          accessibilityLabel={`Use example: ${text}`}
-          style={styles.chip}>
-          <Icon glyph={G.sparkles} size={13} color={Colors.blueDeep} />
-          <Text style={styles.text} numberOfLines={1}>
-            {text}
-          </Text>
-        </Tap>
-  ));
+  const dark = tone === 'dark';
+  const chips = items.map((item) => {
+    const label = typeof item === 'string' ? item : item.label;
+    const value = typeof item === 'string' ? item : item.prompt;
+    return (
+      <Tap
+        key={label}
+        haptic="select"
+        onPress={() => onPick(value)}
+        hitSlop={4}
+        accessibilityLabel={`Use example: ${value}`}
+        style={[styles.chip, dark && styles.chipDark]}>
+        <Icon glyph={G.sparkles} size={13} color={dark ? '#AEB9FF' : Colors.blueDeep} />
+        <Text style={[styles.text, dark && styles.textDark]} numberOfLines={1}>
+          {label}
+        </Text>
+      </Tap>
+    );
+  });
   if (scroll) {
     return (
       <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={style} contentContainerStyle={styles.scrollRow}>
@@ -56,5 +65,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(25,65,227,0.18)',
   },
+  chipDark: { minHeight: 32, paddingHorizontal: 11, backgroundColor: 'rgba(255,255,255,0.08)', borderColor: 'rgba(255,255,255,0.14)' },
   text: { flexShrink: 1, fontFamily: Fonts.medium, fontSize: 13.5, color: Colors.ink },
+  textDark: { fontSize: 13, color: 'rgba(255,255,255,0.88)' },
 });
