@@ -2,16 +2,19 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { G, Icon } from '@/components/icon';
+import { Photo } from '@/components/photo';
 import { ROW_INSET } from '@/components/settings/grouped';
 import { Tap } from '@/components/ui';
 import { Colors, Fonts } from '@/constants/theme';
+import type { PhotoKey } from '@/content/media';
 import type { CaptionStyle } from '@/lib/projects';
 
-export const captionStyles: { id: CaptionStyle; label: string }[] = [
-  { id: 'bold', label: 'Bold' },
-  { id: 'clean', label: 'Clean' },
-  { id: 'karaoke', label: 'Karaoke' },
-  { id: 'boxed', label: 'Boxed' },
+/** Each style shown over a photo from the app's own media, the way captions sit on a video. */
+export const captionStyles: { id: CaptionStyle; label: string; photo: PhotoKey }[] = [
+  { id: 'bold', label: 'Bold', photo: 'duskWater' },
+  { id: 'clean', label: 'Clean', photo: 'lakeSunset' },
+  { id: 'karaoke', label: 'Karaoke', photo: 'surfWave' },
+  { id: 'boxed', label: 'Boxed', photo: 'greenPeaks' },
 ];
 
 /** Width of the ring around the chosen tile. */
@@ -55,7 +58,9 @@ export function CaptionStylePicker({ value, onChange }: { value: CaptionStyle; o
             accessibilityState={{ selected }}
             style={styles.item}>
             <View style={[styles.tile, selected && styles.tileSelected]}>
-              <LinearGradient colors={['#2A3A8F', '#1B1F3B']} style={StyleSheet.absoluteFill} />
+              <Photo name={s.photo} thumb style={StyleSheet.absoluteFill} />
+              {/* Darkens the lower part, as on a real video, so the white caption reads on any photo. */}
+              <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.55)']} locations={[0.35, 1]} style={StyleSheet.absoluteFill} />
               <Sample id={s.id} />
               {selected ? (
                 <View style={styles.check}>

@@ -7,10 +7,11 @@ import { ExampleChips } from '@/components/create/chips';
 import { ClipGrid } from '@/components/create/clip-grid';
 import { examplesFor, sampleScript } from '@/components/create/examples';
 import { Processing } from '@/components/create/processing';
+import { ToolArt } from '@/components/create/tool-poster';
 import { G, Icon } from '@/components/icon';
 import { Button, SiteBackdrop, Tap } from '@/components/ui';
 import { Colors, Fonts, Radius } from '@/constants/theme';
-import { getTool, type Tool } from '@/content/tools';
+import { getTool, type Tool, type ToolSlug } from '@/content/tools';
 import { buildProject, sentences, writeScript } from '@/lib/generate';
 import { haptic } from '@/lib/haptics';
 import { pickClips } from '@/lib/picker';
@@ -202,6 +203,37 @@ function Flow({ tool, initialPrompt, autoStart }: { tool: Tool; initialPrompt: s
   );
 }
 
+/* ---------- What you'll get: fills the space under the picker until clips are added ---------- */
+
+const clipTips: Partial<Record<ToolSlug, { result: string; tip: string }>> = {
+  'video-ranking': { result: 'A countdown video with #3, #2, #1 badges.', tip: 'Pick your favourite first: it becomes #1 and plays last.' },
+  'auto-clipping': { result: '3 short highlights, each with a hook caption.', tip: 'Longer videos with a few big moments work best.' },
+  'split-screen': { result: 'Both clips playing together, one above the other.', tip: 'Gameplay on top and a reaction below is a classic.' },
+  'project-editor': { result: 'Your clips on a timeline, ready to trim and caption.', tip: 'Mix photos and videos. You can add more later.' },
+  'auto-highlights': { result: 'The best moment of each clip, back to back.', tip: 'A few short clips beat one long one here.' },
+  'ai-voice-narration': { result: 'Your footage with a voice telling the story.', tip: 'Leave the narration empty and Viblo writes it for you.' },
+  'video-transcriber': { result: 'Every line of speech as a timed caption.', tip: 'Clear speech with little background noise works best.' },
+  'video-ranking-insights': { result: 'A score for hook, pacing, captions and length.', tip: 'Each score comes with one tip to make it better.' },
+};
+
+function ClipTip({ tool }: { tool: Tool }) {
+  const tip = clipTips[tool.slug];
+  if (!tip) return null;
+  return (
+    <View style={styles.tipCard}>
+      <ToolArt slug={tool.slug} width={64} />
+      <View style={styles.tipBody}>
+        <Text style={styles.tipLabel}>What you&rsquo;ll get</Text>
+        <Text style={styles.tipResult}>{tip.result}</Text>
+        <View style={styles.tipRow}>
+          <Icon glyph={G.sparkles} size={14} color={Colors.blueDeep} />
+          <Text style={styles.tipText}>{tip.tip}</Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
 /* ---------- Validation ---------- */
 
 type Check = { ok: true } | { ok: false; reason: string };
@@ -302,6 +334,7 @@ function ClipsInput({
         />
       )}
       {count ? <Text style={styles.helper}>{count}</Text> : null}
+      {clips.length === 0 ? <ClipTip tool={tool} /> : null}
 
       {input.scriptOptional ? (
         <View style={styles.block}>
@@ -576,6 +609,12 @@ const styles = StyleSheet.create({
   link: { minHeight: 32, justifyContent: 'center', paddingLeft: 12 },
   linkText: { fontFamily: Fonts.semibold, fontSize: 14, color: Colors.link },
   hint: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 10, paddingHorizontal: 4 },
+  tipCard: { flexDirection: 'row', gap: 14, marginTop: 18, padding: 12, borderRadius: Radius.card, backgroundColor: Colors.card },
+  tipBody: { flex: 1, justifyContent: 'center', gap: 4 },
+  tipLabel: { fontFamily: Fonts.semibold, fontSize: 12, color: Colors.blueDeep },
+  tipResult: { fontFamily: Fonts.semibold, fontSize: 15, lineHeight: 20, color: Colors.ink },
+  tipRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: 4 },
+  tipText: { flex: 1, fontFamily: Fonts.regular, fontSize: 13, lineHeight: 18, color: Colors.ink70 },
   hintText: { flex: 1, fontFamily: Fonts.regular, fontSize: 13.5, lineHeight: 19, color: Colors.ink70 },
   hintStrong: { fontFamily: Fonts.semibold, color: Colors.blueDeep },
 

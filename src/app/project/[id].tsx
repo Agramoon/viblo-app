@@ -132,6 +132,21 @@ export default function EditorScreen() {
   }, [playing]);
   useEffect(() => () => stopSpeaking(), []);
 
+  // The big blue button is the play control. Tapping the video does the same, and a play or
+  // pause icon flashes over it for a moment so the tap feels answered.
+  const [flash, setFlash] = useState<{ glyph: Glyph; key: number } | null>(null);
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (flashTimer.current) clearTimeout(flashTimer.current);
+  }, []);
+  const tapVideo = () => {
+    if (!project?.segments.length) return;
+    setFlash((f) => ({ glyph: playing ? G.pause : G.play, key: (f?.key ?? 0) + 1 }));
+    if (flashTimer.current) clearTimeout(flashTimer.current);
+    flashTimer.current = setTimeout(() => setFlash(null), 800);
+    togglePlay();
+  };
+
   const togglePlay = () => {
     if (!project?.segments.length) return;
     haptic.light();
@@ -332,15 +347,16 @@ export default function EditorScreen() {
       {/* Preview */}
       <View style={styles.stage} onLayout={onStage}>
         {frameWidth > 0 ? (
-          <Tap haptic={false} onPress={togglePlay} accessibilityLabel={playing ? 'Pause' : 'Play'}>
+          <Tap haptic={false} onPress={tapVideo} accessibilityLabel={playing ? 'Pause video' : 'Play video'}>
             <Preview project={project} cursor={cursor} playing={playing} width={frameWidth} />
             <SceneProgress project={project} cursor={cursor} />
-            {!playing && project.segments.length ? (
-              <View style={styles.playOverlay} pointerEvents="none">
+            {/* Tapping the video plays or pauses it; the icon flashes for a moment to confirm. */}
+            {flash ? (
+              <Animated.View key={flash.key} entering={FadeIn.duration(120)} exiting={FadeOut.duration(260)} style={styles.playOverlay} pointerEvents="none">
                 <View style={styles.playBubble}>
-                  <Icon glyph={G.play} size={26} color="#fff" />
+                  <Icon glyph={flash.glyph} size={26} color="#fff" />
                 </View>
-              </View>
+              </Animated.View>
             ) : null}
           </Tap>
         ) : null}

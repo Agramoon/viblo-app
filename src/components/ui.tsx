@@ -130,14 +130,15 @@ export function Button({
   const flat = disabled
     ? onDark || variant === 'dark'
       ? 'rgba(255,255,255,0.10)'
-      : 'rgba(25,65,227,0.10)'
+      : 'rgba(25,65,227,0.08)'
     : variant === 'dark'
       ? Studio.raised
       : 'rgba(25,65,227,0.09)';
+  // Disabled labels stay readable (about 6:1 on their fill); the flat fill and missing glow are what say "not yet".
   const color = disabled
     ? onDark || variant === 'dark'
-      ? 'rgba(255,255,255,0.45)'
-      : 'rgba(25,65,227,0.45)'
+      ? 'rgba(255,255,255,0.72)'
+      : '#4A5683'
     : variant === 'soft'
       ? Colors.blueDeep
       : '#fff';

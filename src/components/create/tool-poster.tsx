@@ -31,6 +31,17 @@ export function ToolPoster({ tool, onPress }: { tool: Tool; onPress: () => void 
   );
 }
 
+/** Just the 9:16 preview of what a tool makes, at any width (used beside tips). */
+export function ToolArt({ slug, width }: { slug: ToolSlug; width: number }) {
+  return (
+    <View style={[styles.frame, { width, height: Math.round((width * 16) / 9), borderRadius: width * 0.12 }]}>
+      <View style={{ width: POSTER_WIDTH, height: POSTER_HEIGHT, transform: [{ scale: width / POSTER_WIDTH }], transformOrigin: 'top left' }}>
+        {art[slug]()}
+      </View>
+    </View>
+  );
+}
+
 /* ---------- Pieces the previews are built from ---------- */
 
 /** A photo filling the frame, shaded at the bottom so what sits on it reads. */
