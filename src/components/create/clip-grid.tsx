@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { ClipThumb } from '@/components/clip-thumb';
 import { G, Icon, type Glyph } from '@/components/icon';
 import { Tap } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Font, Radius } from '@/constants/theme';
 import type { Clip } from '@/lib/projects';
 
 const COLS = 3;
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   rank: { backgroundColor: Colors.blueDeep },
-  orderText: { fontFamily: Fonts.bold, fontSize: 12, color: '#fff' },
+  orderText: { ...Font.bold, fontSize: 12, color: '#fff' },
   remove: {
     position: 'absolute',
     top: 6,
@@ -156,5 +156,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  addText: { fontFamily: Fonts.medium, fontSize: 13, color: Colors.blueDeep },
+  addText: { ...Font.medium, fontSize: 13, color: Colors.blueDeep },
 });

@@ -2,7 +2,7 @@ import type { Stack } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { Platform } from 'react-native';
 
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Font } from '@/constants/theme';
 
 type Options = NonNullable<ComponentProps<typeof Stack.Screen>['options']>;
 
@@ -10,8 +10,8 @@ type Options = NonNullable<ComponentProps<typeof Stack.Screen>['options']>;
 export const stackScreenOptions: Options = {
   contentStyle: { backgroundColor: Colors.bg },
   headerTintColor: Colors.blueDeep,
-  headerTitleStyle: { fontFamily: Fonts.semibold, color: Colors.ink },
-  headerLargeTitleStyle: { fontFamily: Fonts.bold, color: Colors.ink },
+  headerTitleStyle: { ...Font.semibold, color: Colors.ink },
+  headerLargeTitleStyle: { ...Font.bold, color: Colors.ink },
   headerBackButtonDisplayMode: 'minimal',
 };
 

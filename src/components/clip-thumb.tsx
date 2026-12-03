@@ -6,7 +6,7 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-na
 
 import { G, Icon } from '@/components/icon';
 import { Photo } from '@/components/photo';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Font } from '@/constants/theme';
 import { Media } from '@/content/media';
 import { formatTime, isSample, type Clip, type Project } from '@/lib/projects';
 
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     right: 5,
     bottom: 5,
     color: '#fff',
-    fontFamily: Fonts.semibold,
+    ...Font.semibold,
     fontSize: 10,
     lineHeight: 14,
     paddingHorizontal: 5,

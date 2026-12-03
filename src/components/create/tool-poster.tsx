@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { G, Icon } from '@/components/icon';
 import { Photo } from '@/components/photo';
 import { Tap } from '@/components/ui';
-import { Colors, Fonts, Gradient } from '@/constants/theme';
+import { Colors, Font, Gradient } from '@/constants/theme';
 import type { PhotoKey } from '@/content/media';
 import type { Tool, ToolSlug } from '@/content/tools';
 
@@ -222,20 +222,20 @@ const textShadow = { textShadowColor: 'rgba(0,0,0,0.7)', textShadowOffset: { wid
 const styles = StyleSheet.create({
   wrap: { width: POSTER_WIDTH },
   frame: { width: POSTER_WIDTH, height: POSTER_HEIGHT, borderRadius: 16, overflow: 'hidden', backgroundColor: Colors.line },
-  title: { fontFamily: Fonts.semibold, fontSize: 14.5, lineHeight: 18, color: Colors.ink, marginTop: 9 },
-  blurb: { fontFamily: Fonts.regular, fontSize: 13, lineHeight: 17, color: Colors.ink70, marginTop: 1 },
+  title: { ...Font.semibold, fontSize: 14.5, lineHeight: 18, color: Colors.ink, marginTop: 9 },
+  blurb: { ...Font.regular, fontSize: 13, lineHeight: 17, color: Colors.ink70, marginTop: 1 },
 
   fill: { flex: 1 },
   shade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '45%' },
   top: { position: 'absolute', top: 10, left: 10, right: 10, alignItems: 'flex-start' },
   bottom: { position: 'absolute', left: 10, right: 10, bottom: 12, alignItems: 'center' },
 
-  caption: { color: '#fff', fontFamily: Fonts.bold, fontSize: 15, lineHeight: 18, textAlign: 'center', letterSpacing: -0.2, ...textShadow },
+  caption: { color: '#fff', ...Font.bold, fontSize: 15, lineHeight: 18, textAlign: 'center', letterSpacing: -0.2, ...textShadow },
   captionOn: { color: '#FFD43B' },
   boxed: {
     color: Colors.ink,
     backgroundColor: '#fff',
-    fontFamily: Fonts.semibold,
+    ...Font.semibold,
     fontSize: 12,
     lineHeight: 16,
     paddingHorizontal: 8,
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
   },
 
   rank: { position: 'absolute', top: 10, left: 10, paddingHorizontal: 9, paddingVertical: 1, borderRadius: 9 },
-  rankText: { color: '#fff', fontFamily: Fonts.bold, fontSize: 24, lineHeight: 30, letterSpacing: -0.8 },
+  rankText: { color: '#fff', ...Font.bold, fontSize: 24, lineHeight: 30, letterSpacing: -0.8 },
 
   prompt: {
     alignSelf: 'stretch',
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: '#fff',
   },
-  promptText: { flex: 1, color: Colors.ink, fontFamily: Fonts.medium, fontSize: 10.5 },
+  promptText: { flex: 1, color: Colors.ink, ...Font.medium, fontSize: 10.5 },
 
   grid: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 2, backgroundColor: '#fff' },
   gridCell: { width: (POSTER_WIDTH - 2) / 2, height: (POSTER_HEIGHT - 2) / 2 },
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
   stripOn: { backgroundColor: Colors.blueDeep },
 
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 24, paddingHorizontal: 8, borderRadius: 12, backgroundColor: '#fff' },
-  chipText: { color: Colors.ink, fontFamily: Fonts.semibold, fontSize: 10.5 },
+  chipText: { color: Colors.ink, ...Font.semibold, fontSize: 10.5 },
 
   half: { flex: 1 },
   splitLine: { height: 2, backgroundColor: '#fff' },
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  scoreText: { color: '#fff', fontFamily: Fonts.bold, fontSize: 15 },
+  scoreText: { color: '#fff', ...Font.bold, fontSize: 15 },
   meters: { alignItems: 'stretch', gap: 5 },
   meter: { height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)', overflow: 'hidden' },
   meterFill: { height: 5, borderRadius: 3, backgroundColor: '#fff' },

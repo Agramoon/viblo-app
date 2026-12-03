@@ -3,7 +3,7 @@ import { Image, type ImageSource } from 'expo-image';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors, Fonts, WebTabBarHeight } from '@/constants/theme';
+import { Colors, Font, WebTabBarHeight } from '@/constants/theme';
 
 const tabs: { name: string; href: '/' | '/projects' | '/settings'; label: string; icon: ImageSource }[] = [
   { name: '(create)', href: '/', label: 'Create', icon: require('@/assets/images/tab-create.png') },
@@ -76,5 +76,5 @@ const styles = StyleSheet.create({
   tabFocused: { backgroundColor: 'rgba(25,65,227,0.10)' },
   tabPressed: { opacity: 0.88, transform: [{ scale: 0.96 }] },
   icon: { width: 24, height: 24 },
-  label: { fontSize: 10.5, fontFamily: Fonts.semibold },
+  label: { fontSize: 10.5, ...Font.semibold },
 });

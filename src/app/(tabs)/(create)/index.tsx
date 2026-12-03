@@ -1,24 +1,19 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ExampleChips } from '@/components/create/chips';
-import { videoIdeas, videoPrompts } from '@/components/create/examples';
-import { ContinueCard, DemoCard } from '@/components/create/spotlight';
-import { RecentStrip } from '@/components/create/recent';
-import { ToolPoster } from '@/components/create/tool-poster';
-import { G, Icon, type Glyph } from '@/components/icon';
-import { Button, SectionHeader, TabScreen, Tap } from '@/components/ui';
-import { Colors, Fonts, Radius, Studio } from '@/constants/theme';
-import { getTool, toolGroups, type Tool, type ToolSlug } from '@/content/tools';
+import { videoIdeas } from '@/components/create/examples';
+import { ContinueCard } from '@/components/create/spotlight';
+import { ToolGrid } from '@/components/create/tool-grid';
+import { G } from '@/components/icon';
+import { Button, SectionHeader, TabScreen } from '@/components/ui';
+import { Colors, Fonts, Radius, Type } from '@/constants/theme';
+import { tools, type ToolSlug } from '@/content/tools';
 import { useProjects } from '@/lib/projects';
 
-const quickStart: { label: string; detail: string; glyph: Glyph; tool: ToolSlug }[] = [
-  { label: 'My clips', detail: 'Edit on a timeline', glyph: G.photo, tool: 'project-editor' },
-  { label: 'A script', detail: 'One scene per line', glyph: G.doc, tool: 'video-commentary' },
-  { label: 'A long video', detail: 'Cut into short clips', glyph: G.clip, tool: 'auto-clipping' },
-];
+/** The idea box already is the AI video generator, so the grid lists the other eleven. */
+const otherTools = tools.filter((t) => t.slug !== 'ai-video-generator');
 
 function openProject(id: string) {
   router.push({ pathname: '/project/[id]', params: { id } });
@@ -28,151 +23,96 @@ function openTool(tool: ToolSlug) {
   router.push({ pathname: '/new/[tool]', params: { tool } });
 }
 
+/**
+ * One job: describe a video and make it. The idea box is the only loud thing here; the latest
+ * project and the other tools sit quietly underneath.
+ */
 export default function CreateScreen() {
   const { projects } = useProjects();
   const [idea, setIdea] = useState('');
+  const [focused, setFocused] = useState(false);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
   const ready = idea.trim().length > 0;
 
-  const recent = useMemo(
-    () => (projects ? [...projects].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 7) : null),
-    [projects],
-  );
+  const latest = useMemo(() => (projects?.length ? [...projects].sort((a, b) => b.updatedAt - a.updatedAt)[0] : null), [projects]);
 
   const generate = () => {
-    if (!ready) return;
+    // Nothing written yet: put the cursor in the box instead of doing nothing.
+    if (!ready) {
+      input.current?.focus();
+      return;
+    }
     router.push({ pathname: '/new/[tool]', params: { tool: 'ai-video-generator', prompt: idea.trim(), go: '1' } });
   };
 
   return (
-    <TabScreen title="Create" decoration>
-      {/* Idea box: dark like the editor, because it is the door into it. */}
+    <TabScreen title="Create">
       <View style={[styles.section, styles.first]}>
-        <View style={styles.promptCard}>
-          {/* A soft lift of brand blue from the bottom, fading up into the dark card. */}
-          <LinearGradient pointerEvents="none" colors={['#263484', Studio.surface]} start={{ x: 0.5, y: 1 }} end={{ x: 0.5, y: 0.15 }} style={StyleSheet.absoluteFill} />
+        <View style={[styles.ideaBox, focused && styles.ideaBoxFocused]}>
           <TextInput
+            ref={input}
             value={idea}
             onChangeText={setIdea}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             placeholder="Describe the video you want…"
-            placeholderTextColor="rgba(255,255,255,0.45)"
+            placeholderTextColor={Colors.tertiary}
             multiline
             maxLength={280}
-            style={styles.promptInput}
+            style={styles.ideaInput}
             accessibilityLabel="Describe a video"
             submitBehavior="blurAndSubmit"
             returnKeyType="go"
             onSubmitEditing={generate}
           />
-          <ExampleChips items={videoIdeas} onPick={setIdea} tone="dark" scroll style={styles.ideas} />
-          <View style={styles.promptFoot}>
-            <Text style={styles.promptHint}>Viblo writes the script, scenes and voice.</Text>
-            <Button label="Generate" glyph={G.sparkles} size="md" onPress={generate} disabled={!ready} onDark accessibilityLabel="Generate video" />
-          </View>
+          <ExampleChips items={videoIdeas} onPick={setIdea} scroll style={styles.ideas} />
+          <Button label="Generate video" glyph={G.sparkles} onPress={generate} accessibilityLabel="Generate video" />
         </View>
+        <Text style={styles.promise}>Viblo writes the script, picks the scenes and adds a voice.</Text>
       </View>
 
-      {/* Spotlight: a live demo for newcomers, the latest video for everyone else */}
-      {recent ? (
+      {latest ? (
         <View style={styles.section}>
-          {recent.length > 0 ? (
-            <ContinueCard project={recent[0]} onOpen={() => openProject(recent[0].id)} />
-          ) : (
-            <DemoCard
-              onTry={() => {
-                const prompt = videoPrompts[Math.floor(Math.random() * videoPrompts.length)];
-                router.push({ pathname: '/new/[tool]', params: { tool: 'ai-video-generator', prompt, go: '1' } });
-              }}
-            />
-          )}
+          <SectionHeader style={styles.heading}>Continue</SectionHeader>
+          <ContinueCard project={latest} onOpen={() => openProject(latest.id)} />
         </View>
       ) : null}
 
-      {recent && recent.length > 1 ? (
-        <View style={styles.sectionFlush}>
-          <SectionHeader style={[styles.heading, styles.inset]}>Recent</SectionHeader>
-          <RecentStrip projects={recent.slice(1)} onOpen={openProject} />
-        </View>
-      ) : null}
-
-      {/* Start from */}
       <View style={styles.section}>
-        <SectionHeader style={styles.heading}>Start from</SectionHeader>
-        <View style={styles.quickRow}>
-          {quickStart.map((q) => (
-            <Tap key={q.tool} onPress={() => openTool(q.tool)} accessibilityLabel={`${q.label}. ${q.detail}`} style={styles.quick}>
-              <View style={styles.quickIcon}>
-                <Icon glyph={q.glyph} size={20} color={Colors.blueDeep} />
-              </View>
-              <Text style={styles.quickLabel} numberOfLines={1}>
-                {q.label}
-              </Text>
-              <Text style={styles.quickDetail} numberOfLines={2}>
-                {q.detail}
-              </Text>
-            </Tap>
-          ))}
-        </View>
+        <SectionHeader style={styles.heading}>More tools</SectionHeader>
+        <ToolGrid tools={otherTools} onOpen={openTool} />
       </View>
-
-      {/* Tools: one shelf of 9:16 previews per group */}
-      {toolGroups.map((group) => {
-        const list = group.slugs.map(getTool).filter((t): t is Tool => !!t);
-        return (
-          <View key={group.title} style={styles.sectionFlush}>
-            <SectionHeader style={[styles.heading, styles.inset]}>{group.title}</SectionHeader>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shelf}>
-              {list.map((t) => (
-                <ToolPoster key={t.slug} tool={t} onPress={() => openTool(t.slug)} />
-              ))}
-            </ScrollView>
-          </View>
-        );
-      })}
     </TabScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { paddingHorizontal: 16, marginTop: 26 },
-  sectionFlush: { marginTop: 26 },
-  first: { marginTop: 10 },
-  inset: { paddingHorizontal: 16 },
+  section: { paddingHorizontal: 16, marginTop: 32 },
+  first: { marginTop: 8 },
   heading: { marginBottom: 12 },
 
-  promptCard: { backgroundColor: Studio.surface, borderRadius: 24, padding: 16, paddingBottom: 14, overflow: 'hidden' },
-  promptInput: {
-    // Above the card's gradient (the field is not a positioned element on web otherwise).
-    position: 'relative',
-    zIndex: 1,
-    minHeight: 64,
-    maxHeight: 160,
+  // The hero: a bright card with a soft blue glow under it, so it reads as the place to start.
+  ideaBox: {
+    backgroundColor: Colors.card,
+    borderRadius: Radius.hero,
+    padding: 20,
+    borderWidth: 1.5,
+    borderColor: 'rgba(25,65,227,0.10)',
+    boxShadow: '0 14px 34px rgba(25,65,227,0.10), 0 2px 6px rgba(15,15,17,0.04)',
+  },
+  ideaBoxFocused: { borderColor: Colors.blueDeep },
+  ideaInput: {
+    minHeight: 88,
+    maxHeight: 176,
     fontFamily: Fonts.medium,
-    fontSize: 19,
-    lineHeight: 25,
-    color: '#fff',
+    fontSize: 22,
+    lineHeight: 29,
+    letterSpacing: -0.3,
+    color: Colors.ink,
     textAlignVertical: 'top',
     padding: 0,
   },
-  // Runs edge to edge inside the card (the card clips it), so a swipe reveals the rest.
-  ideas: { marginTop: 4, marginHorizontal: -16 },
-  // A hairline separates what you type from the action, so the button never crowds the text.
-  promptFoot: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginTop: 14,
-    paddingTop: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(255,255,255,0.12)',
-  },
-  promptHint: { flex: 1, fontFamily: Fonts.regular, fontSize: 13, lineHeight: 17, color: 'rgba(255,255,255,0.55)' },
-
-  quickRow: { flexDirection: 'row', gap: 10 },
-  quick: { flex: 1, backgroundColor: Colors.card, borderRadius: Radius.card, padding: 12, paddingBottom: 14 },
-  quickIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: Colors.tint, alignItems: 'center', justifyContent: 'center' },
-  quickLabel: { fontFamily: Fonts.semibold, fontSize: 15, lineHeight: 19, color: Colors.ink, marginTop: 12 },
-  quickDetail: { fontFamily: Fonts.regular, fontSize: 12.5, lineHeight: 16, color: Colors.ink70, marginTop: 2 },
-
-  shelf: { paddingHorizontal: 16, gap: 10 },
-
+  // Runs edge to edge inside the box, so a swipe reveals the rest.
+  ideas: { marginTop: 8, marginBottom: 20, marginHorizontal: -20, flexGrow: 0 },
+  promise: { ...Type.footnote, color: Colors.tertiary, textAlign: 'center', marginTop: 12, paddingHorizontal: 16 },
 });

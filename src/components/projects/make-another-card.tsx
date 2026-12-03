@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { G, Icon } from '@/components/icon';
 import { coverShape } from '@/components/projects/project-card';
 import { Tap } from '@/components/ui';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Font } from '@/constants/theme';
 
 /**
  * Fills the empty cell of the projects grid with an invitation to make one more video.
@@ -49,6 +49,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(25,65,227,0.10)',
     marginBottom: 12,
   },
-  label: { fontFamily: Fonts.semibold, fontSize: 15, lineHeight: 20, color: Colors.ink, textAlign: 'center' },
-  hint: { marginTop: 4, fontFamily: Fonts.regular, fontSize: 12, lineHeight: 16, color: Colors.ink70, textAlign: 'center' },
+  label: { ...Font.semibold, fontSize: 15, lineHeight: 20, color: Colors.ink, textAlign: 'center' },
+  hint: { marginTop: 4, ...Font.regular, fontSize: 12, lineHeight: 16, color: Colors.ink70, textAlign: 'center' },
 });

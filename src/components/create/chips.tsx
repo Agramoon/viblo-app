@@ -2,7 +2,7 @@ import { ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } fr
 
 import { G, Icon } from '@/components/icon';
 import { Tap } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Font, Radius } from '@/constants/theme';
 
 /** Tappable example prompts. Each fills the input it belongs to. */
 export function ExampleChips({
@@ -33,7 +33,7 @@ export function ExampleChips({
         hitSlop={4}
         accessibilityLabel={`Use example: ${value}`}
         style={[styles.chip, dark && styles.chipDark]}>
-        <Icon glyph={G.sparkles} size={13} color={dark ? '#AEB9FF' : Colors.blueDeep} />
+        <Icon glyph={G.sparkles} size={13} color={dark ? '#AEB9FF' : Colors.tertiary} />
         <Text style={[styles.text, dark && styles.textDark]} numberOfLines={1}>
           {label}
         </Text>
@@ -52,7 +52,7 @@ export function ExampleChips({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  scrollRow: { paddingHorizontal: 16, gap: 8 },
+  scrollRow: { paddingHorizontal: 20, gap: 8 },
   chip: {
     maxWidth: '100%',
     minHeight: 36,
@@ -61,11 +61,9 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.tint,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(25,65,227,0.18)',
+    backgroundColor: Colors.fill,
   },
-  chipDark: { minHeight: 32, paddingHorizontal: 11, backgroundColor: 'rgba(255,255,255,0.08)', borderColor: 'rgba(255,255,255,0.14)' },
-  text: { flexShrink: 1, fontFamily: Fonts.medium, fontSize: 13.5, color: Colors.ink },
+  chipDark: { minHeight: 32, paddingHorizontal: 11, backgroundColor: 'rgba(255,255,255,0.08)' },
+  text: { flexShrink: 1, ...Font.medium, fontSize: 14, color: Colors.ink },
   textDark: { fontSize: 13, color: 'rgba(255,255,255,0.88)' },
 });

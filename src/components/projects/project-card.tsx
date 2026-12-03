@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { ProjectCover } from '@/components/clip-thumb';
 import { G, Icon } from '@/components/icon';
 import { T, Tap } from '@/components/ui';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Font } from '@/constants/theme';
 import { getTool } from '@/content/tools';
 import { formatTime, totalLength, type Project } from '@/lib/projects';
 
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: 'rgba(255,255,255,0.94)',
   },
-  badgeText: { fontFamily: Fonts.semibold, fontSize: 11, color: Colors.blueDeep },
+  badgeText: { ...Font.semibold, fontSize: 11, color: Colors.blueDeep },
   bottomRow: {
     position: 'absolute',
     left: 8,
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(15,15,17,0.55)',
   },
   length: {
-    fontFamily: Fonts.semibold,
+    ...Font.semibold,
     fontSize: 12,
     color: '#fff',
     textShadowColor: 'rgba(0,0,0,0.5)',
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   },
   meta: { flexDirection: 'row', alignItems: 'flex-start', marginTop: 8, gap: 4 },
   metaText: { flex: 1, paddingLeft: 2 },
-  title: { fontFamily: Fonts.semibold, fontSize: 15, lineHeight: 20, color: Colors.ink },
+  title: { ...Font.semibold, fontSize: 15, lineHeight: 20, color: Colors.ink },
   time: { fontSize: 12, lineHeight: 16, color: Colors.ink45 },
   more: { width: 32, height: 32, marginTop: 2, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
 });

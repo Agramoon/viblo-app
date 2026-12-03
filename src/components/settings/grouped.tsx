@@ -2,7 +2,7 @@ import { Children, Fragment, isValidElement, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Card, Chevron, SectionHeader, T, Tap } from '@/components/ui';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Font } from '@/constants/theme';
 
 /** Where every row's text starts, and where every separator starts, measured from the card's left edge. */
 export const ROW_INSET = 16;
@@ -90,7 +90,7 @@ export const rowStyles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: ROW_INSET,
   },
-  label: { flex: 1, color: Colors.ink, fontSize: 16, lineHeight: 21, fontFamily: Fonts.regular },
+  label: { flex: 1, color: Colors.ink, fontSize: 16, lineHeight: 21, ...Font.regular },
   value: { color: Colors.ink45, fontSize: 16, lineHeight: 21 },
 });
 

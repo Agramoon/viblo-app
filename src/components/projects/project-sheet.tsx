@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ProjectCover } from '@/components/clip-thumb';
 import { G, Icon, type Glyph } from '@/components/icon';
 import { T, Tap } from '@/components/ui';
-import { Colors, Fonts, WebTabBarHeight } from '@/constants/theme';
+import { Colors, Font, WebTabBarHeight } from '@/constants/theme';
 import { getTool } from '@/content/tools';
 import { haptic } from '@/lib/haptics';
 import { formatTime, totalLength, type Project } from '@/lib/projects';
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4, paddingTop: 2 },
   thumb: { width: 36, height: 64, borderRadius: 8 },
-  headerTitle: { fontFamily: Fonts.semibold, fontSize: 17, lineHeight: 22, color: Colors.ink },
+  headerTitle: { ...Font.semibold, fontSize: 17, lineHeight: 22, color: Colors.ink },
   headerSub: { color: Colors.ink45, marginTop: 1 },
   close: {
     width: 30,
@@ -202,11 +202,11 @@ const styles = StyleSheet.create({
   sep: { height: StyleSheet.hairlineWidth, backgroundColor: Colors.line, marginLeft: 50 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, paddingHorizontal: 16 },
   rowArmed: { backgroundColor: Colors.bad },
-  rowLabel: { fontFamily: Fonts.medium, fontSize: 17 },
+  rowLabel: { ...Font.medium, fontSize: 17 },
   renameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52, paddingLeft: 16, paddingRight: 8 },
   input: {
     flex: 1,
-    fontFamily: Fonts.medium,
+    ...Font.medium,
     fontSize: 17,
     color: Colors.ink,
     paddingVertical: 10,
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: Colors.blueDeep,
   },
-  saveText: { fontFamily: Fonts.semibold, fontSize: 15, color: '#fff' },
+  saveText: { ...Font.semibold, fontSize: 15, color: '#fff' },
   cancel: {
     minHeight: 52,
     borderRadius: 16,
@@ -227,5 +227,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: Colors.card,
   },
-  cancelText: { fontFamily: Fonts.semibold, fontSize: 17, color: Colors.blueDeep },
+  cancelText: { ...Font.semibold, fontSize: 17, color: Colors.blueDeep },
 });

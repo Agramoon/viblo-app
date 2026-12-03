@@ -6,7 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { clipSource } from '@/components/clip-thumb';
 import { G, Icon } from '@/components/icon';
 import { Photo } from '@/components/photo';
-import { Fonts, Gradient, Studio } from '@/constants/theme';
+import { Font, Gradient, Studio } from '@/constants/theme';
 import { segLength, type CaptionStyle, type Clip, type Project, type Segment } from '@/lib/projects';
 import { tracks } from '@/lib/voice';
 
@@ -215,11 +215,11 @@ const shadow = { textShadowColor: 'rgba(0,0,0,0.55)', textShadowOffset: { width:
 const styles = StyleSheet.create({
   frame: { overflow: 'hidden', backgroundColor: Studio.surface },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  emptyText: { color: 'rgba(255,255,255,0.6)', fontFamily: Fonts.medium, fontSize: 13 },
+  emptyText: { color: 'rgba(255,255,255,0.6)', ...Font.medium, fontSize: 13 },
   half: { flex: 1, overflow: 'hidden' },
   halfBottom: { borderTopWidth: 2, borderTopColor: Studio.bg },
   rank: { position: 'absolute' },
-  rankText: { color: '#fff', fontFamily: Fonts.bold, letterSpacing: -1 },
+  rankText: { color: '#fff', ...Font.bold, letterSpacing: -1 },
   chip: {
     position: 'absolute',
     flexDirection: 'row',
@@ -231,10 +231,10 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: 'rgba(0,0,0,0.45)',
   },
-  chipText: { color: '#fff', fontFamily: Fonts.medium, fontSize: 10 },
+  chipText: { color: '#fff', ...Font.medium, fontSize: 10 },
   captionWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  bold: { color: '#fff', fontFamily: Fonts.bold, textAlign: 'center', letterSpacing: -0.3, ...shadow },
-  clean: { color: '#fff', fontFamily: Fonts.semibold, textAlign: 'center', ...shadow },
+  bold: { color: '#fff', ...Font.bold, textAlign: 'center', letterSpacing: -0.3, ...shadow },
+  clean: { color: '#fff', ...Font.semibold, textAlign: 'center', ...shadow },
   karaokeOn: { color: '#FFD43B' },
-  boxed: { color: '#0F0F11', backgroundColor: '#fff', fontFamily: Fonts.semibold, textAlign: 'center', overflow: 'hidden' },
+  boxed: { color: '#0F0F11', backgroundColor: '#fff', ...Font.semibold, textAlign: 'center', overflow: 'hidden' },
 });

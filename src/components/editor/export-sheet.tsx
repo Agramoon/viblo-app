@@ -5,7 +5,7 @@ import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
 
 import { G, Icon } from '@/components/icon';
 import { Button, SectionHeader, Tap } from '@/components/ui';
-import { Colors, Fonts, Gradient, Studio } from '@/constants/theme';
+import { Colors, Font, Gradient, Studio } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 import { formatTime, isSample, platformLabel, totalLength, type Platform, type Project } from '@/lib/projects';
 import { getVoice } from '@/lib/voice';
@@ -169,13 +169,13 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   grabber: { alignSelf: 'center', width: 36, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.25)', marginBottom: 8 },
-  title: { color: '#fff', fontFamily: Fonts.bold, fontSize: 22, textAlign: 'center' },
-  sub: { color: 'rgba(255,255,255,0.6)', fontFamily: Fonts.regular, fontSize: 14, textAlign: 'center' },
+  title: { color: '#fff', ...Font.bold, fontSize: 22, textAlign: 'center' },
+  sub: { color: 'rgba(255,255,255,0.6)', ...Font.regular, fontSize: 14, textAlign: 'center' },
   preview: {
     alignSelf: 'center',
     color: '#FFD43B',
     backgroundColor: 'rgba(255,212,59,0.12)',
-    fontFamily: Fonts.medium,
+    ...Font.medium,
     fontSize: 12,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -187,13 +187,13 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8 },
   option: { flex: 1, height: 44, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   optionOn: { backgroundColor: Colors.blueDeep },
-  optionText: { color: 'rgba(255,255,255,0.8)', fontFamily: Fonts.medium, fontSize: 13 },
+  optionText: { color: 'rgba(255,255,255,0.8)', ...Font.medium, fontSize: 13 },
   optionTextOn: { color: '#fff' },
   primary: { marginTop: 14 },
   half: { flex: 1 },
   center: { alignItems: 'stretch', gap: 10, paddingVertical: 8 },
   bar: { height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden', marginTop: 12 },
   barFill: { height: 8, borderRadius: 4 },
-  percent: { color: 'rgba(255,255,255,0.6)', fontFamily: Fonts.semibold, fontSize: 13, textAlign: 'center' },
+  percent: { color: 'rgba(255,255,255,0.6)', ...Font.semibold, fontSize: 13, textAlign: 'center' },
   doneIcon: { alignSelf: 'center', width: 64, height: 64, borderRadius: 32, backgroundColor: '#30A46C', alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
 });

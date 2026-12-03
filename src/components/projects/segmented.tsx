@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Tap } from '@/components/ui';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Font } from '@/constants/theme';
 
 /** iOS-style segmented control: grey track, the selected segment raised in white. */
 export function Segmented<V extends string>({
@@ -42,6 +42,6 @@ const styles = StyleSheet.create({
   track: { flexDirection: 'row', backgroundColor: 'rgba(118,118,128,0.12)', borderRadius: 10, padding: 2, height: 36 },
   segment: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 8 },
   selected: { backgroundColor: '#fff', boxShadow: '0 2px 6px rgba(0,0,0,0.10)' },
-  label: { fontFamily: Fonts.medium, fontSize: 14, color: Colors.ink70 },
-  labelSelected: { fontFamily: Fonts.semibold, color: Colors.ink },
+  label: { ...Font.medium, fontSize: 14, color: Colors.ink70 },
+  labelSelected: { ...Font.semibold, color: Colors.ink },
 });

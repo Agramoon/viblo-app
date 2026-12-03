@@ -3,7 +3,7 @@ import { ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-nati
 import { captionStyles } from '@/components/editor/preview';
 import { G, Icon, type Glyph } from '@/components/icon';
 import { SectionHeader, Switch, Tap } from '@/components/ui';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Font } from '@/constants/theme';
 import { scoreProject } from '@/lib/generate';
 import { formatTime, platformLabel, segStarts, type Layout, type Platform, type Project } from '@/lib/projects';
 import { useSettings } from '@/lib/settings';
@@ -303,33 +303,33 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   choice: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.08)' },
   choiceOn: { backgroundColor: Colors.blueDeep },
-  choiceText: { color: 'rgba(255,255,255,0.8)', fontFamily: Fonts.medium, fontSize: 14 },
+  choiceText: { color: 'rgba(255,255,255,0.8)', ...Font.medium, fontSize: 14 },
   choiceTextOn: { color: '#fff' },
   listRow: { flexDirection: 'row', alignItems: 'center', borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)', minHeight: 52 },
   listRowOn: { backgroundColor: 'rgba(86,105,255,0.18)' },
   listMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10 },
-  listTitle: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15 },
-  listSub: { color: 'rgba(255,255,255,0.55)', fontFamily: Fonts.regular, fontSize: 12, lineHeight: 16, marginTop: 1 },
+  listTitle: { color: '#fff', ...Font.semibold, fontSize: 15 },
+  listSub: { color: 'rgba(255,255,255,0.55)', ...Font.regular, fontSize: 12, lineHeight: 16, marginTop: 1 },
   avatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(86,105,255,0.35)', alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: '#fff', fontFamily: Fonts.bold, fontSize: 15 },
+  avatarText: { color: '#fff', ...Font.bold, fontSize: 15 },
   iconBtn: { width: 44, height: 44, marginRight: 4, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)' },
   captionRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12, padding: 10 },
-  captionTime: { color: 'rgba(255,255,255,0.45)', fontFamily: Fonts.medium, fontSize: 11, width: 50, paddingTop: 3 },
-  captionInput: { flex: 1, color: '#fff', fontFamily: Fonts.regular, fontSize: 14, lineHeight: 19, padding: 0, minHeight: 20 },
+  captionTime: { color: 'rgba(255,255,255,0.45)', ...Font.medium, fontSize: 11, width: 50, paddingTop: 3 },
+  captionInput: { flex: 1, color: '#fff', ...Font.regular, fontSize: 14, lineHeight: 19, padding: 0, minHeight: 20 },
   secondaryBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 46, borderRadius: 23, backgroundColor: 'rgba(255,255,255,0.1)', marginTop: 8 },
-  secondaryText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15 },
-  note: { color: 'rgba(255,255,255,0.45)', fontFamily: Fonts.regular, fontSize: 12 },
+  secondaryText: { color: '#fff', ...Font.semibold, fontSize: 15 },
+  note: { color: 'rgba(255,255,255,0.45)', ...Font.regular, fontSize: 12 },
   previewNote: { borderRadius: 10, backgroundColor: 'rgba(255,212,59,0.12)', paddingHorizontal: 12, paddingVertical: 8 },
-  previewText: { color: '#FFD43B', fontFamily: Fonts.medium, fontSize: 12, lineHeight: 16 },
+  previewText: { color: '#FFD43B', ...Font.medium, fontSize: 12, lineHeight: 16 },
   layoutIcon: { width: 26, height: 40, borderRadius: 5, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.7)', padding: 2 },
   layoutFill: { borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)', alignItems: 'center', justifyContent: 'flex-start' },
-  layoutNum: { color: '#fff', fontFamily: Fonts.bold, fontSize: 8, marginTop: 2 },
+  layoutNum: { color: '#fff', ...Font.bold, fontSize: 8, marginTop: 2 },
   scoreHead: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 6 },
   scoreRing: { width: 64, height: 64, borderRadius: 32, borderWidth: 5, alignItems: 'center', justifyContent: 'center' },
-  scoreNum: { color: '#fff', fontFamily: Fonts.bold, fontSize: 22 },
+  scoreNum: { color: '#fff', ...Font.bold, fontSize: 22 },
   insight: { backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12, padding: 12, gap: 6 },
   insightTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  insightScore: { fontFamily: Fonts.bold, fontSize: 15 },
+  insightScore: { ...Font.bold, fontSize: 15 },
   bar: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },
   barFill: { height: 6, borderRadius: 3 },
 });

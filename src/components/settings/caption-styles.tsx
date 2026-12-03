@@ -5,7 +5,7 @@ import { G, Icon } from '@/components/icon';
 import { Photo } from '@/components/photo';
 import { ROW_INSET } from '@/components/settings/grouped';
 import { Tap } from '@/components/ui';
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, Font } from '@/constants/theme';
 import type { PhotoKey } from '@/content/media';
 import type { CaptionStyle } from '@/lib/projects';
 
@@ -104,20 +104,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: Colors.blueDeep,
   },
-  label: { fontFamily: Fonts.medium, fontSize: 13, color: Colors.ink70 },
-  labelSelected: { fontFamily: Fonts.semibold, color: Colors.blueDeep },
+  label: { ...Font.medium, fontSize: 13, color: Colors.ink70 },
+  labelSelected: { ...Font.semibold, color: Colors.blueDeep },
   sample: { fontSize: 10, lineHeight: 13, color: '#fff', textAlign: 'center' },
   bold: {
-    fontFamily: Fonts.bold,
+    ...Font.bold,
     fontSize: 11,
     letterSpacing: 0.2,
     textShadowColor: 'rgba(0,0,0,0.8)',
     textShadowRadius: 3,
     textShadowOffset: { width: 0, height: 1 },
   },
-  clean: { fontFamily: Fonts.medium },
-  karaoke: { fontFamily: Fonts.semibold },
+  clean: { ...Font.medium },
+  karaoke: { ...Font.semibold },
   karaokeOn: { color: Colors.star },
   box: { backgroundColor: '#fff', borderRadius: 4, paddingHorizontal: 4, paddingVertical: 1 },
-  boxed: { fontFamily: Fonts.semibold, color: Colors.ink },
+  boxed: { ...Font.semibold, color: Colors.ink },
 });

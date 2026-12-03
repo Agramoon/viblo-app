@@ -12,7 +12,7 @@ import { locate, Preview, type Cursor } from '@/components/editor/preview';
 import { Timeline } from '@/components/editor/timeline';
 import { G, Icon, type Glyph } from '@/components/icon';
 import { Button, T, Tap } from '@/components/ui';
-import { Colors, Fonts, Gradient, Studio } from '@/constants/theme';
+import { Colors, Font, Gradient, Studio } from '@/constants/theme';
 import { getTool } from '@/content/tools';
 import { haptic } from '@/lib/haptics';
 import { IMAGE_SECONDS, pickClips } from '@/lib/picker';
@@ -575,9 +575,9 @@ const styles = StyleSheet.create({
   round: { width: 38, height: 38, borderRadius: 19, backgroundColor: Studio.raised, alignItems: 'center', justifyContent: 'center' },
   roundOff: { opacity: 0.35 },
   titleTap: { flex: 1, alignItems: 'center' },
-  title: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15, letterSpacing: -0.2, textAlign: 'center' },
+  title: { color: '#fff', ...Font.semibold, fontSize: 15, letterSpacing: -0.2, textAlign: 'center' },
   titleInput: { flex: 1, height: 36, borderRadius: 10, backgroundColor: Studio.raised, paddingHorizontal: 10 },
-  titleSub: { color: Studio.dim, fontFamily: Fonts.regular, fontSize: 11 },
+  titleSub: { color: Studio.dim, ...Font.regular, fontSize: 11 },
 
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   progress: { position: 'absolute', top: 8, left: 10, right: 10, flexDirection: 'row', gap: 3 },
@@ -596,7 +596,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     backgroundColor: Colors.blueDeep,
   },
-  addFirstText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15 },
+  addFirstText: { color: '#fff', ...Font.semibold, fontSize: 15 },
   hint: {
     position: 'absolute',
     top: 2,
@@ -609,11 +609,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blueDeep,
     boxShadow: '0 4px 14px rgba(0,0,0,0.35)',
   },
-  hintText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 12 },
+  hintText: { color: '#fff', ...Font.semibold, fontSize: 12 },
 
   transport: { height: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 },
   transportMid: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  time: { width: 56, color: Studio.dim, fontFamily: Fonts.medium, fontSize: 13, fontVariant: ['tabular-nums'] },
+  time: { width: 56, color: Studio.dim, ...Font.medium, fontSize: 13, fontVariant: ['tabular-nums'] },
   timeEnd: { textAlign: 'right' },
   skip: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   playWrap: { borderRadius: 26, overflow: 'hidden' },
@@ -625,14 +625,14 @@ const styles = StyleSheet.create({
   panelWrap: { height: 300 },
   grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.22)', marginTop: 2 },
   panelHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 },
-  panelTitle: { color: '#fff', fontFamily: Fonts.bold, fontSize: 18, letterSpacing: -0.3 },
+  panelTitle: { color: '#fff', ...Font.bold, fontSize: 18, letterSpacing: -0.3 },
   doneBtn: { height: 32, paddingHorizontal: 14, borderRadius: 16, justifyContent: 'center', backgroundColor: Studio.raised },
-  doneText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 14 },
+  doneText: { color: '#fff', ...Font.semibold, fontSize: 14 },
   context: { paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
   contextHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  contextInput: { height: 42, borderRadius: 12, paddingHorizontal: 12, backgroundColor: Studio.raised, color: '#fff', fontFamily: Fonts.medium, fontSize: 15 },
-  contextTitle: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 14 },
-  contextDim: { color: Studio.dim, fontFamily: Fonts.medium, fontSize: 13, fontVariant: ['tabular-nums'] },
+  contextInput: { height: 42, borderRadius: 12, paddingHorizontal: 12, backgroundColor: Studio.raised, color: '#fff', ...Font.medium, fontSize: 15 },
+  contextTitle: { color: '#fff', ...Font.semibold, fontSize: 14 },
+  contextDim: { color: Studio.dim, ...Font.medium, fontSize: 13, fontVariant: ['tabular-nums'] },
   toolbar: {
     flexDirection: 'row',
     paddingTop: 8,
@@ -644,9 +644,9 @@ const styles = StyleSheet.create({
   toolDisabled: { opacity: 0.3 },
   toolIcon: { width: 46, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   toolIconOn: { backgroundColor: 'rgba(86,105,255,0.28)' },
-  toolLabel: { fontFamily: Fonts.medium, fontSize: 10.5 },
+  toolLabel: { ...Font.medium, fontSize: 10.5 },
   missing: { alignItems: 'center', justifyContent: 'center', gap: 16 },
   missingText: { color: Studio.dim },
   missingBtn: { height: 44, paddingHorizontal: 20, borderRadius: 22, backgroundColor: Colors.blueDeep, justifyContent: 'center' },
-  missingBtnText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15 },
+  missingBtnText: { color: '#fff', ...Font.semibold, fontSize: 15 },
 });

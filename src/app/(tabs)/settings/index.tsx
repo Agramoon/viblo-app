@@ -7,7 +7,7 @@ import { G, Icon } from '@/components/icon';
 import { CaptionStylePicker } from '@/components/settings/caption-styles';
 import { Group, GROUP_GAP, LinkRow, ROW_INSET, RowChevron, Rows, rowStyles } from '@/components/settings/grouped';
 import { Logo, openSite, Switch, T, TabScreen, Tap } from '@/components/ui';
-import { Colors, Fonts, Spacing } from '@/constants/theme';
+import { Colors, Font, Spacing } from '@/constants/theme';
 import { links } from '@/content/site';
 import { haptic } from '@/lib/haptics';
 import { useOnboarding } from '@/lib/onboarding';
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
     paddingLeft: ROW_INSET,
   },
   voiceText: { flex: 1 },
-  voiceName: { color: Colors.ink, fontSize: 16, lineHeight: 21, fontFamily: Fonts.medium },
+  voiceName: { color: Colors.ink, fontSize: 16, lineHeight: 21, ...Font.medium },
   voiceTone: { color: Colors.ink45 },
   playBtn: {
     width: 32,

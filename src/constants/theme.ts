@@ -1,11 +1,18 @@
-/** Palette and type taken from the viblo.ai landing page's computed styles. */
+/**
+ * One calm, light palette. Brand blue (`blueDeep`) is for the main action on a screen and
+ * nothing else; `tint` is its quiet version for selected states. Greys follow iOS label levels.
+ */
 export const Colors = {
-  bg: '#F3F3F5',
-  heroTop: '#E9EEFF',
+  bg: '#F4F5F7',
+  heroTop: '#F4F5F7',
   card: '#FFFFFF',
   ink: '#0F0F11',
   ink70: 'rgba(15,15,17,0.7)',
   ink45: 'rgba(15,15,17,0.45)',
+  secondary: 'rgba(60,60,67,0.72)',
+  tertiary: 'rgba(60,60,67,0.45)',
+  separator: 'rgba(60,60,67,0.14)',
+  fill: 'rgba(118,118,128,0.10)',
   blue: '#3B5BDB',
   blueDeep: '#1941E3',
   blueLight: '#5669FF',
@@ -38,6 +45,7 @@ export const Gradient = {
   hero: [Colors.heroTop, Colors.bg] as const,
 };
 
+/** Bricolage Grotesque: large titles and hero text only. Everything else is the system font. */
 export const Fonts = {
   regular: 'BricolageGrotesque_400Regular',
   medium: 'BricolageGrotesque_500Medium',
@@ -45,21 +53,37 @@ export const Fonts = {
   bold: 'BricolageGrotesque_700Bold',
 } as const;
 
-/**
- * The one section-header style for the whole app: heavy, tight and upper case, like the
- * headings on viblo.ai. Use it through <SectionHeader> in components/ui, which adds the colour.
- */
-export const SectionHeaderText = {
-  fontFamily: Fonts.bold,
-  fontSize: 16,
-  lineHeight: 20,
-  letterSpacing: -0.4,
-  textTransform: 'uppercase',
+/** System font weights (SF Pro on iPhone, Roboto on Android). Spread into a style: `...Font.semibold`. */
+export const Font = {
+  regular: { fontWeight: '400' },
+  medium: { fontWeight: '500' },
+  semibold: { fontWeight: '600' },
+  bold: { fontWeight: '700' },
 } as const;
+
+/**
+ * The type scale. Two display roles in Bricolage, the rest in the system font.
+ * Colour is not part of a role; add it where the text is used.
+ */
+export const Type = {
+  largeTitle: { fontFamily: Fonts.bold, fontSize: 34, lineHeight: 41, letterSpacing: -0.6 },
+  hero: { fontFamily: Fonts.semibold, fontSize: 28, lineHeight: 33, letterSpacing: -0.5 },
+  title: { ...Font.bold, fontSize: 22, lineHeight: 28, letterSpacing: -0.3 },
+  section: { ...Font.semibold, fontSize: 20, lineHeight: 25, letterSpacing: -0.3 },
+  headline: { ...Font.semibold, fontSize: 17, lineHeight: 22, letterSpacing: -0.2 },
+  body: { ...Font.regular, fontSize: 16, lineHeight: 22 },
+  subhead: { ...Font.regular, fontSize: 15, lineHeight: 20 },
+  footnote: { ...Font.regular, fontSize: 13, lineHeight: 18 },
+  caption: { ...Font.medium, fontSize: 12, lineHeight: 16 },
+} as const;
+
+/** The one section-header style for the whole app: sentence case, system semibold. */
+export const SectionHeaderText = Type.section;
 
 export const Spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 56 } as const;
 
-export const Radius = { card: 18, tile: 12, pill: 50 } as const;
+/** Corners: small tiles 12, cards 20, the hero box 28, buttons fully round. */
+export const Radius = { tile: 12, card: 20, hero: 28, pill: 50 } as const;
 
 /**
  * Design target: iPhone 18 Pro, portrait.

@@ -9,8 +9,8 @@ import { examplesFor, sampleScript } from '@/components/create/examples';
 import { Processing } from '@/components/create/processing';
 import { ToolArt } from '@/components/create/tool-poster';
 import { G, Icon } from '@/components/icon';
-import { Button, SiteBackdrop, Tap } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Button, Tap } from '@/components/ui';
+import { Colors, Font, Radius } from '@/constants/theme';
 import { getTool, type Tool, type ToolSlug } from '@/content/tools';
 import { buildProject, sentences, writeScript } from '@/lib/generate';
 import { haptic } from '@/lib/haptics';
@@ -121,7 +121,6 @@ function Flow({ tool, initialPrompt, autoStart }: { tool: Tool; initialPrompt: s
 
   return (
     <View style={styles.root}>
-      <SiteBackdrop />
       <View style={[styles.top, { paddingTop: insets.top }]}>
         <View style={styles.topSide}>
           <Tap onPress={close} accessibilityLabel="Close" style={styles.close}>
@@ -527,7 +526,7 @@ const styles = StyleSheet.create({
 
   top: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, minHeight: 52 },
   topSide: { width: 72, height: 52, justifyContent: 'center' },
-  topTitle: { flex: 1, textAlign: 'center', fontFamily: Fonts.semibold, fontSize: 16, color: Colors.ink },
+  topTitle: { flex: 1, textAlign: 'center', ...Font.semibold, fontSize: 16, color: Colors.ink },
   close: {
     width: 44,
     height: 44,
@@ -540,8 +539,8 @@ const styles = StyleSheet.create({
   step: { flex: 1, gap: 5 },
   stepBar: { height: 3, borderRadius: 2, backgroundColor: 'rgba(15,15,17,0.12)' },
   stepBarOn: { backgroundColor: Colors.blueDeep },
-  stepLabel: { fontFamily: Fonts.medium, fontSize: 12, color: Colors.ink45 },
-  stepLabelOn: { fontFamily: Fonts.semibold, color: Colors.ink },
+  stepLabel: { ...Font.medium, fontSize: 12, color: Colors.ink45 },
+  stepLabelOn: { ...Font.semibold, color: Colors.ink },
 
   content: { paddingHorizontal: 16, paddingTop: 22, paddingBottom: 24 },
   intro: { marginBottom: 18 },
@@ -554,8 +553,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 12,
   },
-  heading: { fontFamily: Fonts.bold, fontSize: 28, lineHeight: 34, letterSpacing: -0.5, color: Colors.ink },
-  ask: { fontFamily: Fonts.regular, fontSize: 15, lineHeight: 21, color: Colors.ink70, marginTop: 4 },
+  heading: { ...Font.bold, fontSize: 28, lineHeight: 34, letterSpacing: -0.5, color: Colors.ink },
+  ask: { ...Font.regular, fontSize: 15, lineHeight: 21, color: Colors.ink70, marginTop: 4 },
 
   drop: {
     height: 230,
@@ -578,16 +577,16 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     boxShadow: '0 4px 14px rgba(25,65,227,0.12)',
   },
-  dropTitle: { fontFamily: Fonts.semibold, fontSize: 18, color: Colors.ink },
-  dropSub: { fontFamily: Fonts.regular, fontSize: 14, color: Colors.ink70, marginTop: 4, textAlign: 'center' },
-  helper: { fontFamily: Fonts.regular, fontSize: 13, lineHeight: 18, color: Colors.ink45, marginTop: 10 },
+  dropTitle: { ...Font.semibold, fontSize: 18, color: Colors.ink },
+  dropSub: { ...Font.regular, fontSize: 14, color: Colors.ink70, marginTop: 4, textAlign: 'center' },
+  helper: { ...Font.regular, fontSize: 13, lineHeight: 18, color: Colors.ink45, marginTop: 10 },
 
   block: { marginTop: 24 },
-  label: { fontFamily: Fonts.semibold, fontSize: 15, color: Colors.ink, marginBottom: 8 },
-  labelMuted: { fontFamily: Fonts.regular, color: Colors.ink45 },
+  label: { ...Font.semibold, fontSize: 15, color: Colors.ink, marginBottom: 8 },
+  labelMuted: { ...Font.regular, color: Colors.ink45 },
   inputCard: { backgroundColor: Colors.card, borderRadius: Radius.card, padding: 16 },
   input: {
-    fontFamily: Fonts.regular,
+    ...Font.regular,
     fontSize: 17,
     lineHeight: 24,
     color: Colors.ink,
@@ -605,18 +604,18 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.line,
   },
-  counts: { flex: 1, fontFamily: Fonts.medium, fontSize: 13, color: Colors.ink45 },
+  counts: { flex: 1, ...Font.medium, fontSize: 13, color: Colors.ink45 },
   link: { minHeight: 32, justifyContent: 'center', paddingLeft: 12 },
-  linkText: { fontFamily: Fonts.semibold, fontSize: 14, color: Colors.link },
+  linkText: { ...Font.semibold, fontSize: 14, color: Colors.link },
   hint: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 10, paddingHorizontal: 4 },
   tipCard: { flexDirection: 'row', gap: 14, marginTop: 18, padding: 12, borderRadius: Radius.card, backgroundColor: Colors.card },
   tipBody: { flex: 1, justifyContent: 'center', gap: 4 },
-  tipLabel: { fontFamily: Fonts.semibold, fontSize: 12, color: Colors.blueDeep },
-  tipResult: { fontFamily: Fonts.semibold, fontSize: 15, lineHeight: 20, color: Colors.ink },
+  tipLabel: { ...Font.semibold, fontSize: 12, color: Colors.blueDeep },
+  tipResult: { ...Font.semibold, fontSize: 15, lineHeight: 20, color: Colors.ink },
   tipRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: 4 },
-  tipText: { flex: 1, fontFamily: Fonts.regular, fontSize: 13, lineHeight: 18, color: Colors.ink70 },
-  hintText: { flex: 1, fontFamily: Fonts.regular, fontSize: 13.5, lineHeight: 19, color: Colors.ink70 },
-  hintStrong: { fontFamily: Fonts.semibold, color: Colors.blueDeep },
+  tipText: { flex: 1, ...Font.regular, fontSize: 13, lineHeight: 18, color: Colors.ink70 },
+  hintText: { flex: 1, ...Font.regular, fontSize: 13.5, lineHeight: 19, color: Colors.ink70 },
+  hintStrong: { ...Font.semibold, color: Colors.blueDeep },
 
   row: {
     flexDirection: 'row',
@@ -636,8 +635,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rowTitle: { fontFamily: Fonts.semibold, fontSize: 15, color: Colors.ink },
-  rowSub: { fontFamily: Fonts.regular, fontSize: 13, lineHeight: 17, color: Colors.ink70, marginTop: 2 },
+  rowTitle: { ...Font.semibold, fontSize: 15, color: Colors.ink },
+  rowSub: { ...Font.regular, fontSize: 13, lineHeight: 17, color: Colors.ink70, marginTop: 2 },
   optionalGrid: { marginTop: 12 },
 
   chips: { marginTop: 12 },
@@ -650,11 +649,11 @@ const styles = StyleSheet.create({
     borderColor: Colors.line,
   },
   previewHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-  previewLabel: { fontFamily: Fonts.semibold, fontSize: 12, letterSpacing: 0.5, color: Colors.ink70, textTransform: 'uppercase' },
-  previewText: { fontFamily: Fonts.regular, fontSize: 15, lineHeight: 22, color: Colors.ink },
-  previewFoot: { fontFamily: Fonts.regular, fontSize: 12.5, lineHeight: 17, color: Colors.ink45, marginTop: 10 },
+  previewLabel: { ...Font.semibold, fontSize: 12, letterSpacing: 0.5, color: Colors.ink70, textTransform: 'uppercase' },
+  previewText: { ...Font.regular, fontSize: 15, lineHeight: 22, color: Colors.ink },
+  previewFoot: { ...Font.regular, fontSize: 12.5, lineHeight: 17, color: Colors.ink45, marginTop: 10 },
   sampleNote: { marginTop: 14, borderRadius: 12, backgroundColor: 'rgba(245,166,35,0.12)', paddingHorizontal: 12, paddingVertical: 9 },
-  sampleNoteText: { fontFamily: Fonts.medium, fontSize: 12.5, lineHeight: 17, color: '#9A5B00' },
+  sampleNoteText: { ...Font.medium, fontSize: 12.5, lineHeight: 17, color: '#9A5B00' },
 
   bottom: {
     paddingHorizontal: 16,
@@ -663,7 +662,7 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: 'rgba(15,15,17,0.08)',
   },
-  note: { fontFamily: Fonts.regular, fontSize: 13, lineHeight: 18, color: Colors.ink45, textAlign: 'center', marginBottom: 10 },
+  note: { ...Font.regular, fontSize: 13, lineHeight: 18, color: Colors.ink45, textAlign: 'center', marginBottom: 10 },
   noteBlocked: { color: Colors.ink70 },
 
   processing: { flex: 1 },

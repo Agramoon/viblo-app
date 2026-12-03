@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View, type LayoutChangeEvent, type Native
 import { ClipThumb } from '@/components/clip-thumb';
 import { G, Icon } from '@/components/icon';
 import { Tap } from '@/components/ui';
-import { Fonts, Studio } from '@/constants/theme';
+import { Font, Studio } from '@/constants/theme';
 import { segLength, segStarts, totalLength, type Project } from '@/lib/projects';
 import { getVoice, tracks } from '@/lib/voice';
 
@@ -128,7 +128,7 @@ export function Timeline({
 const styles = StyleSheet.create({
   wrap: { height: 132, justifyContent: 'center' },
   ruler: { height: 14, marginBottom: 2 },
-  tick: { position: 'absolute', top: 0, color: Studio.faint, fontFamily: Fonts.medium, fontSize: 9, fontVariant: ['tabular-nums'] },
+  tick: { position: 'absolute', top: 0, color: Studio.faint, ...Font.medium, fontSize: 9, fontVariant: ['tabular-nums'] },
   // Blocks are 2 px narrower than their time and spaced 2 px apart, so each starts exactly at its second.
   row: { flexDirection: 'row', alignItems: 'center', height: 58 },
   block: { height: 54, marginRight: 2, borderRadius: 10, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent' },
@@ -147,11 +147,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: '#fff',
     backgroundColor: 'rgba(8,10,24,0.6)',
-    fontFamily: Fonts.bold,
+    ...Font.bold,
     fontSize: 10,
     lineHeight: 16,
   },
-  caption: { position: 'absolute', left: 5, right: 5, bottom: 3, color: '#fff', fontFamily: Fonts.medium, fontSize: 9 },
+  caption: { position: 'absolute', left: 5, right: 5, bottom: 3, color: '#fff', ...Font.medium, fontSize: 9 },
   len: {
     position: 'absolute',
     right: 4,
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     color: '#fff',
     backgroundColor: 'rgba(8,10,24,0.6)',
-    fontFamily: Fonts.semibold,
+    ...Font.semibold,
     fontSize: 9,
     lineHeight: 16,
   },
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   track: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 16, marginTop: 4, borderRadius: 4, paddingHorizontal: 6 },
   voiceTrack: { backgroundColor: 'rgba(86,105,255,0.45)' },
   musicTrack: { backgroundColor: 'rgba(48,164,108,0.45)' },
-  trackText: { color: '#fff', fontFamily: Fonts.medium, fontSize: 9 },
+  trackText: { color: '#fff', ...Font.medium, fontSize: 9 },
   playhead: { position: 'absolute', top: 20, bottom: 12, width: 2, borderRadius: 1, backgroundColor: '#fff' },
   playheadCap: { position: 'absolute', top: 14, width: 10, height: 10, borderRadius: 5, backgroundColor: '#fff' },
 });

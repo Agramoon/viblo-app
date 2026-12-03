@@ -32,6 +32,8 @@ export type ToolInput =
 export type Tool = {
   slug: ToolSlug;
   title: string;
+  /** One or two words, for the tool grid on Create. */
+  short: string;
   /** One line under the title in lists. */
   blurb: string;
   glyph: Glyph;
@@ -48,6 +50,7 @@ export const tools: Tool[] = [
   {
     slug: 'video-ranking',
     title: 'Video Ranking',
+    short: 'Ranking',
     blurb: 'Rank clips into a top-list video',
     glyph: G.ranking,
     input: { kind: 'clips', min: 2, max: 10, media: 'any' },
@@ -58,6 +61,7 @@ export const tools: Tool[] = [
   {
     slug: 'video-commentary',
     title: 'Video Commentary',
+    short: 'Commentary',
     blurb: 'Turn a script into scenes',
     glyph: G.commentary,
     input: { kind: 'script', clipsOptional: true },
@@ -67,6 +71,7 @@ export const tools: Tool[] = [
   {
     slug: 'ai-video-generator',
     title: 'AI Video Generator',
+    short: 'AI video',
     blurb: 'Describe it, get a video',
     glyph: G.videoGen,
     input: { kind: 'prompt' },
@@ -76,6 +81,7 @@ export const tools: Tool[] = [
   {
     slug: 'ai-image-generator',
     title: 'AI Image Generator',
+    short: 'AI images',
     blurb: 'Make visuals from a prompt',
     glyph: G.imageGen,
     input: { kind: 'prompt' },
@@ -85,6 +91,7 @@ export const tools: Tool[] = [
   {
     slug: 'auto-clipping',
     title: 'Auto Clipping',
+    short: 'Auto clip',
     blurb: 'Cut a long video into short clips',
     glyph: G.clip,
     input: { kind: 'clips', min: 1, max: 1, media: 'videos' },
@@ -94,6 +101,7 @@ export const tools: Tool[] = [
   {
     slug: 'split-screen',
     title: 'Split Screen Layouts',
+    short: 'Split screen',
     blurb: 'Two clips, one frame',
     glyph: G.split,
     input: { kind: 'clips', min: 2, max: 2, media: 'any' },
@@ -104,6 +112,7 @@ export const tools: Tool[] = [
   {
     slug: 'project-editor',
     title: 'Project Editor',
+    short: 'Editor',
     blurb: 'Edit freely on a timeline',
     glyph: G.editor,
     input: { kind: 'clips', min: 1, max: 20, media: 'any' },
@@ -113,6 +122,7 @@ export const tools: Tool[] = [
   {
     slug: 'auto-highlights',
     title: 'Auto Highlights',
+    short: 'Highlights',
     blurb: 'Best moments from many clips',
     glyph: G.highlights,
     input: { kind: 'clips', min: 1, max: 10, media: 'any' },
@@ -122,6 +132,7 @@ export const tools: Tool[] = [
   {
     slug: 'ai-voiceover-generator',
     title: 'AI Voiceover Generator',
+    short: 'Voiceover',
     blurb: 'A natural voice reads your script',
     glyph: G.voice,
     input: { kind: 'script', clipsOptional: true },
@@ -132,6 +143,7 @@ export const tools: Tool[] = [
   {
     slug: 'ai-voice-narration',
     title: 'AI Voice Narration',
+    short: 'Narration',
     blurb: 'Narrate your own footage',
     glyph: G.narration,
     input: { kind: 'clips', min: 1, max: 10, media: 'any', scriptOptional: true },
@@ -142,6 +154,7 @@ export const tools: Tool[] = [
   {
     slug: 'video-transcriber',
     title: 'Video Transcriber',
+    short: 'Transcribe',
     blurb: 'Speech to captions',
     glyph: G.transcribe,
     input: { kind: 'clips', min: 1, max: 1, media: 'videos' },
@@ -152,6 +165,7 @@ export const tools: Tool[] = [
   {
     slug: 'video-ranking-insights',
     title: 'Video Ranking Insights',
+    short: 'Insights',
     blurb: 'Score a video before you post',
     glyph: G.insights,
     input: { kind: 'clips', min: 1, max: 1, media: 'videos' },

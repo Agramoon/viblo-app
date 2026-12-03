@@ -12,7 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { G, Icon } from '@/components/icon';
-import { Colors, Fonts, Gradient, Radius } from '@/constants/theme';
+import { Colors, Font, Gradient, Radius } from '@/constants/theme';
 import type { Tool } from '@/content/tools';
 import { haptic } from '@/lib/haptics';
 
@@ -129,17 +129,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     boxShadow: '0 10px 28px rgba(25,65,227,0.35)',
   },
-  title: { fontFamily: Fonts.bold, fontSize: 24, lineHeight: 30, letterSpacing: -0.4, color: Colors.ink, marginTop: 22 },
-  subtitle: { fontFamily: Fonts.regular, fontSize: 15, lineHeight: 21, color: Colors.ink70, marginTop: 4, textAlign: 'center' },
+  title: { ...Font.bold, fontSize: 24, lineHeight: 30, letterSpacing: -0.4, color: Colors.ink, marginTop: 22 },
+  subtitle: { ...Font.regular, fontSize: 15, lineHeight: 21, color: Colors.ink70, marginTop: 4, textAlign: 'center' },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 28, marginBottom: 14 },
   track: { flex: 1, height: 6, borderRadius: 3, backgroundColor: 'rgba(15,15,17,0.08)', overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 3, overflow: 'hidden' },
-  percent: { width: 40, textAlign: 'right', fontFamily: Fonts.semibold, fontSize: 13, color: Colors.ink70 },
+  percent: { width: 40, textAlign: 'right', ...Font.semibold, fontSize: 13, color: Colors.ink70 },
   list: { backgroundColor: Colors.card, borderRadius: Radius.card, paddingHorizontal: 16 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 50 },
   itemLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.line },
   mark: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
   ring: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: 'rgba(15,15,17,0.2)' },
-  stage: { flex: 1, fontFamily: Fonts.medium, fontSize: 15, color: Colors.ink },
+  stage: { flex: 1, ...Font.medium, fontSize: 15, color: Colors.ink },
   stageTodo: { color: Colors.ink45 },
 });

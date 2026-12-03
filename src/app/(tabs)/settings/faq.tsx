@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { G, Icon } from '@/components/icon';
 import { Group, ROW_INSET, rowStyles } from '@/components/settings/grouped';
 import { T, Tap } from '@/components/ui';
-import { Colors, Fonts, Spacing, WebTabBarHeight } from '@/constants/theme';
+import { Colors, Font, Spacing, WebTabBarHeight } from '@/constants/theme';
 import { faqs } from '@/content/site';
 
 export default function FaqScreen() {
@@ -53,6 +53,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: Colors.bg },
   // Questions can run to two or three lines, so they get a little more air than a settings row.
   row: { paddingVertical: 12 },
-  question: { fontFamily: Fonts.medium },
+  question: { ...Font.medium },
   answer: { paddingHorizontal: ROW_INSET, paddingBottom: 14, marginTop: -4 },
 });

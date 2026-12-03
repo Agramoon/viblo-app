@@ -8,7 +8,7 @@ import { ProjectCard } from '@/components/projects/project-card';
 import { ProjectSheet } from '@/components/projects/project-sheet';
 import { Segmented } from '@/components/projects/segmented';
 import { GradientButton, T, TabScreen } from '@/components/ui';
-import { Colors, Fonts, Spacing } from '@/constants/theme';
+import { Colors, Font, Spacing } from '@/constants/theme';
 import { useProjects, type Project } from '@/lib/projects';
 
 type Filter = 'all' | 'draft' | 'exported';
@@ -157,6 +157,6 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.tint,
     marginBottom: Spacing.md,
   },
-  emptyTitle: { fontFamily: Fonts.bold, fontSize: 22, lineHeight: 28, color: Colors.ink },
+  emptyTitle: { ...Font.bold, fontSize: 22, lineHeight: 28, color: Colors.ink },
   emptyBody: { marginTop: 6 },
 });

@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Photo } from '@/components/mocks';
 import { GradientButton, Logo, T, Tap } from '@/components/ui';
-import { Colors, Fonts, Gradient, Radius } from '@/constants/theme';
+import { Colors, Font, Gradient, Radius } from '@/constants/theme';
 import { onboardingPages, platforms } from '@/content/site';
 import { haptic } from '@/lib/haptics';
 import { useOnboarding } from '@/lib/onboarding';
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.bg },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 },
   skip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: Radius.pill, backgroundColor: Colors.pill },
-  skipText: { fontFamily: Fonts.medium, fontSize: 15, color: Colors.ink },
+  skipText: { ...Font.medium, fontSize: 15, color: Colors.ink },
   page: { paddingHorizontal: 16 },
   media: { flex: 1, borderRadius: 32, overflow: 'hidden', backgroundColor: Colors.line },
   mediaShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '45%' },
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   cta: { alignSelf: 'stretch' },
   artBottom: { position: 'absolute', left: 18, right: 18, bottom: 18, alignItems: 'center' },
   caption: {
-    fontFamily: Fonts.bold,
+    ...Font.bold,
     fontSize: 15,
     color: '#fff',
     textTransform: 'uppercase',
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
     boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
   },
-  panelLabel: { fontFamily: Fonts.semibold, fontSize: 13, color: Colors.ink },
+  panelLabel: { ...Font.semibold, fontSize: 13, color: Colors.ink },
   track: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 10 },
   clip: { height: 14, borderRadius: 4, backgroundColor: Colors.pill },
   clipOn: { backgroundColor: Colors.blueLight },
@@ -214,6 +214,6 @@ const styles = StyleSheet.create({
   bar: { width: 3, borderRadius: 2, backgroundColor: Colors.blueLight },
   chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, left: 10, right: 10 },
   chip: { backgroundColor: '#fff', borderRadius: Radius.pill, paddingVertical: 8, paddingHorizontal: 11 },
-  chipText: { fontFamily: Fonts.semibold, fontSize: 12.5, color: Colors.ink },
+  chipText: { ...Font.semibold, fontSize: 12.5, color: Colors.ink },
 });
 
