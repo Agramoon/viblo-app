@@ -13,6 +13,8 @@ import { Timeline } from '@/components/editor/timeline';
 import { G, Icon, type Glyph } from '@/components/icon';
 import { Button, T, Tap } from '@/components/ui';
 import { Colors, Font, Gradient, Studio } from '@/constants/theme';
+import { getLanguage } from '@/content/languages';
+import { getModel } from '@/content/models';
 import { getTool } from '@/content/tools';
 import { haptic } from '@/lib/haptics';
 import { IMAGE_SECONDS, pickClips } from '@/lib/picker';
@@ -123,9 +125,9 @@ export default function EditorScreen() {
     const seg = cursor.segment;
     if (seg && seg.id !== spoken.current && seg.caption.trim() && cursor.local < 0.4) {
       spoken.current = seg.id;
-      speak(seg.caption, project.voice);
+      speak(seg.caption, project.voice, undefined, getLanguage(project.language).speech);
     }
-  }, [playing, cursor.segment, cursor.local, project?.voice]);
+  }, [playing, cursor.segment, cursor.local, project?.voice, project?.language]);
 
   useEffect(() => {
     if (!playing) stopSpeaking();
@@ -328,7 +330,11 @@ export default function EditorScreen() {
             <Text style={styles.title} numberOfLines={1}>
               {project.title}
             </Text>
-            <Text style={styles.titleSub}>{getTool(project.tool)?.title ?? 'Project'}</Text>
+            <Text style={styles.titleSub} numberOfLines={1}>
+              {[getTool(project.tool)?.title ?? 'Project', project.model ? getModel(project.model).name : null, project.language && project.language !== 'english' ? getLanguage(project.language).name : null]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
           </Tap>
         )}
         <Tap onPress={undo} disabled={!canUndo} style={[styles.round, !canUndo && styles.roundOff]} accessibilityLabel="Undo" accessibilityState={{ disabled: !canUndo }}>

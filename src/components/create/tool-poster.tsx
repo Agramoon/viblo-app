@@ -215,6 +215,116 @@ const art: Record<ToolSlug, () => ReactNode> = {
       </View>
     </Scene>
   ),
+  'photo-to-video': () => (
+    <Scene name="greenPeaks">
+      <View style={styles.top}>
+        <Chip>
+          <Icon glyph={G.photoVideo} size={11} color={Colors.blueDeep} />
+          <Text style={styles.chipText}>Now moving</Text>
+        </Chip>
+      </View>
+      <View style={styles.bottom}>
+        <Strip blocks={[{ flex: 2, on: true }, { flex: 2, on: true }, { flex: 1 }]} />
+      </View>
+    </Scene>
+  ),
+  'video-to-video': () => (
+    <View style={styles.fill}>
+      <Photo name="surfWave" thumb style={styles.half} />
+      <View style={styles.splitLine} />
+      <Photo name="duskWater" thumb style={[styles.half, styles.restyled]} />
+      <View style={styles.badgeMid}>
+        <Chip>
+          <Icon glyph={G.videoVideo} size={11} color={Colors.blueDeep} />
+          <Text style={styles.chipText}>New look</Text>
+        </Chip>
+      </View>
+    </View>
+  ),
+  'ugc-factory': () => (
+    <Scene name="skateStreet">
+      <View style={styles.top}>
+        <Chip>
+          <Icon glyph={G.ugc} size={11} color={Colors.blueDeep} />
+          <Text style={styles.chipText}>Maya</Text>
+        </Chip>
+      </View>
+      <View style={styles.bottom}>
+        <Caption highlight="obsessed">I’m obsessed with this</Caption>
+      </View>
+    </Scene>
+  ),
+  'cinema-studio': () => (
+    <Scene name="snowRange">
+      <View style={styles.letterbox} />
+      <View style={[styles.letterbox, styles.letterboxBottom]} />
+      <View style={styles.bottom}>
+        <Chip>
+          <Icon glyph={G.cinema} size={11} color={Colors.blueDeep} />
+          <Text style={styles.chipText}>Dolly in · 35mm</Text>
+        </Chip>
+      </View>
+    </Scene>
+  ),
+  'ai-canvas': () => (
+    <View style={styles.grid}>
+      {(['lakeSunset', 'duskWater', 'greenPeaks', 'snowRange'] as const).map((k) => (
+        <Photo key={k} name={k} thumb style={styles.gridCell} />
+      ))}
+      <View style={styles.badgeMid}>
+        <Chip>
+          <Icon glyph={G.canvas} size={11} color={Colors.blueDeep} />
+          <Text style={styles.chipText}>Make it sunset</Text>
+        </Chip>
+      </View>
+    </View>
+  ),
+  relight: () => (
+    <Scene name="studioMic">
+      <LinearGradient colors={['rgba(255,170,60,0.45)', 'rgba(255,170,60,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.fillAbs} />
+      <View style={styles.top}>
+        <Chip>
+          <Icon glyph={G.relight} size={11} color={Colors.blueDeep} />
+          <Text style={styles.chipText}>Golden hour</Text>
+        </Chip>
+      </View>
+    </Scene>
+  ),
+  'faceless-video': () => (
+    <Scene name="duskWater">
+      <View style={styles.top}>
+        <Chip>
+          <Icon glyph={G.voice} size={11} color={Colors.blueDeep} />
+          <Bars />
+        </Chip>
+      </View>
+      <View style={styles.bottom}>
+        <Caption highlight="hear.">A story most people never hear.</Caption>
+      </View>
+    </Scene>
+  ),
+  upscale: () => (
+    <Scene name="surfTube">
+      <View style={styles.top}>
+        <View style={styles.score}>
+          <Text style={styles.scoreText}>4K</Text>
+        </View>
+      </View>
+    </Scene>
+  ),
+  dubbing: () => (
+    <Scene name="micKit">
+      <View style={styles.top}>
+        <Chip>
+          <Icon glyph={G.dub} size={11} color={Colors.blueDeep} />
+          <Text style={styles.chipText}>English → Spanish</Text>
+        </Chip>
+      </View>
+      <View style={styles.bottom}>
+        <Caption highlight="sencillo.">El truco es empezar sencillo.</Caption>
+      </View>
+    </Scene>
+  ),
 };
 
 const textShadow = { textShadowColor: 'rgba(0,0,0,0.7)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 5 };
@@ -226,6 +336,11 @@ const styles = StyleSheet.create({
   blurb: { ...Font.regular, fontSize: 13, lineHeight: 17, color: 'rgba(15,15,17,0.7)', marginTop: 1 },
 
   fill: { flex: 1 },
+  fillAbs: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  restyled: { opacity: 0.92 },
+  badgeMid: { position: 'absolute', left: 0, right: 0, top: '46%', alignItems: 'center' },
+  letterbox: { position: 'absolute', top: 0, left: 0, right: 0, height: '9%', backgroundColor: '#000' },
+  letterboxBottom: { top: undefined, bottom: 0 },
   shade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '45%' },
   top: { position: 'absolute', top: 10, left: 10, right: 10, alignItems: 'flex-start' },
   bottom: { position: 'absolute', left: 10, right: 10, bottom: 12, alignItems: 'center' },

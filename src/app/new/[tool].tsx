@@ -4,15 +4,17 @@ import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ExampleChips } from '@/components/create/chips';
+import { ActorPicker, OptionRow } from '@/components/create/choices';
 import { ClipGrid } from '@/components/create/clip-grid';
 import { examplesFor, sampleScript } from '@/components/create/examples';
+import { ModelPill, ModelSheet } from '@/components/create/model-picker';
 import { Processing } from '@/components/create/processing';
 import { ToolArt } from '@/components/create/tool-poster';
 import { G, Icon } from '@/components/icon';
 import { Button, Tap } from '@/components/ui';
 import { Colors, Font, Radius, Type } from '@/constants/theme';
 import { getTool, type Tool, type ToolSlug } from '@/content/tools';
-import { buildProject, sentences, writeScript } from '@/lib/generate';
+import { buildProject, defaultExtras, sentences, writeScript } from '@/lib/generate';
 import { haptic } from '@/lib/haptics';
 import { pickClips } from '@/lib/picker';
 import { useProjects, type Clip } from '@/lib/projects';
@@ -30,19 +32,20 @@ function close() {
 }
 
 export default function NewProjectScreen() {
-  const params = useLocalSearchParams<{ tool: string; prompt?: string; go?: string }>();
+  const params = useLocalSearchParams<{ tool: string; prompt?: string; go?: string; model?: string }>();
   const slug = Array.isArray(params.tool) ? params.tool[0] : params.tool;
   const prompt = Array.isArray(params.prompt) ? params.prompt[0] : params.prompt;
   const tool = getTool(slug ?? '');
   if (!tool) return <NotFound />;
-  return <Flow key={tool.slug} tool={tool} initialPrompt={prompt ?? ''} autoStart={params.go === '1'} />;
+  const model = Array.isArray(params.model) ? params.model[0] : params.model;
+  return <Flow key={tool.slug} tool={tool} initialPrompt={prompt ?? ''} initialModel={model} autoStart={params.go === '1'} />;
 }
 
 /* ---------- The flow: input → processing → editor ---------- */
 
 type Step = 'input' | 'processing';
 
-function Flow({ tool, initialPrompt, autoStart }: { tool: Tool; initialPrompt: string; autoStart: boolean }) {
+function Flow({ tool, initialPrompt, initialModel, autoStart }: { tool: Tool; initialPrompt: string; initialModel?: string; autoStart: boolean }) {
   const insets = useSafeAreaInsets();
   const { create } = useProjects();
   const { settings } = useSettings();
@@ -55,13 +58,17 @@ function Flow({ tool, initialPrompt, autoStart }: { tool: Tool; initialPrompt: s
   const [clips, setClips] = useState<Clip[]>([]);
   const [script, setScript] = useState('');
   const [prompt, setPrompt] = useState(initialPrompt);
+  const [extras, setExtras] = useState<Record<string, string>>(() => defaultExtras(tool));
+  const [model, setModel] = useState(initialModel ?? settings.model);
+  const [modelOpen, setModelOpen] = useState(false);
+  const setExtra = (key: string, value: string) => setExtras((e) => ({ ...e, [key]: value }));
   const keyboardUp = useKeyboardVisible();
   const created = useRef(false);
 
   const finish = () => {
     if (created.current) return;
     created.current = true;
-    const p = create(buildProject(tool, { clips, script, prompt: prompt.trim() }, settings));
+    const p = create(buildProject(tool, { clips, script, prompt: prompt.trim(), extras, model }, settings));
     if (!hasStages) haptic.success();
     router.replace({ pathname: '/project/[id]', params: { id: p.id, fresh: '1' } });
   };
@@ -82,7 +89,7 @@ function Flow({ tool, initialPrompt, autoStart }: { tool: Tool; initialPrompt: s
   };
 
   /** Opens the system picker. Called straight from a tap so web keeps the user gesture. */
-  const pick = (media: 'videos' | 'any', limit: number, max: number) => {
+  const pick = (media: 'videos' | 'images' | 'any', limit: number, max: number) => {
     if (limit <= 0) return;
     Keyboard.dismiss();
     pickClips({ media, limit })
@@ -154,11 +161,15 @@ function Flow({ tool, initialPrompt, autoStart }: { tool: Tool; initialPrompt: s
                 clips={clips}
                 script={script}
                 setScript={setScript}
+                prompt={prompt}
+                setPrompt={setPrompt}
                 onPick={() => pick(input.media, input.max - clips.length, input.max)}
                 onRemove={remove}
                 onMove={move}
               />
             ) : null}
+
+            {input.kind === 'script' && input.actor ? <ActorPicker value={extras.actor} onChange={(id) => setExtra('actor', id)} /> : null}
 
             {input.kind === 'script' ? (
               <ScriptInput
@@ -175,6 +186,15 @@ function Flow({ tool, initialPrompt, autoStart }: { tool: Tool; initialPrompt: s
             {input.kind === 'prompt' ? (
               <PromptInput tool={tool} prompt={prompt} setPrompt={setPrompt} autoFocus={!initialPrompt} />
             ) : null}
+
+            {tool.options?.map((o) => <OptionRow key={o.key} option={o} value={extras[o.key]} onChange={(v) => setExtra(o.key, v)} />)}
+
+            {tool.models ? (
+              <View style={styles.modelBlock}>
+                <Text style={styles.label}>AI model</Text>
+                <ModelPill model={model} onPress={() => setModelOpen(true)} />
+              </View>
+            ) : null}
           </ScrollView>
 
           <View style={[styles.bottom, { paddingBottom: (keyboardUp ? 0 : insets.bottom) + 10 }]}>
@@ -185,6 +205,7 @@ function Flow({ tool, initialPrompt, autoStart }: { tool: Tool; initialPrompt: s
           </View>
         </KeyboardAvoidingView>
       )}
+      {modelOpen ? <ModelSheet model={model} onPick={setModel} onClose={() => setModelOpen(false)} /> : null}
     </View>
   );
 }
@@ -200,6 +221,12 @@ const clipTips: Partial<Record<ToolSlug, { result: string; tip: string }>> = {
   'ai-voice-narration': { result: 'Your footage with a voice telling the story.', tip: 'Leave the narration empty and Viblo writes it for you.' },
   'video-transcriber': { result: 'Every line of speech as a timed caption.', tip: 'Clear speech with little background noise works best.' },
   'video-ranking-insights': { result: 'A score for hook, pacing, captions and length.', tip: 'Each score comes with one tip to make it better.' },
+  'photo-to-video': { result: 'Your still photo, moving: a short clip with a slow camera push.', tip: 'Landscapes and portraits with clear depth animate best.' },
+  'video-to-video': { result: 'The same motion, in a brand new style.', tip: 'Short clips with one clear subject restyle cleanest.' },
+  'ai-canvas': { result: 'Four versions of your photo with the change applied.', tip: 'Describe one change at a time for the best results.' },
+  relight: { result: 'The same shot under new light, shadows matched.', tip: 'Faces and products relight especially well.' },
+  upscale: { result: 'A sharper copy, exported up to 4K.', tip: 'Works on old phone videos and screenshots too.' },
+  dubbing: { result: 'Your video speaking another language, with new captions.', tip: 'Clear speech gives the most natural dub.' },
 };
 
 function ClipTip({ tool }: { tool: Tool }) {
@@ -228,8 +255,12 @@ function validate(tool: Tool, clips: Clip[], script: string, prompt: string): Ch
   const input = tool.input;
   switch (input.kind) {
     case 'clips': {
-      const noun = (n: number) => (input.media === 'videos' ? (n === 1 ? 'video' : 'videos') : n === 1 ? 'clip' : 'clips');
-      if (clips.length >= input.min) return { ok: true };
+      const noun = (n: number) =>
+        input.media === 'videos' ? (n === 1 ? 'video' : 'videos') : input.media === 'images' ? (n === 1 ? 'photo' : 'photos') : n === 1 ? 'clip' : 'clips';
+      if (clips.length >= input.min) {
+        if (input.prompt && !input.prompt.optional && wordCount(prompt) < 2) return { ok: false, reason: `Add a few words under “${input.prompt.label}” to continue.` };
+        return { ok: true };
+      }
       if (clips.length === 0) {
         return { ok: false, reason: input.min === input.max ? `Add ${input.min} ${noun(input.min)} to continue.` : `Add at least ${input.min} ${noun(input.min)} to continue.` };
       }
@@ -255,7 +286,10 @@ function Intro({ tool }: { tool: Tool }) {
   const input = tool.input;
   let heading = 'Describe your video';
   if (input.kind === 'script') heading = 'Write your script';
-  if (input.kind === 'clips') heading = input.max > 1 ? 'Pick your clips' : input.media === 'videos' ? 'Pick your video' : 'Pick a clip';
+  if (input.kind === 'clips') heading = input.max > 1 ? 'Pick your clips' : input.media === 'videos' ? 'Pick your video' : input.media === 'images' ? 'Pick a photo' : 'Pick a photo or video';
+  if (tool.slug === 'cinema-studio') heading = 'Describe the shot';
+  if (tool.slug === 'faceless-video') heading = 'Pick a topic';
+  if (tool.slug === 'ugc-factory') heading = 'Cast and write';
   return (
     <View style={styles.intro}>
       <View style={styles.introIcon}>
@@ -273,6 +307,8 @@ function ClipsInput({
   clips,
   script,
   setScript,
+  prompt,
+  setPrompt,
   onPick,
   onRemove,
   onMove,
@@ -282,12 +318,25 @@ function ClipsInput({
   clips: Clip[];
   script: string;
   setScript: (s: string) => void;
+  prompt: string;
+  setPrompt: (s: string) => void;
   onPick: () => void;
   onRemove: (id: string) => void;
   onMove: (index: number, by: -1 | 1) => void;
 }) {
   const videos = input.media === 'videos';
-  const addLabel = videos ? (input.max === 1 ? 'Add a video' : 'Add videos') : 'Add photos/videos';
+  const photos = input.media === 'images';
+  const addLabel = videos
+    ? input.max === 1
+      ? 'Add a video'
+      : 'Add videos'
+    : photos
+      ? input.max === 1
+        ? 'Add a photo'
+        : 'Add photos'
+      : input.max === 1
+        ? 'Add a photo or video'
+        : 'Add photos/videos';
   const ranked = tool.slug === 'video-ranking';
   const count =
     input.max === 1
@@ -321,6 +370,26 @@ function ClipsInput({
       )}
       {count ? <Text style={styles.helper}>{count}</Text> : null}
       {clips.length === 0 ? <ClipTip tool={tool} /> : null}
+
+      {input.prompt ? (
+        <View style={styles.block}>
+          <Text style={styles.label}>
+            {input.prompt.label} {input.prompt.optional ? <Text style={styles.labelMuted}>(optional)</Text> : null}
+          </Text>
+          <View style={styles.inputCard}>
+            <TextInput
+              value={prompt}
+              onChangeText={setPrompt}
+              placeholder={input.prompt.placeholder}
+              placeholderTextColor={Colors.ink45}
+              multiline
+              maxLength={200}
+              style={[styles.input, styles.inputSmall]}
+              accessibilityLabel={input.prompt.label}
+            />
+          </View>
+        </View>
+      ) : null}
 
       {input.scriptOptional ? (
         <View style={styles.block}>
@@ -382,7 +451,7 @@ function ScriptInput({
         <TextInput
           value={script}
           onChangeText={setScript}
-          placeholder={tool.ask}
+          placeholder={tool.slug === 'ugc-factory' ? 'Write what your actor says, e.g. “I tried this for a week and…”' : tool.ask}
           placeholderTextColor={Colors.ink45}
           multiline
           style={[styles.input, styles.inputLarge]}
@@ -450,7 +519,15 @@ function PromptInput({
         <TextInput
           value={prompt}
           onChangeText={setPrompt}
-          placeholder={tool.slug === 'ai-image-generator' ? 'Describe the images…' : 'Describe a video…'}
+          placeholder={
+            tool.slug === 'ai-image-generator'
+              ? 'Describe the images…'
+              : tool.slug === 'cinema-studio'
+                ? 'Describe the shot…'
+                : tool.slug === 'faceless-video'
+                  ? 'A topic, e.g. why the ocean is salty…'
+                  : 'Describe a video…'
+          }
           placeholderTextColor={Colors.ink45}
           multiline
           maxLength={280}
@@ -647,6 +724,8 @@ const styles = StyleSheet.create({
   noteBlocked: { color: Colors.ink70 },
 
   processing: { flex: 1 },
+  modelBlock: { marginTop: 20 },
+  inputSmall: { minHeight: 64 },
 
   notFound: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, gap: 8 },
   centerText: { textAlign: 'center' },

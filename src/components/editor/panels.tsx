@@ -7,6 +7,7 @@ import { Colors, Font } from '@/constants/theme';
 import { scoreProject } from '@/lib/generate';
 import { formatTime, platformLabel, segStarts, type Layout, type Platform, type Project } from '@/lib/projects';
 import { useSettings } from '@/lib/settings';
+import { getLanguage, languages } from '@/content/languages';
 import { speak, stopSpeaking, tracks, voices } from '@/lib/voice';
 
 export type PanelId = 'captions' | 'voice' | 'music' | 'layout' | 'insights';
@@ -83,7 +84,8 @@ function CaptionsPanel({ project, update }: PanelProps) {
 /* ---------- Voice ---------- */
 
 function VoicePanel({ project, update }: PanelProps) {
-  const sample = project.segments.find((s) => s.caption.trim())?.caption ?? 'This is how your video will sound.';
+  const lang = getLanguage(project.language);
+  const sample = project.segments.find((s) => s.caption.trim())?.caption ?? lang.sample;
   const defaultVoice = useSettings().settings.voice;
   return (
     <>
@@ -96,6 +98,27 @@ function VoicePanel({ project, update }: PanelProps) {
           update({ voice: v ? defaultVoice : null });
         }}
       />
+      <Heading>Language</Heading>
+      <View style={styles.chips}>
+        {languages.map((l) => (
+          <Choice
+            key={l.id}
+            label={l.name}
+            selected={lang.id === l.id}
+            onPress={() => {
+              // Dubbing: the captions switch to the sample transcript in that language, so the
+              // voice and the words on screen match. Other captions stay as they are.
+              const dubbed = project.tool === 'dubbing' || project.tool === 'video-transcriber';
+              update((p) => ({
+                language: l.id,
+                voice: p.voice ?? defaultVoice,
+                segments: dubbed ? p.segments.map((s, i) => ({ ...s, caption: l.transcript[i % l.transcript.length] })) : p.segments,
+              }));
+              speak(l.sample, project.voice ?? defaultVoice, undefined, l.speech);
+            }}
+          />
+        ))}
+      </View>
       <Heading>Voices</Heading>
       {voices.map((v) => {
         const selected = project.voice === v.id;
@@ -111,7 +134,7 @@ function VoicePanel({ project, update }: PanelProps) {
               </View>
               {selected ? <Icon glyph={G.checkCircle} size={20} color={Colors.blueLight} /> : null}
             </Tap>
-            <Tap onPress={() => speak(sample, v.id)} style={styles.iconBtn} accessibilityLabel={`Hear ${v.name}`}>
+            <Tap onPress={() => speak(sample, v.id, undefined, lang.speech)} style={styles.iconBtn} accessibilityLabel={`Hear ${v.name}`}>
               <Icon glyph={G.play} size={16} color="#fff" />
             </Tap>
           </View>

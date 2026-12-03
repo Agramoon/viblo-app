@@ -17,10 +17,10 @@ export const voices: Voice[] = [
 
 export const getVoice = (id: string | null) => voices.find((v) => v.id === id);
 
-export function speak(text: string, voiceId: string | null, onDone?: () => void) {
+export function speak(text: string, voiceId: string | null, onDone?: () => void, language = 'en-US') {
   const v = getVoice(voiceId) ?? voices[0];
   Speech.stop();
-  Speech.speak(text, { pitch: v.pitch, rate: v.rate, language: 'en-US', onDone, onStopped: onDone, onError: onDone });
+  Speech.speak(text, { pitch: v.pitch, rate: v.rate, language, onDone, onStopped: onDone, onError: onDone });
 }
 
 export function stopSpeaking() {

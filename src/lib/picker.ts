@@ -20,13 +20,13 @@ function videoSeconds(duration: number | null | undefined) {
  * Opens the system photo picker. Must be called straight from a tap (web requires it).
  * Returns [] if the user cancels.
  */
-export async function pickClips({ media, limit }: { media: 'videos' | 'any'; limit: number }): Promise<Clip[]> {
+export async function pickClips({ media, limit }: { media: 'videos' | 'images' | 'any'; limit: number }): Promise<Clip[]> {
   // iOS asks for library access after a video is picked unless we ask first (see expo-image-picker docs).
   if (Platform.OS === 'ios' && media !== 'any') {
     await ImagePicker.requestMediaLibraryPermissionsAsync().catch(() => null);
   }
   const result = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: media === 'videos' ? ['videos'] : ['images', 'videos'],
+    mediaTypes: media === 'videos' ? ['videos'] : media === 'images' ? ['images'] : ['images', 'videos'],
     allowsMultipleSelection: limit > 1,
     selectionLimit: limit,
     orderedSelection: true,

@@ -8,6 +8,7 @@ import { CaptionStylePicker } from '@/components/settings/caption-styles';
 import { Group, GROUP_GAP, LinkRow, ROW_INSET, RowChevron, Rows, rowStyles } from '@/components/settings/grouped';
 import { Logo, openSite, Switch, T, TabScreen, Tap } from '@/components/ui';
 import { Colors, Font, Spacing } from '@/constants/theme';
+import { getModel, videoModels } from '@/content/models';
 import { links } from '@/content/site';
 import { haptic } from '@/lib/haptics';
 import { useOnboarding } from '@/lib/onboarding';
@@ -20,7 +21,7 @@ const platformOrder: Platform[] = ['tiktok', 'reels', 'shorts'];
 export default function SettingsScreen() {
   const { settings, set } = useSettings();
   const { replay } = useOnboarding();
-  const [open, setOpen] = useState<'platform' | 'voice' | null>(null);
+  const [open, setOpen] = useState<'platform' | 'voice' | 'model' | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
 
   // Leaving the tab stops any voice sample.
@@ -34,7 +35,7 @@ export default function SettingsScreen() {
     ),
   );
 
-  const toggle = (which: 'platform' | 'voice') => {
+  const toggle = (which: 'platform' | 'voice' | 'model') => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     if (open === 'voice') {
       stopSpeaking();
@@ -57,6 +58,27 @@ export default function SettingsScreen() {
     <TabScreen title="Settings">
       <View style={styles.groups}>
         <Group title="New projects" footer="Every new video starts with these. You can change them for each video in the editor.">
+          <ExpandRow label="AI model" value={getModel(settings.model).name} expanded={open === 'model'} onPress={() => toggle('model')} />
+          {open === 'model' ? (
+            <Choices label="AI model">
+              {videoModels.map((m) => (
+                <Tap
+                  key={m.id}
+                  haptic="select"
+                  onPress={() => set({ model: m.id })}
+                  accessibilityRole="radio"
+                  accessibilityLabel={`${m.name}. ${m.note}`}
+                  accessibilityState={{ selected: settings.model === m.id }}
+                  style={rowStyles.row}>
+                  <View style={styles.flex}>
+                    <T style={rowStyles.label}>{m.name}</T>
+                    <T variant="small">{m.note}</T>
+                  </View>
+                  {settings.model === m.id ? <Icon glyph={G.check} size={18} color={Colors.accent} /> : null}
+                </Tap>
+              ))}
+            </Choices>
+          ) : null}
           <ExpandRow
             label="Platform"
             value={platformLabel[settings.platform]}
@@ -271,6 +293,7 @@ function StorageGroup() {
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   groups: { paddingHorizontal: Spacing.md, paddingTop: 20, gap: GROUP_GAP },
   choices: { backgroundColor: 'rgba(255,255,255,0.03)' },
   voiceRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: ROW_INSET },

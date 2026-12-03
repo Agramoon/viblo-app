@@ -1,4 +1,6 @@
 import type { PhotoKey } from '@/content/media';
+import { actors } from '@/content/models';
+import { getLanguage, languages } from '@/content/languages';
 import type { Tool } from '@/content/tools';
 import { IMAGE_SECONDS } from '@/lib/picker';
 import { sampleUri, segLength, totalLength, uid, type Clip, type Project, type ProjectDraft, type Segment } from '@/lib/projects';
@@ -10,7 +12,15 @@ import type { Settings } from '@/lib/settings';
  * using simple, predictable rules. Swap them for real model calls later.
  */
 
-export type GenerateInput = { clips: Clip[]; script: string; prompt: string };
+export type GenerateInput = {
+  clips: Clip[];
+  script: string;
+  prompt: string;
+  /** Choices from the input screen, by option key (see Tool.options), plus `actor` for UGC Factory. */
+  extras?: Record<string, string>;
+  /** AI model id, for tools that generate footage. */
+  model?: string;
+};
 
 /* ---------- Text ---------- */
 
@@ -59,14 +69,22 @@ function narrationFor(n: number): string[] {
   return Array.from({ length: n }, (_, i) => lines[i % lines.length]);
 }
 
-const transcriptLines = [
-  'Okay, so here’s what I wanted to show you today.',
-  'This took me way too long to figure out.',
-  'The trick is to start simple.',
-  'Do one thing, and do it well.',
-  'Once that works, build on it.',
-  'Let me know what you think in the comments.',
-];
+const transcriptLines = languages[0].transcript;
+
+/** Faceless Video: a script per style, built around the topic. */
+function facelessScript(topicText: string, style: string): string {
+  const t = topic(topicText);
+  switch (style) {
+    case 'Facts':
+      return [`3 facts about ${t.toLowerCase()} you didn’t know.`, 'Number one will surprise you.', 'Number two changes how you see it.', 'And number three? Most people get it wrong.', 'Follow for more facts.'].join(' ');
+    case 'Motivation':
+      return ['Nobody is coming to do it for you.', `${t}.`, 'Start before you feel ready.', 'Small steps, every single day.', 'Your future self is watching.'].join(' ');
+    case 'Explainer':
+      return [`${t}, explained in 30 seconds.`, 'Here’s the simple version.', 'First, the problem.', 'Then, the fix.', 'Now you know more than most.'].join(' ');
+    default:
+      return ['This is a story most people never hear.', `${t}.`, 'It started quietly.', 'Then everything changed.', 'And it’s still not over.'].join(' ');
+  }
+}
 
 const hookLines = ['Wait for it…', 'Watch this', 'Didn’t expect that', 'The best part', 'One more time'];
 
@@ -145,6 +163,9 @@ export function buildProject(tool: Tool, input: GenerateInput, settings: Setting
   let voice: string | null = settings.autoVoice ? settings.voice : null;
   let captionsOn = settings.captionsOn;
   let title = tool.title;
+  let language: string | undefined;
+  let exportQuality: Project['exportQuality'];
+  const extras = { ...defaultExtras(tool), ...input.extras };
 
   switch (tool.slug) {
     case 'video-ranking': {
@@ -239,6 +260,88 @@ export function buildProject(tool: Tool, input: GenerateInput, settings: Setting
       title = 'Transcript';
       break;
     }
+    case 'photo-to-video': {
+      // One still, shown as three slow push-ins: the editor's preview animates each scene.
+      const p = clips[0];
+      segments = [0, 1, 2].map((i) => seg(p, 0, 2.5, i === 0 && prompt.trim() ? topic(prompt) : ''));
+      voice = null;
+      captionsOn = !!prompt.trim();
+      title = prompt.trim() ? titleFrom(prompt, tool.title) : 'Animated photo';
+      break;
+    }
+    case 'video-to-video': {
+      const v = clips[0];
+      segments = [seg(v, 0, Math.min(v.duration, 15), topic(prompt))];
+      voice = null;
+      title = titleFrom(prompt, 'Restyled video');
+      break;
+    }
+    case 'ugc-factory': {
+      const actor = actors.find((a) => a.id === extras.actor) ?? actors[0];
+      const lines = sentences(script);
+      clips = samplesFor(script, Math.min(5, Math.max(3, lines.length)));
+      segments = scenes(lines.length ? lines : [script], clips);
+      voice = settings.voice;
+      captionsOn = true;
+      title = `${actor.name}: ${titleFrom(script, 'UGC ad')}`;
+      break;
+    }
+    case 'cinema-studio': {
+      clips = samplesFor(prompt, 4);
+      const shot = [extras.camera, extras.lens, extras.light].filter(Boolean).join(', ');
+      segments = clips.map((c, i) => seg(c, 0, 2.5, i === 0 ? shot : ''));
+      voice = null;
+      title = titleFrom(prompt, tool.title);
+      break;
+    }
+    case 'ai-canvas': {
+      const p = clips[0];
+      const change = topic(prompt);
+      segments = [1, 2, 3, 4].map((n) => seg(p, 0, 2.5, `Version ${n}: ${change}`));
+      voice = null;
+      captionsOn = true;
+      title = titleFrom(prompt, 'Canvas edit');
+      break;
+    }
+    case 'relight': {
+      const c = clips[0];
+      segments = [seg(c, 0, c.kind === 'video' ? Math.min(c.duration, 15) : 4, extras.light ?? '')];
+      voice = null;
+      captionsOn = false;
+      title = `Relit: ${extras.light}`;
+      break;
+    }
+    case 'faceless-video': {
+      script = facelessScript(prompt, extras.style ?? 'Story');
+      clips = samplesFor(prompt, 5);
+      segments = scenes(sentences(script), clips);
+      voice = settings.voice;
+      captionsOn = true;
+      title = titleFrom(prompt, tool.title);
+      break;
+    }
+    case 'upscale': {
+      const c = clips[0];
+      segments = [seg(c, 0, c.kind === 'video' ? Math.min(c.duration, 30) : 4, '')];
+      voice = null;
+      captionsOn = false;
+      exportQuality = extras.target === '1080p' ? '1080p' : '4k';
+      title = `Upscaled to ${extras.target}`;
+      break;
+    }
+    case 'dubbing': {
+      const lang = getLanguage((extras.language ?? 'Spanish').toLowerCase());
+      const v = clips[0];
+      const n = clamp(Math.floor(v.duration / 3), 1, lang.transcript.length);
+      const len = Math.min(3, v.duration / n);
+      segments = Array.from({ length: n }, (_, i) => seg(v, i * len, len, lang.transcript[i]));
+      script = segments.map((x) => x.caption).join(' ');
+      voice = settings.voice;
+      captionsOn = true;
+      language = lang.id;
+      title = `Dubbed in ${lang.name}`;
+      break;
+    }
     case 'video-ranking-insights': {
       const v = clips[0];
       segments = [seg(v, 0, Math.min(v.duration, 60), '')];
@@ -263,7 +366,19 @@ export function buildProject(tool: Tool, input: GenerateInput, settings: Setting
     music: null,
     musicVolume: 0.5,
     layout,
+    model: tool.models ? (input.model ?? settings.model) : undefined,
+    language,
+    exportQuality,
+    extras,
   };
+}
+
+/** First choice of each option, plus the first actor for UGC Factory. */
+export function defaultExtras(tool: Tool): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const o of tool.options ?? []) out[o.key] = o.choices[0];
+  if (tool.input.kind === 'script' && tool.input.actor) out.actor = actors[0].id;
+  return out;
 }
 
 /* ---------- Insights: simple, explainable scores (0–100) ---------- */

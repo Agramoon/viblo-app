@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { DEFAULT_MODEL } from '@/content/models';
 import type { CaptionStyle, Platform } from '@/lib/projects';
 
 /** Defaults every new project starts with. Changed in Settings. */
@@ -10,9 +11,11 @@ export type Settings = {
   captionStyle: CaptionStyle;
   captionsOn: boolean;
   autoVoice: boolean;
+  /** AI video model new projects start with (content/models). */
+  model: string;
 };
 
-const DEFAULTS: Settings = { platform: 'tiktok', voice: 'ava', captionStyle: 'bold', captionsOn: true, autoVoice: true };
+const DEFAULTS: Settings = { platform: 'tiktok', voice: 'ava', captionStyle: 'bold', captionsOn: true, autoVoice: true, model: DEFAULT_MODEL };
 const KEY = 'viblo.settings.v1';
 
 const Ctx = createContext<{ settings: Settings; set: (patch: Partial<Settings>) => void } | null>(null);

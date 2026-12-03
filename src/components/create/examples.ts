@@ -20,8 +20,19 @@ const imagePrompts = [
   'A cozy podcast studio with warm lights',
 ];
 
+const shotPrompts = [
+  'A surfer carving a wave at sunrise, spray in the air',
+  'A skateboarder landing a kickflip on an empty street',
+  'Fog rolling over pine forest mountains at dawn',
+];
+
+const topicPrompts = ['Why the ocean is salty', 'How skateboarding became an Olympic sport', 'The habit that changed my mornings'];
+
 export function examplesFor(slug: ToolSlug): string[] {
-  return slug === 'ai-image-generator' ? imagePrompts : videoPrompts;
+  if (slug === 'ai-image-generator') return imagePrompts;
+  if (slug === 'cinema-studio') return shotPrompts;
+  if (slug === 'faceless-video') return topicPrompts;
+  return videoPrompts;
 }
 
 export const sampleScript =

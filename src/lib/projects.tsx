@@ -59,6 +59,12 @@ export type Project = {
   status: 'draft' | 'exported';
   exportedAt?: number;
   exportQuality?: '720p' | '1080p' | '4k';
+  /** AI model picked for generated footage (content/models). */
+  model?: string;
+  /** Voice and caption language (content/languages). English when missing. */
+  language?: string;
+  /** Choices made on the input screen, by option key (camera, light, actor…). */
+  extras?: Record<string, string>;
 };
 
 export type ProjectDraft = Omit<Project, 'id' | 'createdAt' | 'updatedAt' | 'status'>;

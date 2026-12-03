@@ -21,11 +21,28 @@ export type ToolSlug =
   | 'ai-voiceover-generator'
   | 'ai-voice-narration'
   | 'video-transcriber'
-  | 'video-ranking-insights';
+  | 'video-ranking-insights'
+  | 'photo-to-video'
+  | 'video-to-video'
+  | 'ugc-factory'
+  | 'cinema-studio'
+  | 'ai-canvas'
+  | 'relight'
+  | 'faceless-video'
+  | 'upscale'
+  | 'dubbing';
 
 export type ToolInput =
-  | { kind: 'clips'; min: number; max: number; media: 'videos' | 'any'; scriptOptional?: boolean }
-  | { kind: 'script'; clipsOptional: boolean }
+  | {
+      kind: 'clips';
+      min: number;
+      max: number;
+      media: 'videos' | 'images' | 'any';
+      scriptOptional?: boolean;
+      /** A text field under the picked clips, e.g. "Describe the new look". */
+      prompt?: { label: string; placeholder: string; optional?: boolean };
+    }
+  | { kind: 'script'; clipsOptional: boolean; /** UGC Factory: pick a digital actor first. */ actor?: boolean }
   | { kind: 'prompt' }
   | { kind: 'none' };
 
@@ -44,7 +61,13 @@ export type Tool = {
   stages: string[];
   /** Editor panel to open first, if any. */
   openPanel?: 'captions' | 'voice' | 'layout' | 'insights';
+  /** Generates new footage, so the AI model can be picked. */
+  models?: boolean;
+  /** One-tap choices on the input screen (camera move, lighting, language…). The first is the default. */
+  options?: ToolOption[];
 };
+
+export type ToolOption = { key: string; label: string; choices: string[] };
 
 export const tools: Tool[] = [
   {
@@ -77,6 +100,7 @@ export const tools: Tool[] = [
     input: { kind: 'prompt' },
     ask: 'Describe the video you want in a sentence or two.',
     stages: ['Understanding your idea', 'Writing the script', 'Building scenes', 'Adding voice and captions'],
+    models: true,
   },
   {
     slug: 'ai-image-generator',
@@ -173,12 +197,117 @@ export const tools: Tool[] = [
     stages: ['Checking the hook', 'Measuring pacing', 'Scoring captions'],
     openPanel: 'insights',
   },
+  {
+    slug: 'photo-to-video',
+    title: 'Photo to Video',
+    short: 'Photo to video',
+    blurb: 'Bring a still photo to life',
+    glyph: G.photoVideo,
+    input: { kind: 'clips', min: 1, max: 1, media: 'images', prompt: { label: 'Motion', placeholder: 'Describe the motion, e.g. waves rolling in, slow push-in…', optional: true } },
+    ask: 'Pick a photo. Viblo animates it into a short clip.',
+    stages: ['Reading your photo', 'Planning the motion', 'Animating frames', 'Smoothing the loop'],
+    models: true,
+  },
+  {
+    slug: 'video-to-video',
+    title: 'Video to Video',
+    short: 'Video to video',
+    blurb: 'Restyle a video with a prompt',
+    glyph: G.videoVideo,
+    input: { kind: 'clips', min: 1, max: 1, media: 'videos', prompt: { label: 'New look', placeholder: 'Describe the new look, e.g. anime, film noir, claymation…' } },
+    ask: 'Pick a video and describe how it should look. The motion stays, the style changes.',
+    stages: ['Tracking the motion', 'Applying the new look', 'Rendering frames'],
+    models: true,
+  },
+  {
+    slug: 'ugc-factory',
+    title: 'UGC Factory',
+    short: 'UGC actors',
+    blurb: 'A digital actor presents your script',
+    glyph: G.ugc,
+    input: { kind: 'script', clipsOptional: false, actor: true },
+    ask: 'Pick an actor, then write what they say. Great for ads and product videos.',
+    stages: ['Casting your actor', 'Reading the script', 'Recording the performance', 'Adding captions'],
+    openPanel: 'voice',
+  },
+  {
+    slug: 'cinema-studio',
+    title: 'Cinema Studio',
+    short: 'Cinema',
+    blurb: 'Direct the camera, lens and light',
+    glyph: G.cinema,
+    input: { kind: 'prompt' },
+    ask: 'Describe the shot, then set the camera like a director.',
+    stages: ['Blocking the shot', 'Setting the camera', 'Lighting the scene', 'Rendering'],
+    models: true,
+    options: [
+      { key: 'camera', label: 'Camera move', choices: ['Dolly in', 'Orbit', 'Crane up', 'Handheld', 'Static'] },
+      { key: 'lens', label: 'Lens', choices: ['35mm', 'Wide 18mm', 'Portrait 85mm'] },
+      { key: 'light', label: 'Lighting', choices: ['Golden hour', 'Neon night', 'Overcast', 'Studio'] },
+    ],
+  },
+  {
+    slug: 'ai-canvas',
+    title: 'AI Canvas',
+    short: 'AI canvas',
+    blurb: 'Edit a picture by typing',
+    glyph: G.canvas,
+    input: { kind: 'clips', min: 1, max: 1, media: 'images', prompt: { label: 'Change', placeholder: 'What should change? e.g. make it sunset, add snow…' } },
+    ask: 'Pick a photo and say what to change. Viblo makes four versions to compare.',
+    stages: ['Reading your photo', 'Applying the change', 'Making four versions'],
+  },
+  {
+    slug: 'relight',
+    title: 'Relight',
+    short: 'Relight',
+    blurb: 'Change the lighting after the shoot',
+    glyph: G.relight,
+    input: { kind: 'clips', min: 1, max: 1, media: 'any' },
+    ask: 'Pick a photo or video, then choose the light you want.',
+    stages: ['Mapping the scene', 'Moving the light', 'Matching shadows'],
+    options: [{ key: 'light', label: 'Lighting', choices: ['Golden hour', 'Blue hour', 'Neon', 'Softbox', 'Candlelight'] }],
+  },
+  {
+    slug: 'faceless-video',
+    title: 'Faceless Video',
+    short: 'Faceless',
+    blurb: 'Videos without being on camera',
+    glyph: G.faceless,
+    input: { kind: 'prompt' },
+    ask: 'Give a topic. Viblo writes it, finds visuals and adds a voice. No camera needed.',
+    stages: ['Researching the topic', 'Writing the script', 'Finding visuals', 'Adding voice and captions'],
+    models: true,
+    options: [{ key: 'style', label: 'Style', choices: ['Story', 'Facts', 'Motivation', 'Explainer'] }],
+  },
+  {
+    slug: 'upscale',
+    title: 'Upscale to 4K',
+    short: 'Upscale 4K',
+    blurb: 'Sharper, cleaner, up to 4K',
+    glyph: G.upscale,
+    input: { kind: 'clips', min: 1, max: 1, media: 'any' },
+    ask: 'Pick a photo or video to sharpen.',
+    stages: ['Analysing detail', 'Rebuilding edges', 'Upscaling'],
+    options: [{ key: 'target', label: 'Target', choices: ['4K', '1080p'] }],
+  },
+  {
+    slug: 'dubbing',
+    title: 'Voiceover & Dubbing',
+    short: 'Dubbing',
+    blurb: 'Your video in another language',
+    glyph: G.dub,
+    input: { kind: 'clips', min: 1, max: 1, media: 'videos' },
+    ask: 'Pick a video with speech, then choose the language.',
+    stages: ['Listening', 'Translating', 'Recording the new voice', 'Timing captions'],
+    openPanel: 'voice',
+    options: [{ key: 'language', label: 'Language', choices: ['Spanish', 'French', 'German', 'Portuguese', 'Italian'] }],
+  },
 ];
 
 export const toolGroups: { title: string; slugs: ToolSlug[] }[] = [
-  { title: 'Create with AI', slugs: ['ai-video-generator', 'video-commentary', 'video-ranking', 'ai-image-generator'] },
-  { title: 'Edit faster', slugs: ['auto-clipping', 'auto-highlights', 'split-screen', 'project-editor'] },
-  { title: 'Voice and text', slugs: ['ai-voiceover-generator', 'ai-voice-narration', 'video-transcriber', 'video-ranking-insights'] },
+  { title: 'Create with AI', slugs: ['photo-to-video', 'video-to-video', 'ugc-factory', 'cinema-studio', 'faceless-video', 'ai-image-generator', 'ai-canvas', 'video-commentary'] },
+  { title: 'Edit and enhance', slugs: ['auto-clipping', 'video-ranking', 'auto-highlights', 'split-screen', 'project-editor', 'relight', 'upscale'] },
+  { title: 'Voice and text', slugs: ['ai-voiceover-generator', 'ai-voice-narration', 'dubbing', 'video-transcriber', 'video-ranking-insights'] },
 ];
 
 export function getTool(slug: string): Tool | undefined {
