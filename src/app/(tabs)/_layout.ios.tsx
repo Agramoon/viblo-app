@@ -8,7 +8,7 @@ import { Colors } from '@/constants/theme';
  */
 export default function TabsLayout() {
   return (
-    <NativeTabs tintColor={Colors.blueDeep} indicatorColor={Colors.pill}>
+    <NativeTabs tintColor={Colors.accent} indicatorColor={Colors.pill}>
       <NativeTabs.Trigger name="(create)">
         <NativeTabs.Trigger.Label>Create</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'plus.circle', selected: 'plus.circle.fill' }} md="add_circle" />

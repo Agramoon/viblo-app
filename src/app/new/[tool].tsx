@@ -133,7 +133,7 @@ function Flow({ tool, initialPrompt, autoStart }: { tool: Tool; initialPrompt: s
 
       {step === 'processing' ? (
         hasStages ? (
-          <View style={[styles.processing, { paddingBottom: insets.bottom + 24 }]}>
+          <View style={styles.processing}>
             <Processing tool={tool} uris={clips.filter((c) => c.kind === 'image').map((c) => c.uri)} onDone={finish} />
           </View>
         ) : null
@@ -301,7 +301,7 @@ function ClipsInput({
       {clips.length === 0 ? (
         <Tap onPress={onPick} accessibilityLabel={addLabel} style={styles.drop}>
           <View style={styles.dropIcon}>
-            <Icon glyph={videos ? G.video : G.photo} size={28} color={Colors.blueDeep} />
+            <Icon glyph={videos ? G.video : G.photo} size={28} color={Colors.accent} />
           </View>
           <Text style={styles.dropTitle}>{addLabel}</Text>
           <Text style={styles.dropSub}>
@@ -340,7 +340,7 @@ function ClipsInput({
           </View>
           {!script.trim() ? (
             <View style={styles.hint}>
-              <Icon glyph={G.sparkles} size={15} color={Colors.blueDeep} />
+              <Icon glyph={G.sparkles} size={15} color={Colors.accent} />
               <Text style={styles.hintText}>
                 <Text style={styles.hintStrong}>Let Viblo write it. </Text>
                 Leave this empty and Viblo writes narration that fits your footage.
@@ -407,7 +407,7 @@ function ScriptInput({
         <View style={styles.block}>
           <Tap onPress={onPick} disabled={full} accessibilityLabel="Add your own clips, optional" style={styles.row}>
             <View style={styles.rowIcon}>
-              <Icon glyph={G.photo} size={20} color={Colors.blueDeep} />
+              <Icon glyph={G.photo} size={20} color={Colors.accent} />
             </View>
             <View style={styles.flex}>
               <Text style={styles.rowTitle}>Add your own clips (optional)</Text>
@@ -417,7 +417,7 @@ function ScriptInput({
                   : 'Otherwise Viblo uses matching visuals from its sample library'}
               </Text>
             </View>
-            {!full ? <Icon glyph={G.plus} size={18} color={Colors.blueDeep} /> : null}
+            {!full ? <Icon glyph={G.plus} size={18} color={Colors.accent} /> : null}
           </Tap>
           {clips.length ? (
             <View style={styles.optionalGrid}>
@@ -542,8 +542,8 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: 'rgba(25,65,227,0.35)',
-    backgroundColor: 'rgba(25,65,227,0.04)',
+    borderColor: 'rgba(124,147,255,0.45)',
+    backgroundColor: 'rgba(86,105,255,0.08)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
@@ -625,7 +625,7 @@ const styles = StyleSheet.create({
     marginTop: 22,
     borderRadius: Radius.card,
     padding: 16,
-    backgroundColor: 'rgba(15,15,17,0.035)',
+    backgroundColor: 'rgba(255,255,255,0.04)',
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.line,
   },
@@ -634,14 +634,14 @@ const styles = StyleSheet.create({
   previewText: { ...Font.regular, fontSize: 15, lineHeight: 22, color: Colors.ink },
   previewFoot: { ...Font.regular, fontSize: 12.5, lineHeight: 17, color: Colors.ink45, marginTop: 10 },
   sampleNote: { marginTop: 14, borderRadius: 12, backgroundColor: 'rgba(245,166,35,0.12)', paddingHorizontal: 12, paddingVertical: 9 },
-  sampleNoteText: { ...Font.medium, fontSize: 12.5, lineHeight: 17, color: '#9A5B00' },
+  sampleNoteText: { ...Font.medium, fontSize: 12.5, lineHeight: 17, color: '#F5C26B' },
 
   bottom: {
     paddingHorizontal: 16,
     paddingTop: 10,
     backgroundColor: Colors.bg,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(15,15,17,0.08)',
+    borderTopColor: 'rgba(255,255,255,0.10)',
   },
   note: { ...Font.regular, fontSize: 13, lineHeight: 18, color: Colors.ink45, textAlign: 'center', marginBottom: 10 },
   noteBlocked: { color: Colors.ink70 },

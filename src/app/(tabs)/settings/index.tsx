@@ -74,7 +74,7 @@ export default function SettingsScreen() {
                   accessibilityState={{ selected: settings.platform === p }}
                   style={rowStyles.row}>
                   <T style={rowStyles.label}>{platformLabel[p]}</T>
-                  {settings.platform === p ? <Icon glyph={G.check} size={18} color={Colors.blueDeep} /> : null}
+                  {settings.platform === p ? <Icon glyph={G.check} size={18} color={Colors.accent} /> : null}
                 </Tap>
               ))}
             </Choices>
@@ -106,7 +106,7 @@ export default function SettingsScreen() {
                           {v.tone}
                         </T>
                       </View>
-                      {selected ? <Icon glyph={G.check} size={18} color={Colors.blueDeep} /> : null}
+                      {selected ? <Icon glyph={G.check} size={18} color={Colors.accent} /> : null}
                     </Tap>
                     {/* The sample button sits on the right edge, so the voice's name starts at the row indent. */}
                     <Tap
@@ -114,7 +114,7 @@ export default function SettingsScreen() {
                       accessibilityLabel={isPlaying ? `Stop ${v.name}` : `Play a sample of ${v.name}`}
                       hitSlop={6}
                       style={[styles.playBtn, isPlaying && styles.playBtnOn]}>
-                      <Icon glyph={isPlaying ? G.pause : G.play} size={14} color={isPlaying ? '#fff' : Colors.blueDeep} />
+                      <Icon glyph={isPlaying ? G.pause : G.play} size={14} color={isPlaying ? '#fff' : Colors.accent} />
                     </Tap>
                   </View>
                 );
@@ -272,7 +272,7 @@ function StorageGroup() {
 
 const styles = StyleSheet.create({
   groups: { paddingHorizontal: Spacing.md, paddingTop: 20, gap: GROUP_GAP },
-  choices: { backgroundColor: 'rgba(15,15,17,0.03)' },
+  choices: { backgroundColor: 'rgba(255,255,255,0.03)' },
   voiceRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: ROW_INSET },
   voicePick: {
     flex: 1,

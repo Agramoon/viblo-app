@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     borderWidth: RING,
     borderColor: 'transparent',
   },
-  tileSelected: { borderColor: Colors.blueDeep },
+  tileSelected: { borderColor: Colors.accent },
   check: {
     position: 'absolute',
     top: 5,
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blueDeep,
   },
   label: { ...Font.medium, fontSize: 13, color: Colors.ink70 },
-  labelSelected: { ...Font.semibold, color: Colors.blueDeep },
+  labelSelected: { ...Font.semibold, color: Colors.accent },
   sample: { fontSize: 10, lineHeight: 13, color: '#fff', textAlign: 'center' },
   bold: {
     ...Font.bold,
@@ -119,5 +119,5 @@ const styles = StyleSheet.create({
   karaoke: { ...Font.semibold },
   karaokeOn: { color: Colors.star },
   box: { backgroundColor: '#fff', borderRadius: 4, paddingHorizontal: 4, paddingVertical: 1 },
-  boxed: { ...Font.semibold, color: Colors.ink },
+  boxed: { ...Font.semibold, color: '#0F0F11' },
 });

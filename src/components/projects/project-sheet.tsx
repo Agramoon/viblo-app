@@ -176,7 +176,7 @@ function Row({
 
 const styles = StyleSheet.create({
   overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 50 },
-  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(15,15,17,0.38)' },
+  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.55)' },
   avoid: { flex: 1, justifyContent: 'flex-end', pointerEvents: 'box-none' },
   sheet: {
     marginHorizontal: 10,
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(118,118,128,0.14)',
+    backgroundColor: 'rgba(118,118,128,0.24)',
   },
   group: { backgroundColor: Colors.card, borderRadius: 16, overflow: 'hidden' },
   sep: { height: StyleSheet.hairlineWidth, backgroundColor: Colors.line, marginLeft: 50 },
@@ -227,5 +227,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: Colors.card,
   },
-  cancelText: { ...Font.semibold, fontSize: 17, color: Colors.blueDeep },
+  cancelText: { ...Font.semibold, fontSize: 17, color: Colors.accent },
 });

@@ -48,7 +48,7 @@ function Bar(props: TabListProps) {
 }
 
 function TabButton({ children, isFocused, icon, ref: _ref, ...props }: TabTriggerSlotProps & { icon: ImageSource }) {
-  const color = isFocused ? Colors.blueDeep : '#404040';
+  const color = isFocused ? '#fff' : Colors.tertiary;
   return (
     <Pressable {...props} style={({ pressed }) => [styles.tab, isFocused && styles.tabFocused, pressed && styles.tabPressed]}>
       <Image source={icon} style={styles.icon} tintColor={color} contentFit="contain" />
@@ -64,16 +64,16 @@ const styles = StyleSheet.create({
     width: '100%',
     height: WebTabBarHeight,
     // Android has no background blur, so the bar is nearly solid there.
-    backgroundColor: Platform.OS === 'web' ? 'rgba(250,250,252,0.82)' : 'rgba(250,250,252,0.97)',
+    backgroundColor: Platform.OS === 'web' ? 'rgba(15,23,42,0.82)' : 'rgba(15,23,42,0.97)',
     ...(Platform.OS === 'web' ? { backdropFilter: 'blur(18px)' } : null),
     borderRadius: 40,
     padding: 4,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.9)',
-    boxShadow: '0 8px 30px rgba(15,15,17,0.16)',
+    borderColor: Colors.line,
+    boxShadow: '0 8px 32px rgba(0,0,0,0.35)',
   },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 36, gap: 1 },
-  tabFocused: { backgroundColor: 'rgba(25,65,227,0.10)' },
+  tabFocused: { backgroundColor: 'rgba(86,105,255,0.28)' },
   tabPressed: { opacity: 0.88, transform: [{ scale: 0.96 }] },
   icon: { width: 24, height: 24 },
   label: { fontSize: 10.5, ...Font.semibold },

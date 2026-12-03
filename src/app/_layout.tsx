@@ -3,7 +3,7 @@ import { BricolageGrotesque_500Medium } from '@expo-google-fonts/bricolage-grote
 import { BricolageGrotesque_600SemiBold } from '@expo-google-fonts/bricolage-grotesque/600SemiBold';
 import { BricolageGrotesque_700Bold } from '@expo-google-fonts/bricolage-grotesque/700Bold';
 import * as Font from 'expo-font';
-import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -50,8 +50,8 @@ function useAppFonts() {
 }
 
 const theme = {
-  ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background: Colors.bg, card: Colors.card, primary: Colors.blueDeep, text: Colors.ink },
+  ...DarkTheme,
+  colors: { ...DarkTheme.colors, background: Colors.bg, card: Colors.card, primary: Colors.accent, text: Colors.ink, border: Colors.line },
 };
 
 export default function RootLayout() {
@@ -82,7 +82,7 @@ function Root() {
   return (
     <ThemeProvider value={theme}>
       <DeviceFrame>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.bg } }}>
           {/* First launch: onboarding only. Once finished it is remembered and never shown again. */}
           <Stack.Protected guard={!done}>

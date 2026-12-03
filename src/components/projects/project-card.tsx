@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.94)',
+    backgroundColor: 'rgba(13,18,30,0.72)',
   },
   badgeText: { ...Font.semibold, fontSize: 11, color: Colors.ink },
   bottomRow: {

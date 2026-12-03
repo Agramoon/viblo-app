@@ -20,14 +20,14 @@ import Animated, { Easing, interpolateColor, useAnimatedStyle, useSharedValue, w
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type Glyph } from '@/components/icon';
-import { Colors, Font, Radius, SectionHeaderText, SITE_URL, Spacing, Studio, Type, WebTabBarHeight } from '@/constants/theme';
+import { Colors, Font, Glow, GlowStops, Gradient, Radius, SectionHeaderText, SITE_URL, Spacing, Studio, Type, WebTabBarHeight } from '@/constants/theme';
 import { haptic, type HapticKind } from '@/lib/haptics';
 
 /** Opens a viblo.ai page in the in-app browser (Safari view controller on iOS). */
 export function openSite(path = '') {
   haptic.light();
   return WebBrowser.openBrowserAsync(SITE_URL + path, {
-    controlsColor: Colors.blueDeep,
+    controlsColor: Colors.accent,
     presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET,
   });
 }
@@ -45,7 +45,7 @@ const THUMB = 27;
 export function Switch({
   value,
   onValueChange,
-  trackOff = 'rgba(120,120,128,0.32)',
+  trackOff = 'rgba(120,120,128,0.4)',
   accessibilityLabel,
 }: {
   value: boolean;
@@ -150,10 +150,10 @@ const buttonSizes = {
 
 /**
  * Every button in the app.
- *  - primary: the one main action on a screen. Solid brand blue.
+ *  - primary: the one main action on a screen. The site's blue-to-indigo fill.
  *  - soft:    a quieter second action on light screens.
  *  - dark:    a second action on the dark editor.
- * Disabled buttons turn flat and pale instead of grey; `onDark` picks the right pale for dark screens.
+ * Disabled buttons turn flat and pale. (`onDark` is kept for callers; every screen is dark now.)
  */
 export function Button({
   label,
@@ -179,21 +179,11 @@ export function Button({
   const z = buttonSizes[size];
   const radius = z.height / 2;
   const gradient = variant === 'primary' && !disabled;
-  const flat = disabled
-    ? onDark || variant === 'dark'
-      ? 'rgba(255,255,255,0.10)'
-      : 'rgba(25,65,227,0.08)'
-    : variant === 'dark'
-      ? Studio.raised
-      : 'rgba(25,65,227,0.09)';
-  // Disabled labels stay readable (about 6:1 on their fill); the flat fill and missing glow are what say "not yet".
-  const color = disabled
-    ? onDark || variant === 'dark'
-      ? 'rgba(255,255,255,0.72)'
-      : '#4A5683'
-    : variant === 'soft'
-      ? Colors.blueDeep
-      : '#fff';
+  // Quiet buttons are glass: a faint white fill with a hairline edge, as on viblo.ai.
+  const flat = disabled ? 'rgba(255,255,255,0.08)' : variant === 'dark' ? Studio.raised : 'rgba(255,255,255,0.06)';
+  // Disabled labels stay readable; the flat fill and missing glow are what say "not yet".
+  const color = disabled ? 'rgba(255,255,255,0.6)' : '#fff';
+  const glass = variant === 'soft' && !disabled;
   return (
     <Tap
       onPress={onPress}
@@ -203,7 +193,11 @@ export function Button({
       // Small buttons are 38 pt tall; the extra touch area brings them past 44.
       hitSlop={size === 'sm' ? 4 : undefined}
       style={[styles.button, { height: z.height, borderRadius: radius }, gradient && size === 'lg' && styles.buttonGlow, style]}>
-      <View style={[StyleSheet.absoluteFill, { borderRadius: radius, backgroundColor: gradient ? Colors.blueDeep : flat }]} />
+      {gradient ? (
+        <LinearGradient colors={Gradient.button} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[StyleSheet.absoluteFill, { borderRadius: radius }]} />
+      ) : (
+        <View style={[StyleSheet.absoluteFill, { borderRadius: radius, backgroundColor: flat }, glass && styles.buttonGlass]} />
+      )}
       <View style={[styles.buttonRow, { paddingHorizontal: z.pad, gap: z.gap }]}>
         {glyph ? <Icon glyph={glyph} size={z.icon} color={color} /> : null}
         <Text style={[styles.buttonLabel, { fontSize: z.font, color }]} numberOfLines={1}>
@@ -231,18 +225,22 @@ export function TabScreen({
   subtitle,
   children,
   background = Colors.bg,
+  glow,
 }: {
   title?: string;
   subtitle?: string;
   children: ReactNode;
   background?: string;
+  /** The site's blue glow down the top of the screen. It stays put while the content scrolls over it. */
+  glow?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const ios = Platform.OS === 'ios';
-  return (
-    <>
+  const glowLayer = glow ? <LinearGradient pointerEvents="none" colors={Glow} locations={GlowStops} style={styles.glow} /> : null;
+  const scroll = (
     <ScrollView
-      style={{ flex: 1, backgroundColor: background }}
+      // With a glow on Android and web, the page colour and glow sit behind a see-through list.
+      style={[styles.flex, (ios || !glow) && { backgroundColor: background }]}
       contentInsetAdjustmentBehavior={ios ? 'automatic' : 'never'}
       showsVerticalScrollIndicator={false}
       // A tap on a button while the keyboard is up should press it, not just close the keyboard.
@@ -252,6 +250,8 @@ export function TabScreen({
         paddingTop: ios ? 0 : insets.top,
         paddingBottom: ios ? Spacing.lg : insets.bottom + WebTabBarHeight + Spacing.lg,
       }}>
+      {/* iPhone: the glow starts under the system title bar (same colour) and scrolls with the page. */}
+      {ios ? glowLayer : null}
       {title && !ios ? (
         <T variant="largeTitle" style={styles.largeTitle} accessibilityRole="header">
           {title}
@@ -260,18 +260,25 @@ export function TabScreen({
       {subtitle ? <T style={styles.subtitle}>{subtitle}</T> : null}
       {children}
     </ScrollView>
-    {/* Without a native header (Android, web), fade content out under the status bar.
-        A sibling after the ScrollView, so the ScrollView stays the screen's first child. */}
-    {title && !ios ? (
-      <LinearGradient
-        pointerEvents="none"
-        // Solid behind the clock and island, then a short fade, so scrolled text never shows through them.
-        colors={[Colors.bg, Colors.bg, 'rgba(244,245,247,0)']}
-        locations={[0, 0.72, 1]}
-        style={[styles.statusFade, { height: insets.top + 16 }]}
-      />
-    ) : null}
-    </>
+  );
+  // iPhone: the ScrollView must be the screen's first child (large title, tab bar, scroll to top).
+  if (ios) return scroll;
+  return (
+    <View style={{ flex: 1, backgroundColor: background }}>
+      {/* The glow stays put while the content scrolls over it. */}
+      {glowLayer}
+      {scroll}
+      {/* No system title bar here, so fade content out under the status bar. */}
+      {title ? (
+        <LinearGradient
+          pointerEvents="none"
+          // Solid behind the clock and island, then a short fade, so scrolled text never shows through them.
+          colors={glow ? [Glow[0], Glow[0], 'rgba(9,61,107,0)'] : [Colors.bg, Colors.bg, 'rgba(13,18,30,0)']}
+          locations={[0, 0.72, 1]}
+          style={[styles.statusFade, { height: insets.top + 16 }]}
+        />
+      ) : null}
+    </View>
   );
 }
 
@@ -292,6 +299,7 @@ export function Logo({ size = 22 }: { size?: number }) {
       source={require('@/assets/images/logo.png')}
       style={{ height, width: (height * 900) / 212 }}
       contentFit="contain"
+      tintColor="#fff"
       accessibilityRole="header"
       accessibilityLabel="Viblo"
     />
@@ -299,7 +307,7 @@ export function Logo({ size = 22 }: { size?: number }) {
 }
 
 /** Disclosure arrow drawn with borders so it looks the same in every font. */
-export function Chevron({ color = 'rgba(60,60,67,0.3)' }: { color?: string }) {
+export function Chevron({ color = 'rgba(203,213,225,0.4)' }: { color?: string }) {
   return <View style={[styles.chevron, { borderColor: color }]} />;
 }
 
@@ -317,10 +325,13 @@ const styles = StyleSheet.create({
   },
   largeTitle: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8 },
   statusFade: { position: 'absolute', top: 0, left: 0, right: 0 },
+  flex: { flex: 1 },
+  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: 460 },
   subtitle: { paddingHorizontal: 16, marginTop: 2, marginBottom: Spacing.sm },
   card: { backgroundColor: Colors.card, borderRadius: Radius.card, padding: 16, overflow: 'hidden' },
   button: { alignItems: 'center', justifyContent: 'center' },
-  buttonGlow: { boxShadow: '0 6px 18px rgba(25,65,227,0.22)' },
+  buttonGlow: { boxShadow: '0 8px 24px rgba(40,80,255,0.35)' },
+  buttonGlass: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
   buttonRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   buttonLabel: { ...Font.semibold, letterSpacing: -0.2 },
   buttonCentered: { alignSelf: 'center', minWidth: 180 },

@@ -177,8 +177,8 @@ const styles = StyleSheet.create({
   body: { marginTop: 8 },
   bottom: { paddingHorizontal: 20, paddingTop: 6, alignItems: 'center' },
   dots: { flexDirection: 'row', gap: 7, marginBottom: 18 },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: 'rgba(15,15,17,0.18)' },
-  dotActive: { width: 22, backgroundColor: Colors.blueDeep },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.22)' },
+  dotActive: { width: 22, backgroundColor: Colors.blueLight },
   cta: { alignSelf: 'stretch' },
   artBottom: { position: 'absolute', left: 18, right: 18, bottom: 18, alignItems: 'center' },
   caption: {
@@ -199,9 +199,9 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
     boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
   },
-  panelLabel: { ...Font.semibold, fontSize: 13, color: Colors.ink },
+  panelLabel: { ...Font.semibold, fontSize: 13, color: '#0F0F11' },
   track: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 10 },
-  clip: { height: 14, borderRadius: 4, backgroundColor: Colors.pill },
+  clip: { height: 14, borderRadius: 4, backgroundColor: '#DCE6F6' },
   clipOn: { backgroundColor: Colors.blueLight },
   playhead: { width: 3, height: 26, borderRadius: 2, backgroundColor: Colors.blueDeep },
   waveRow: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 40, paddingVertical: 12 },
@@ -210,6 +210,6 @@ const styles = StyleSheet.create({
   bar: { width: 3, borderRadius: 2, backgroundColor: Colors.blueLight },
   chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, left: 10, right: 10 },
   chip: { backgroundColor: '#fff', borderRadius: Radius.pill, paddingVertical: 8, paddingHorizontal: 11 },
-  chipText: { ...Font.semibold, fontSize: 12.5, color: Colors.ink },
+  chipText: { ...Font.semibold, fontSize: 12.5, color: '#0F0F11' },
 });
 

@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: 'rgba(25,65,227,0.45)',
+    borderColor: 'rgba(124,147,255,0.4)',
   },
   plus: {
     width: 44,
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(25,65,227,0.10)',
+    backgroundColor: 'rgba(124,147,255,0.12)',
     marginBottom: 12,
   },
   label: { ...Font.semibold, fontSize: 15, lineHeight: 20, color: Colors.ink, textAlign: 'center' },

@@ -221,9 +221,9 @@ const textShadow = { textShadowColor: 'rgba(0,0,0,0.7)', textShadowOffset: { wid
 
 const styles = StyleSheet.create({
   wrap: { width: POSTER_WIDTH },
-  frame: { width: POSTER_WIDTH, height: POSTER_HEIGHT, borderRadius: 16, overflow: 'hidden', backgroundColor: Colors.line },
-  title: { ...Font.semibold, fontSize: 14.5, lineHeight: 18, color: Colors.ink, marginTop: 9 },
-  blurb: { ...Font.regular, fontSize: 13, lineHeight: 17, color: Colors.ink70, marginTop: 1 },
+  frame: { width: POSTER_WIDTH, height: POSTER_HEIGHT, borderRadius: 16, overflow: 'hidden', backgroundColor: '#E5E7EB' },
+  title: { ...Font.semibold, fontSize: 14.5, lineHeight: 18, color: '#0F0F11', marginTop: 9 },
+  blurb: { ...Font.regular, fontSize: 13, lineHeight: 17, color: 'rgba(15,15,17,0.7)', marginTop: 1 },
 
   fill: { flex: 1 },
   shade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '45%' },
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   caption: { color: '#fff', ...Font.bold, fontSize: 15, lineHeight: 18, textAlign: 'center', letterSpacing: -0.2, ...textShadow },
   captionOn: { color: '#FFD43B' },
   boxed: {
-    color: Colors.ink,
+    color: '#0F0F11',
     backgroundColor: '#fff',
     ...Font.semibold,
     fontSize: 12,
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: '#fff',
   },
-  promptText: { flex: 1, color: Colors.ink, ...Font.medium, fontSize: 10.5 },
+  promptText: { flex: 1, color: '#0F0F11', ...Font.medium, fontSize: 10.5 },
 
   grid: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 2, backgroundColor: '#fff' },
   gridCell: { width: (POSTER_WIDTH - 2) / 2, height: (POSTER_HEIGHT - 2) / 2 },
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
   stripOn: { backgroundColor: Colors.blueDeep },
 
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 24, paddingHorizontal: 8, borderRadius: 12, backgroundColor: '#fff' },
-  chipText: { color: Colors.ink, ...Font.semibold, fontSize: 10.5 },
+  chipText: { color: '#0F0F11', ...Font.semibold, fontSize: 10.5 },
 
   half: { flex: 1 },
   splitLine: { height: 2, backgroundColor: '#fff' },

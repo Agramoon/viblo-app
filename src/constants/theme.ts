@@ -1,39 +1,45 @@
 /**
- * One calm, light palette. Brand blue (`blueDeep`) is for the main action on a screen and
- * nothing else; `tint` is its quiet version for selected states. Greys follow iOS label levels.
+ * The palette of the new viblo.ai: deep navy pages, slate surfaces, white type, and one blue glow.
+ * `blueDeep` fills the main action; `accent` is the lighter blue for small text and icons, which
+ * stays readable on dark. Greys are the site's slate tones.
  */
 export const Colors = {
-  bg: '#F4F5F7',
-  heroTop: '#F4F5F7',
-  card: '#FFFFFF',
-  ink: '#0F0F11',
-  ink70: 'rgba(15,15,17,0.7)',
-  ink45: 'rgba(15,15,17,0.45)',
-  secondary: 'rgba(60,60,67,0.72)',
-  tertiary: 'rgba(60,60,67,0.45)',
-  separator: 'rgba(60,60,67,0.14)',
-  fill: 'rgba(118,118,128,0.10)',
+  bg: '#0D121E',
+  heroTop: '#0D121E',
+  card: '#151C2B',
+  ink: '#FFFFFF',
+  ink70: 'rgba(255,255,255,0.72)',
+  ink45: 'rgba(255,255,255,0.45)',
+  secondary: 'rgba(203,213,225,0.82)',
+  tertiary: 'rgba(203,213,225,0.5)',
+  separator: 'rgba(255,255,255,0.09)',
+  fill: 'rgba(255,255,255,0.07)',
   blue: '#3B5BDB',
   blueDeep: '#1941E3',
   blueLight: '#5669FF',
+  accent: '#7C93FF',
   sky: '#4BB5FF',
-  link: '#2B4DEB',
-  tint: 'rgba(25,65,227,0.06)',
-  pill: '#DCE6F6',
-  line: '#E5E7EB',
-  dash: 'rgba(15,15,17,0.22)',
+  link: '#7C93FF',
+  tint: 'rgba(86,105,255,0.16)',
+  pill: '#1E293B',
+  line: '#1E293B',
+  dash: 'rgba(255,255,255,0.22)',
   star: '#FFB800',
-  bad: '#E5484D',
+  bad: '#FF6B6B',
 } as const;
 
 /**
- * The editor ("studio") is dark so the video is the brightest thing on screen. These are the
- * site's blue pushed almost to black, so the dark screens still belong to the same brand.
+ * The site's blue glow, as three solid stops down the top of a screen (sky blue laid over the
+ * page colour at 34%, 10% and 0%). Used once, behind the idea box on Create.
  */
+export const Glow = ['#093D6B', '#093D6B', '#0C1F35', '#0D121E'] as const;
+export const GlowStops = [0, 0.18, 0.6, 1] as const;
+
+/** The editor sits one step deeper than the pages, so the video is the brightest thing on screen. */
 export const Studio = {
-  bg: '#080A18',
-  surface: '#0F1330',
-  raised: '#1A2046',
+  bg: '#0A0E18',
+  surface: '#131A29',
+  raised: '#1E293B',
   line: 'rgba(255,255,255,0.10)',
   dim: 'rgba(255,255,255,0.6)',
   faint: 'rgba(255,255,255,0.4)',

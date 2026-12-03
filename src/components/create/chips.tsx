@@ -33,7 +33,7 @@ export function ExampleChips({
         hitSlop={4}
         accessibilityLabel={`Use example: ${value}`}
         style={[styles.chip, dark && styles.chipDark]}>
-        <Icon glyph={G.sparkles} size={13} color={dark ? '#AEB9FF' : Colors.tertiary} />
+        <Icon glyph={G.sparkles} size={13} color={dark ? '#AEB9FF' : Colors.accent} />
         <Text style={[styles.text, dark && styles.textDark]} numberOfLines={1}>
           {label}
         </Text>
@@ -61,7 +61,9 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.fill,
+    backgroundColor: 'rgba(30,30,47,0.9)',
+    borderWidth: 1,
+    borderColor: Colors.line,
   },
   chipDark: { minHeight: 32, paddingHorizontal: 11, backgroundColor: 'rgba(255,255,255,0.08)' },
   text: { flexShrink: 1, ...Font.medium, fontSize: 14, color: Colors.ink },

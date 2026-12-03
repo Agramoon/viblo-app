@@ -42,7 +42,7 @@ export function ClipThumb({
     <View style={[styles.base, style]}>
       <LinearGradient colors={VIDEO_TILE} style={StyleSheet.absoluteFill} />
       <View style={styles.center}>
-        <Icon glyph={G.play} size={18} color={Colors.blueDeep} />
+        <Icon glyph={G.play} size={18} color={Colors.accent} />
       </View>
       <VideoFrame uri={clip.uri} at={at ?? Math.min(clip.duration * 0.25, 2)} />
       {showLength ? <Text style={styles.len}>{formatTime(clip.duration)}</Text> : null}
@@ -73,7 +73,7 @@ export function ProjectCover({ project, style }: { project: Project; style?: Sty
 }
 
 /** The brand blue, very pale: soft on the light screens, still clearly a tile on the dark editor. */
-const VIDEO_TILE = ['#E3E9FC', '#C5CFF8'] as const;
+const VIDEO_TILE = ['#1E293B', '#172033'] as const;
 
 const styles = StyleSheet.create({
   base: { overflow: 'hidden' },

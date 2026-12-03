@@ -1,4 +1,3 @@
-import { usePathname } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaFrameContext, SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -40,13 +39,12 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
 }
 
 function HomeIndicator() {
-  const light = usePathname().startsWith('/project/');
-  return <View pointerEvents="none" style={[styles.homeIndicator, light && { backgroundColor: '#fff' }]} />;
+  return <View pointerEvents="none" style={[styles.homeIndicator, { backgroundColor: '#fff' }]} />;
 }
 
 function StatusBarOverlay() {
-  // The editor is dark, so the status bar turns white there (StatusBar style="light" on a phone).
-  const light = usePathname().startsWith('/project/');
+  // Every screen is dark, so the status bar is white (StatusBar style="light" on a phone).
+  const light = true;
   const ink = light ? '#fff' : '#000';
   return (
     <View pointerEvents="none" style={styles.statusBar}>
@@ -75,7 +73,7 @@ const styles = StyleSheet.create({
     boxShadow: '0 30px 80px rgba(0,0,0,0.45)',
   },
   // isolation forces Chrome to clip scrolled content to the rounded screen corners.
-  screen: { overflow: 'hidden', backgroundColor: '#fff', isolation: 'isolate' },
+  screen: { overflow: 'hidden', backgroundColor: '#0D121E', isolation: 'isolate' },
   screenRounded: { borderRadius: Device.cornerRadius },
   statusBar: {
     zIndex: 1000,

@@ -39,9 +39,9 @@ export function Segmented<V extends string>({
 }
 
 const styles = StyleSheet.create({
-  track: { flexDirection: 'row', backgroundColor: 'rgba(118,118,128,0.12)', borderRadius: 10, padding: 2, height: 36 },
+  track: { flexDirection: 'row', backgroundColor: 'rgba(118,118,128,0.24)', borderRadius: 10, padding: 2, height: 36 },
   segment: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 8 },
-  selected: { backgroundColor: '#fff', boxShadow: '0 2px 6px rgba(0,0,0,0.10)' },
+  selected: { backgroundColor: 'rgba(255,255,255,0.16)' },
   label: { ...Font.medium, fontSize: 14, color: Colors.ink70 },
   labelSelected: { ...Font.semibold, color: Colors.ink },
 });

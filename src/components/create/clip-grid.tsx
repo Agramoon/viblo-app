@@ -76,7 +76,7 @@ export function ClipGrid({
       {tile > 0 && canAdd ? (
         <Tap onPress={onAdd} accessibilityLabel={addLabel} style={[styles.add, { width: tile, height: tileHeight }]}>
           <View style={styles.addIcon}>
-            <Icon glyph={G.plus} size={18} color={Colors.blueDeep} />
+            <Icon glyph={G.plus} size={18} color={Colors.accent} />
           </View>
           <Text style={styles.addText}>Add more</Text>
         </Tap>
@@ -95,7 +95,7 @@ function MoveButton({ glyph, label, disabled, onPress }: { glyph: Glyph; label: 
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
       style={[styles.move, disabled && styles.moveOff]}>
-      <Icon glyph={glyph} size={15} color={disabled ? Colors.ink45 : Colors.blueDeep} />
+      <Icon glyph={glyph} size={15} color={disabled ? Colors.ink45 : Colors.accent} />
     </Tap>
   );
 }
@@ -156,5 +156,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  addText: { ...Font.medium, fontSize: 13, color: Colors.blueDeep },
+  addText: { ...Font.medium, fontSize: 13, color: Colors.accent },
 });

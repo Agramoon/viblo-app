@@ -71,10 +71,12 @@ export function Processing({ tool, uris, onDone }: { tool: Tool; uris?: string[]
   return (
     <View style={styles.root}>
       {/* Dims the light page to the editor's dark, so the editor arrives without a flash. */}
+      <LinearGradient pointerEvents="none" colors={['rgba(13,18,30,0)', 'rgba(0,144,255,0.10)', 'rgba(0,144,255,0.34)']} locations={[0, 0.55, 1]} style={styles.glow} />
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.dim, dim]} />
 
       <Animated.View style={[styles.frame, frame]}>
-        <Animated.View key={current} entering={FadeIn.duration(220)} style={[StyleSheet.absoluteFill, zoom]}>
+        {/* A straight cut between scenes, as in the finished video. */}
+        <Animated.View key={current} style={[StyleSheet.absoluteFill, zoom]}>
           {uri ? <Photo uri={uri} backdrop={false} fade={0} style={StyleSheet.absoluteFill} /> : <Photo name={scenes[current % scenes.length]} thumb fade={0} style={StyleSheet.absoluteFill} />}
         </Animated.View>
         <LinearGradient colors={['rgba(0,0,0,0.28)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0.55)']} locations={[0, 0.2, 0.55, 1]} style={StyleSheet.absoluteFill} />
@@ -113,13 +115,16 @@ function Bar({ index, progress }: { index: number; progress: SharedValue<number>
 const styles = StyleSheet.create({
   root: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
   dim: { backgroundColor: Studio.bg },
+  glow: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '55%' },
   frame: {
     width: FRAME_W,
     height: FRAME_H,
     borderRadius: 24,
     overflow: 'hidden',
     backgroundColor: Studio.surface,
-    boxShadow: '0 28px 60px rgba(15,19,48,0.28), 0 4px 12px rgba(15,19,48,0.12)',
+    boxShadow: '0 28px 70px rgba(0,90,220,0.35), 0 4px 12px rgba(0,0,0,0.35)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
   },
   bars: { position: 'absolute', top: 12, left: 12, right: 12, flexDirection: 'row', gap: 4 },
   bar: { flex: 1, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.4)', overflow: 'hidden' },

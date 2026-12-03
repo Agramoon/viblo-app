@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
@@ -46,9 +47,10 @@ export default function CreateScreen() {
   };
 
   return (
-    <TabScreen title="Create">
+    <TabScreen title="Create" glow>
       <View style={[styles.section, styles.first]}>
         <View style={[styles.ideaBox, focused && styles.ideaBoxFocused]}>
+          <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.10)', 'rgba(255,255,255,0.02)']} style={styles.ideaSheen} />
           <TextInput
             ref={input}
             value={idea}
@@ -56,7 +58,7 @@ export default function CreateScreen() {
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             placeholder="Describe the video you want…"
-            placeholderTextColor={Colors.tertiary}
+            placeholderTextColor="rgba(203,213,225,0.6)"
             multiline
             maxLength={280}
             style={styles.ideaInput}
@@ -91,16 +93,19 @@ const styles = StyleSheet.create({
   first: { marginTop: 8 },
   heading: { marginBottom: 12 },
 
-  // The hero: a bright card with a soft blue glow under it, so it reads as the place to start.
+  // The hero, as on viblo.ai: dark glass with a thin blue edge, lit from the glow behind it.
   ideaBox: {
-    backgroundColor: Colors.card,
+    backgroundColor: 'rgba(13,18,30,0.55)',
     borderRadius: Radius.hero,
     padding: 20,
-    borderWidth: 1.5,
-    borderColor: 'rgba(25,65,227,0.10)',
-    boxShadow: '0 14px 34px rgba(25,65,227,0.10), 0 2px 6px rgba(15,15,17,0.04)',
+    borderWidth: 1,
+    borderColor: 'rgba(86,168,255,0.45)',
+    overflow: 'hidden',
+    boxShadow: '0 18px 44px rgba(0,40,120,0.45)',
   },
-  ideaBoxFocused: { borderColor: Colors.blueDeep },
+  ideaBoxFocused: { borderColor: '#7DB9FF' },
+  // The soft top-light of the glass. It must not catch taps meant for the text field.
+  ideaSheen: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   ideaInput: {
     minHeight: 88,
     maxHeight: 176,
@@ -111,6 +116,9 @@ const styles = StyleSheet.create({
     color: Colors.ink,
     textAlignVertical: 'top',
     padding: 0,
+    // Above the sheen (on web the field is not a positioned element otherwise).
+    position: 'relative',
+    zIndex: 1,
   },
   // Runs edge to edge inside the box, so a swipe reveals the rest.
   ideas: { marginTop: 8, marginBottom: 20, marginHorizontal: -20, flexGrow: 0 },

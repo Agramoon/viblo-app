@@ -5,7 +5,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Media, Thumbs, Tint, type PhotoKey } from '@/content/media';
 
 /** Shown behind a picked file, whose colour isn't known until it has loaded. */
-const NEUTRAL = '#DADEE8';
+const NEUTRAL = '#1E293B';
 const SAMPLE = 'sample:';
 
 /**
