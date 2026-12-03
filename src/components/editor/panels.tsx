@@ -113,6 +113,8 @@ function VoicePanel({ project, update }: PanelProps) {
                 language: l.id,
                 voice: p.voice ?? defaultVoice,
                 segments: dubbed ? p.segments.map((s, i) => ({ ...s, caption: l.transcript[i % l.transcript.length] })) : p.segments,
+                // Keep the automatic name in step with the language; a name the user typed stays.
+                title: languages.some((x) => p.title === `Dubbed in ${x.name}`) ? `Dubbed in ${l.name}` : p.title,
               }));
               speak(l.sample, project.voice ?? defaultVoice, undefined, l.speech);
             }}
