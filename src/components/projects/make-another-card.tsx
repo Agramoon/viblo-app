@@ -19,7 +19,7 @@ export function MakeAnotherCard({ onPress }: { onPress: () => void }) {
         accessibilityHint="Opens Create"
         style={[coverShape, styles.slot]}>
         <View style={styles.plus}>
-          <Icon glyph={G.plus} size={20} color={Colors.blueDeep} />
+          <Icon glyph={G.plus} size={20} color={Colors.ink} />
         </View>
         <Text style={styles.label}>Make another video</Text>
         <Text style={styles.hint}>Start from an idea, a script or your clips</Text>
@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 14,
-    backgroundColor: Colors.tint,
+    backgroundColor: Colors.bg,
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: 'rgba(25,65,227,0.45)',

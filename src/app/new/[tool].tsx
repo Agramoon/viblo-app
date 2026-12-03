@@ -10,7 +10,7 @@ import { Processing } from '@/components/create/processing';
 import { ToolArt } from '@/components/create/tool-poster';
 import { G, Icon } from '@/components/icon';
 import { Button, Tap } from '@/components/ui';
-import { Colors, Font, Radius } from '@/constants/theme';
+import { Colors, Font, Radius, Type } from '@/constants/theme';
 import { getTool, type Tool, type ToolSlug } from '@/content/tools';
 import { buildProject, sentences, writeScript } from '@/lib/generate';
 import { haptic } from '@/lib/haptics';
@@ -62,7 +62,7 @@ function Flow({ tool, initialPrompt, autoStart }: { tool: Tool; initialPrompt: s
     if (created.current) return;
     created.current = true;
     const p = create(buildProject(tool, { clips, script, prompt: prompt.trim() }, settings));
-    haptic.success();
+    if (!hasStages) haptic.success();
     router.replace({ pathname: '/project/[id]', params: { id: p.id, fresh: '1' } });
   };
 
@@ -101,10 +101,6 @@ function Flow({ tool, initialPrompt, autoStart }: { tool: Tool; initialPrompt: s
       return next;
     });
 
-  // The site's three-step workflow, named for this tool.
-  const firstStep = input.kind === 'prompt' ? 'Idea' : input.kind === 'script' ? 'Script' : 'Clips';
-  const steps = hasStages ? [firstStep, 'Viblo builds', 'Edit'] : [firstStep, 'Edit'];
-  const stepIndex = step === 'input' ? 0 : 1;
   const cta =
     tool.slug === 'project-editor'
       ? 'Open editor'
@@ -121,33 +117,24 @@ function Flow({ tool, initialPrompt, autoStart }: { tool: Tool; initialPrompt: s
 
   return (
     <View style={styles.root}>
-      <View style={[styles.top, { paddingTop: insets.top }]}>
-        <View style={styles.topSide}>
-          <Tap onPress={close} accessibilityLabel="Close" style={styles.close}>
-            <Icon glyph={G.close} size={17} color={Colors.ink} />
-          </Tap>
-        </View>
-        <Text style={styles.topTitle} numberOfLines={1} accessibilityRole="header">
-          {tool.title}
-        </Text>
-        <View style={styles.topSide} />
-      </View>
-
-      <View style={styles.steps} accessibilityLabel={`Step ${stepIndex + 1} of ${steps.length}: ${steps[stepIndex]}`}>
-        {steps.map((label, i) => (
-          <View key={label} style={styles.step}>
-            <View style={[styles.stepBar, i <= stepIndex && styles.stepBarOn]} />
-            <Text style={[styles.stepLabel, i === stepIndex && styles.stepLabelOn]} numberOfLines={1}>
-              {i + 1}. {label}
-            </Text>
+      {step === 'input' ? (
+        <View style={[styles.top, { paddingTop: insets.top }]}>
+          <View style={styles.topSide}>
+            <Tap onPress={close} accessibilityLabel="Close" style={styles.close}>
+              <Icon glyph={G.close} size={17} color={Colors.ink} />
+            </Tap>
           </View>
-        ))}
-      </View>
+          <Text style={styles.topTitle} numberOfLines={1} accessibilityRole="header">
+            {tool.title}
+          </Text>
+          <View style={styles.topSide} />
+        </View>
+      ) : null}
 
       {step === 'processing' ? (
         hasStages ? (
           <View style={[styles.processing, { paddingBottom: insets.bottom + 24 }]}>
-            <Processing tool={tool} onDone={finish} />
+            <Processing tool={tool} uris={clips.filter((c) => c.kind === 'image').map((c) => c.uri)} onDone={finish} />
           </View>
         ) : null
       ) : (
@@ -225,7 +212,7 @@ function ClipTip({ tool }: { tool: Tool }) {
         <Text style={styles.tipLabel}>What you&rsquo;ll get</Text>
         <Text style={styles.tipResult}>{tip.result}</Text>
         <View style={styles.tipRow}>
-          <Icon glyph={G.sparkles} size={14} color={Colors.blueDeep} />
+          <Icon glyph={G.sparkles} size={14} color={Colors.tertiary} />
           <Text style={styles.tipText}>{tip.tip}</Text>
         </View>
       </View>
@@ -272,7 +259,7 @@ function Intro({ tool }: { tool: Tool }) {
   return (
     <View style={styles.intro}>
       <View style={styles.introIcon}>
-        <Icon glyph={tool.glyph} size={22} color={Colors.blueDeep} />
+        <Icon glyph={tool.glyph} size={22} color={Colors.ink} />
       </View>
       <Text style={styles.heading}>{heading}</Text>
       <Text style={styles.ask}>{tool.ask}</Text>
@@ -535,12 +522,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  steps: { flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingBottom: 8 },
-  step: { flex: 1, gap: 5 },
-  stepBar: { height: 3, borderRadius: 2, backgroundColor: 'rgba(15,15,17,0.12)' },
-  stepBarOn: { backgroundColor: Colors.blueDeep },
-  stepLabel: { ...Font.medium, fontSize: 12, color: Colors.ink45 },
-  stepLabelOn: { ...Font.semibold, color: Colors.ink },
 
   content: { paddingHorizontal: 16, paddingTop: 22, paddingBottom: 24 },
   intro: { marginBottom: 18 },
@@ -548,13 +529,13 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 13,
-    backgroundColor: Colors.tint,
+    backgroundColor: Colors.card,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
   },
-  heading: { ...Font.bold, fontSize: 28, lineHeight: 34, letterSpacing: -0.5, color: Colors.ink },
-  ask: { ...Font.regular, fontSize: 15, lineHeight: 21, color: Colors.ink70, marginTop: 4 },
+  heading: { ...Type.hero, color: Colors.ink },
+  ask: { ...Type.body, color: Colors.secondary, marginTop: 8 },
 
   drop: {
     height: 230,
@@ -610,12 +591,12 @@ const styles = StyleSheet.create({
   hint: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 10, paddingHorizontal: 4 },
   tipCard: { flexDirection: 'row', gap: 14, marginTop: 18, padding: 12, borderRadius: Radius.card, backgroundColor: Colors.card },
   tipBody: { flex: 1, justifyContent: 'center', gap: 4 },
-  tipLabel: { ...Font.semibold, fontSize: 12, color: Colors.blueDeep },
+  tipLabel: { ...Font.semibold, fontSize: 12, color: Colors.secondary },
   tipResult: { ...Font.semibold, fontSize: 15, lineHeight: 20, color: Colors.ink },
   tipRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: 4 },
   tipText: { flex: 1, ...Font.regular, fontSize: 13, lineHeight: 18, color: Colors.ink70 },
   hintText: { flex: 1, ...Font.regular, fontSize: 13.5, lineHeight: 19, color: Colors.ink70 },
-  hintStrong: { ...Font.semibold, color: Colors.blueDeep },
+  hintStrong: { ...Font.semibold, color: Colors.ink },
 
   row: {
     flexDirection: 'row',
@@ -649,7 +630,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.line,
   },
   previewHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
-  previewLabel: { ...Font.semibold, fontSize: 12, letterSpacing: 0.5, color: Colors.ink70, textTransform: 'uppercase' },
+  previewLabel: { ...Font.semibold, fontSize: 12, letterSpacing: 0.5, color: Colors.ink70,  },
   previewText: { ...Font.regular, fontSize: 15, lineHeight: 22, color: Colors.ink },
   previewFoot: { ...Font.regular, fontSize: 12.5, lineHeight: 17, color: Colors.ink45, marginTop: 10 },
   sampleNote: { marginTop: 14, borderRadius: 12, backgroundColor: 'rgba(245,166,35,0.12)', paddingHorizontal: 12, paddingVertical: 9 },

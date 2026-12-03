@@ -8,7 +8,7 @@ import { ProjectCard } from '@/components/projects/project-card';
 import { ProjectSheet } from '@/components/projects/project-sheet';
 import { Segmented } from '@/components/projects/segmented';
 import { GradientButton, T, TabScreen } from '@/components/ui';
-import { Colors, Font, Spacing } from '@/constants/theme';
+import { Colors, Spacing, Type } from '@/constants/theme';
 import { useProjects, type Project } from '@/lib/projects';
 
 type Filter = 'all' | 'draft' | 'exported';
@@ -128,7 +128,7 @@ function EmptyState() {
   return (
     <View style={styles.empty}>
       <View style={styles.emptyIcon}>
-        <Icon glyph={G.projects} size={34} color={Colors.blueDeep} />
+        <Icon glyph={G.projects} size={32} color={Colors.ink} />
       </View>
       <T center style={styles.emptyTitle} accessibilityRole="header">
         No projects yet
@@ -154,9 +154,9 @@ const styles = StyleSheet.create({
     borderRadius: 38,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.tint,
-    marginBottom: Spacing.md,
+    backgroundColor: Colors.card,
+    marginBottom: Spacing.lg,
   },
-  emptyTitle: { ...Font.bold, fontSize: 22, lineHeight: 28, color: Colors.ink },
-  emptyBody: { marginTop: 6 },
+  emptyTitle: { ...Type.hero, color: Colors.ink },
+  emptyBody: { marginTop: 8 },
 });

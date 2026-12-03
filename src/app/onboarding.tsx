@@ -93,9 +93,6 @@ export default function OnboardingScreen() {
                   <PageArt index={i} />
                 </View>
                 <View style={styles.copy}>
-                  <T variant="label" center style={styles.kicker}>
-                    {page.kicker}
-                  </T>
                   <T variant="h2" center style={styles.title} accessibilityRole="header">
                     {page.title}
                   </T>
@@ -170,15 +167,14 @@ function PageArt({ index }: { index: number }) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.bg },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 },
-  skip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: Radius.pill, backgroundColor: Colors.pill },
+  skip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: Radius.pill, backgroundColor: Colors.fill },
   skipText: { ...Font.medium, fontSize: 15, color: Colors.ink },
   page: { paddingHorizontal: 16 },
   media: { flex: 1, borderRadius: 32, overflow: 'hidden', backgroundColor: Colors.line },
   mediaShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '45%' },
-  copy: { paddingHorizontal: 12, paddingTop: 22, paddingBottom: 4, minHeight: 184 },
-  kicker: { color: Colors.link, marginBottom: 10 },
-  title: { fontSize: 29, lineHeight: 32 },
-  body: { marginTop: 10, fontSize: 16, lineHeight: 23 },
+  copy: { paddingHorizontal: 12, paddingTop: 24, paddingBottom: 8, minHeight: 168 },
+  title: { fontSize: 30, lineHeight: 34 },
+  body: { marginTop: 8 },
   bottom: { paddingHorizontal: 20, paddingTop: 6, alignItems: 'center' },
   dots: { flexDirection: 'row', gap: 7, marginBottom: 18 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: 'rgba(15,15,17,0.18)' },

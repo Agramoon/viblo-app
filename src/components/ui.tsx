@@ -200,6 +200,8 @@ export function Button({
       disabled={disabled}
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: !!disabled }}
+      // Small buttons are 38 pt tall; the extra touch area brings them past 44.
+      hitSlop={size === 'sm' ? 4 : undefined}
       style={[styles.button, { height: z.height, borderRadius: radius }, gradient && size === 'lg' && styles.buttonGlow, style]}>
       <View style={[StyleSheet.absoluteFill, { borderRadius: radius, backgroundColor: gradient ? Colors.blueDeep : flat }]} />
       <View style={[styles.buttonRow, { paddingHorizontal: z.pad, gap: z.gap }]}>

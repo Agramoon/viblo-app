@@ -51,7 +51,7 @@ export function ProjectCard({
         <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.5)']} style={styles.shade} />
         {exported ? (
           <View style={styles.badge}>
-            <Icon glyph={G.checkCircle} size={12} color={Colors.blueDeep} />
+            <Icon glyph={G.checkCircle} size={12} color={Colors.ink} />
             <Text style={styles.badgeText}>Exported</Text>
           </View>
         ) : null}
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: 'rgba(255,255,255,0.94)',
   },
-  badgeText: { ...Font.semibold, fontSize: 11, color: Colors.blueDeep },
+  badgeText: { ...Font.semibold, fontSize: 11, color: Colors.ink },
   bottomRow: {
     position: 'absolute',
     left: 8,

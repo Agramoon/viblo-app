@@ -409,7 +409,7 @@ export default function EditorScreen() {
           <View style={styles.grabber} />
           <View style={styles.panelHead}>
             <Text style={styles.panelTitle}>{panels.find((p) => p.id === panel)?.label}</Text>
-            <Tap onPress={() => setPanel(null)} style={styles.doneBtn} accessibilityLabel="Close panel">
+            <Tap onPress={() => setPanel(null)} style={styles.doneBtn} hitSlop={6} accessibilityLabel="Close panel">
               <Text style={styles.doneText}>Done</Text>
             </Tap>
           </View>
@@ -446,7 +446,7 @@ export default function EditorScreen() {
             </Text>
             <Text style={styles.contextDim}>{segLength(selected).toFixed(1)} s</Text>
             <View style={styles.flex} />
-            <Tap onPress={() => setSelectedId(null)} style={styles.doneBtn} accessibilityLabel="Finish editing this scene">
+            <Tap onPress={() => setSelectedId(null)} style={styles.doneBtn} hitSlop={6} accessibilityLabel="Finish editing this scene">
               <Text style={styles.doneText}>Done</Text>
             </Tap>
           </View>
@@ -571,13 +571,13 @@ function ToolButton({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   screen: { flex: 1, backgroundColor: Studio.bg },
-  top: { height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 },
-  round: { width: 38, height: 38, borderRadius: 19, backgroundColor: Studio.raised, alignItems: 'center', justifyContent: 'center' },
+  top: { height: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 },
+  round: { width: 44, height: 44, borderRadius: 22, backgroundColor: Studio.raised, alignItems: 'center', justifyContent: 'center' },
   roundOff: { opacity: 0.35 },
   titleTap: { flex: 1, alignItems: 'center' },
-  title: { color: '#fff', ...Font.semibold, fontSize: 15, letterSpacing: -0.2, textAlign: 'center' },
+  title: { color: '#fff', ...Font.semibold, fontSize: 16, letterSpacing: -0.2, textAlign: 'center' },
   titleInput: { flex: 1, height: 36, borderRadius: 10, backgroundColor: Studio.raised, paddingHorizontal: 10 },
-  titleSub: { color: Studio.dim, ...Font.regular, fontSize: 11 },
+  titleSub: { color: Studio.dim, ...Font.regular, fontSize: 12 },
 
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   progress: { position: 'absolute', top: 8, left: 10, right: 10, flexDirection: 'row', gap: 3 },
@@ -626,11 +626,11 @@ const styles = StyleSheet.create({
   grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.22)', marginTop: 2 },
   panelHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 },
   panelTitle: { color: '#fff', ...Font.bold, fontSize: 18, letterSpacing: -0.3 },
-  doneBtn: { height: 32, paddingHorizontal: 14, borderRadius: 16, justifyContent: 'center', backgroundColor: Studio.raised },
-  doneText: { color: '#fff', ...Font.semibold, fontSize: 14 },
+  doneBtn: { height: 36, paddingHorizontal: 16, borderRadius: 18, justifyContent: 'center', backgroundColor: Studio.raised },
+  doneText: { color: '#fff', ...Font.semibold, fontSize: 15 },
   context: { paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
   contextHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  contextInput: { height: 42, borderRadius: 12, paddingHorizontal: 12, backgroundColor: Studio.raised, color: '#fff', ...Font.medium, fontSize: 15 },
+  contextInput: { height: 44, borderRadius: 12, paddingHorizontal: 12, backgroundColor: Studio.raised, color: '#fff', ...Font.medium, fontSize: 15 },
   contextTitle: { color: '#fff', ...Font.semibold, fontSize: 14 },
   contextDim: { color: Studio.dim, ...Font.medium, fontSize: 13, fontVariant: ['tabular-nums'] },
   toolbar: {
@@ -644,7 +644,7 @@ const styles = StyleSheet.create({
   toolDisabled: { opacity: 0.3 },
   toolIcon: { width: 46, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   toolIconOn: { backgroundColor: 'rgba(86,105,255,0.28)' },
-  toolLabel: { ...Font.medium, fontSize: 10.5 },
+  toolLabel: { ...Font.medium, fontSize: 11 },
   missing: { alignItems: 'center', justifyContent: 'center', gap: 16 },
   missingText: { color: Studio.dim },
   missingBtn: { height: 44, paddingHorizontal: 20, borderRadius: 22, backgroundColor: Colors.blueDeep, justifyContent: 'center' },

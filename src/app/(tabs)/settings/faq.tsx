@@ -38,7 +38,7 @@ export default function FaqScreen() {
                 accessibilityState={{ expanded }}
                 style={[rowStyles.row, styles.row]}>
                 <T style={[rowStyles.label, styles.question]}>{f.q}</T>
-                <Icon glyph={expanded ? G.minus : G.plus} size={18} color={Colors.blueDeep} />
+                <Icon glyph={expanded ? G.minus : G.plus} size={18} color={Colors.secondary} />
               </Tap>
               {expanded ? <T style={styles.answer}>{f.a}</T> : null}
             </View>
