@@ -146,6 +146,9 @@ function VideoClip({ uri, at, playing, muted }: { uri: string; at: number; playi
       contentFit="cover"
       nativeControls={false}
       playsInline
+      // Android: the default surface view sits outside the normal drawing order, so captions and
+      // badges over it come out see-through. The texture view blends like any other view.
+      surfaceType="textureView"
       pointerEvents="none"
     />
   );
@@ -206,7 +209,8 @@ export const captionStyles: { id: CaptionStyle; label: string }[] = [
   { id: 'boxed', label: 'Boxed' },
 ];
 
-const shadow = { textShadowColor: 'rgba(0,0,0,0.75)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 };
+// Solid white type with a short, soft drop shadow: readable on bright footage, never hazy.
+const shadow = { textShadowColor: 'rgba(0,0,0,0.55)', textShadowOffset: { width: 0, height: 1.5 }, textShadowRadius: 3 };
 
 const styles = StyleSheet.create({
   frame: { overflow: 'hidden', backgroundColor: Studio.surface },

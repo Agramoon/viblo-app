@@ -57,7 +57,7 @@ function LoopingVideo() {
   useEffect(() => {
     player.play();
   }, [player]);
-  return <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} playsInline pointerEvents="none" />;
+  return <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} playsInline surfaceType="textureView" pointerEvents="none" />;
 }
 
 /* ---------- Coming back: the latest video, one tap from the editor ---------- */

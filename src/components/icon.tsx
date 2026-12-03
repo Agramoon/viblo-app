@@ -1,14 +1,21 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import type { StyleProp, ViewStyle } from 'react-native';
+import { Platform, View, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { Colors } from '@/constants/theme';
 
+import { ICON_PATHS, type IconName } from './icon-paths';
+
 type SF = Extract<SymbolViewProps['name'], string>;
-type MD = NonNullable<Exclude<SymbolViewProps['name'], string>['android']>;
 
 /** A glyph pair: SF Symbol on iOS, Material Symbol on Android and web. */
-export type Glyph = { sf: SF; md: MD };
+export type Glyph = { sf: SF; md: IconName };
 
+/**
+ * iOS draws the built-in SF Symbol. Android and web draw the Material Symbol from vector paths
+ * that ship inside the app (src/components/icon-paths.ts), so there is no icon font to download
+ * and an icon can never show up as an empty box.
+ */
 export function Icon({
   glyph,
   size = 22,
@@ -20,13 +27,15 @@ export function Icon({
   color?: string;
   style?: StyleProp<ViewStyle>;
 }) {
+  if (Platform.OS === 'ios') {
+    return <SymbolView name={glyph.sf} size={size} tintColor={color} style={[{ width: size, height: size }, style]} />;
+  }
   return (
-    <SymbolView
-      name={{ ios: glyph.sf, android: glyph.md, web: glyph.md }}
-      size={size}
-      tintColor={color}
-      style={[{ width: size, height: size }, style]}
-    />
+    <View style={[{ width: size, height: size }, style]} pointerEvents="none">
+      <Svg width={size} height={size} viewBox="0 0 960 960">
+        <Path d={ICON_PATHS[glyph.md]} fill={color} />
+      </Svg>
+    </View>
   );
 }
 

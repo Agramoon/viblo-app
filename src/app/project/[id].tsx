@@ -169,10 +169,12 @@ export default function EditorScreen() {
         {
           label: 'Split',
           glyph: G.splitAt,
-          // Split where the playhead is, if it's inside this scene and leaves both halves ≥ 0.5 s.
-          disabled: !(cursor.segment?.id === selected.id && cursor.local >= 0.5 && segLength(selected) - cursor.local >= 0.5),
+          // Split where the playhead is when that leaves both halves ≥ 0.5 s, otherwise in the middle.
+          disabled: segLength(selected) < 1,
           run: () => {
-            const cut = selected.in + cursor.local;
+            const len = segLength(selected);
+            const atPlayhead = cursor.segment?.id === selected.id && cursor.local >= 0.5 && len - cursor.local >= 0.5;
+            const cut = selected.in + (atPlayhead ? cursor.local : len / 2);
             editSegments((segs) =>
               segs.flatMap((s) =>
                 s.id === selected.id
@@ -368,12 +370,6 @@ export default function EditorScreen() {
         ) : null}
       </View>
 
-      {hint && !panel ? (
-        <Animated.View entering={FadeIn.duration(250)} exiting={FadeOut.duration(250)} style={styles.hint} pointerEvents="none">
-          <Text style={styles.hintText}>Your video is ready. Tap a scene below to change it.</Text>
-        </Animated.View>
-      ) : null}
-
       {/* Transport */}
       <View style={styles.transport}>
         {/* Left: where the playhead is, counting up from 0:00. Right: the whole video's length. */}
@@ -384,7 +380,7 @@ export default function EditorScreen() {
           <Tap onPress={() => jump(-1)} style={styles.skip} accessibilityLabel="Previous scene">
             <Icon glyph={G.prev} size={20} color="#fff" />
           </Tap>
-          <Tap onPress={togglePlay} style={styles.playWrap} rippleColor="rgba(255,255,255,0.3)" accessibilityLabel={playing ? 'Pause' : 'Play'}>
+          <Tap onPress={togglePlay} style={styles.playWrap} accessibilityLabel={playing ? 'Pause' : 'Play'}>
             <LinearGradient colors={Gradient.button} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.playBtn, !playing && styles.playNudge]}>
               <Icon glyph={playing ? G.pause : G.play} size={24} color="#fff" />
             </LinearGradient>
@@ -400,6 +396,12 @@ export default function EditorScreen() {
 
       {/* The console: everything you edit with, on one raised surface under the video */}
       <View style={styles.console}>
+        {/* First arrival: a pointer to the scenes, over the seconds ruler so the video stays clear. */}
+        {hint && !panel ? (
+          <Animated.View entering={FadeIn.duration(250)} exiting={FadeOut.duration(250)} style={styles.hint} pointerEvents="none">
+            <Text style={styles.hintText}>Your video is ready. Tap a scene to change it.</Text>
+          </Animated.View>
+        ) : null}
 
       {/* Bottom: timeline + scene actions, or an open panel */}
       {panel ? (
@@ -595,8 +597,19 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blueDeep,
   },
   addFirstText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 15 },
-  hint: { alignSelf: 'center', marginTop: -40, marginBottom: 8, paddingHorizontal: 14, height: 32, borderRadius: 16, justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.94)' },
-  hintText: { color: Colors.ink, fontFamily: Fonts.semibold, fontSize: 12.5 },
+  hint: {
+    position: 'absolute',
+    top: 2,
+    alignSelf: 'center',
+    zIndex: 2,
+    paddingHorizontal: 12,
+    height: 24,
+    borderRadius: 12,
+    justifyContent: 'center',
+    backgroundColor: Colors.blueDeep,
+    boxShadow: '0 4px 14px rgba(0,0,0,0.35)',
+  },
+  hintText: { color: '#fff', fontFamily: Fonts.semibold, fontSize: 12 },
 
   transport: { height: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 },
   transportMid: { flexDirection: 'row', alignItems: 'center', gap: 14 },

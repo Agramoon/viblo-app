@@ -62,7 +62,7 @@ function VideoFrame({ uri, at }: { uri: string; at: number }) {
   useEffect(() => {
     if (Math.abs(player.currentTime - at) > 0.05) park(player, at);
   }, [at, player]);
-  return <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} playsInline pointerEvents="none" />;
+  return <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} playsInline surfaceType="textureView" pointerEvents="none" />;
 }
 
 /** Cover for a project: its first visual. */

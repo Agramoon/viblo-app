@@ -21,7 +21,7 @@ legally required; it is recorded anyway. Photos in `assets/media/` are 640px-wid
 | `onboarding/onboard-edit.jpg` | Editing with a View (Unsplash) | CC0 | Avi Richards | https://commons.wikimedia.org/wiki/File:Editing_with_a_View_(Unsplash).jpg |
 | `onboarding/onboard-voice.jpg` | Headphone Microphone Madrid (Unsplash) | CC0 | WillSpirit SBLN | https://commons.wikimedia.org/wiki/File:Headphone_Microphone_Madrid_(Unsplash).jpg |
 | `onboarding/onboard-reach.jpg` | Concert crowd (Unsplash) | CC0 | Hannah Rodrigo | https://commons.wikimedia.org/wiki/File:Concert_crowd_(Unsplash).jpg |
-| `montage.mp4` | — | Derived from the above | Made for this project with ffmpeg from `surf-wave`, `skate-street`, `lake-sunset` and `surf-tube` | — |
+| `montage.mp4` | — | Derived from the above | Made for this project with ffmpeg from `surf-wave`, `skate-street`, `lake-sunset` and `surf-tube` (hard cuts, 2.1 s each) | — |
 
 `assets/media/thumbs/*.jpg` are small 9:16 crops of the photos above with the same file names, made by `scripts/optimize-media.py` (which also re-saves the photos as progressive JPEGs); same licences.
 

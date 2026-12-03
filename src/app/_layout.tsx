@@ -2,13 +2,11 @@ import { BricolageGrotesque_400Regular } from '@expo-google-fonts/bricolage-grot
 import { BricolageGrotesque_500Medium } from '@expo-google-fonts/bricolage-grotesque/500Medium';
 import { BricolageGrotesque_600SemiBold } from '@expo-google-fonts/bricolage-grotesque/600SemiBold';
 import { BricolageGrotesque_700Bold } from '@expo-google-fonts/bricolage-grotesque/700Bold';
-import { MaterialSymbols_400Regular } from '@expo-google-fonts/material-symbols/400Regular';
-import { useFonts } from 'expo-font';
+import * as Font from 'expo-font';
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { useEffect, useState } from 'react';
 
 import { DeviceFrame } from '@/components/device-frame';
 import { Colors, Studio } from '@/constants/theme';
@@ -18,12 +16,38 @@ import { SettingsProvider } from '@/lib/settings';
 
 SplashScreen.preventAutoHideAsync();
 
+/** The brand typeface. Icons don't need a font: they ship as vector shapes (see icon.tsx). */
+const fonts = {
+  BricolageGrotesque_400Regular,
+  BricolageGrotesque_500Medium,
+  BricolageGrotesque_600SemiBold,
+  BricolageGrotesque_700Bold,
+};
+
 /**
- * Icons on Android and web are drawn with this icon font (iOS uses its built-in SF Symbols).
- * Loading it with the text fonts, under the splash screen, means no icon shows up late or
- * blank. The name is the one expo-symbols looks for, so its own load then finds it ready.
+ * Loads each font on its own and tries a failed one once more, so one bad download can't
+ * take the others down with it. A font that still fails is reported as an error (it shows in
+ * the dev server log and the red box) instead of quietly falling back to the system font.
  */
-const symbolFont: Record<string, number> = Platform.OS === 'ios' ? {} : { MaterialSymbols_400Regular };
+function useAppFonts() {
+  const [done, setDone] = useState(() => Object.keys(fonts).every((name) => Font.isLoaded(name)));
+  useEffect(() => {
+    if (done) return;
+    let alive = true;
+    const load = (name: string, source: number) =>
+      Font.loadAsync({ [name]: source }).catch(() => Font.loadAsync({ [name]: source }));
+    Promise.allSettled(Object.entries(fonts).map(([name, source]) => load(name, source))).then((results) => {
+      results.forEach((r, i) => {
+        if (r.status === 'rejected') console.error(`Font ${Object.keys(fonts)[i]} failed to load:`, r.reason);
+      });
+      if (alive) setDone(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [done]);
+  return done;
+}
 
 const theme = {
   ...DefaultTheme,
@@ -43,15 +67,9 @@ export default function RootLayout() {
 }
 
 function Root() {
-  const [fontsLoaded, fontError] = useFonts({
-    BricolageGrotesque_400Regular,
-    BricolageGrotesque_500Medium,
-    BricolageGrotesque_600SemiBold,
-    BricolageGrotesque_700Bold,
-    ...symbolFont,
-  });
+  const fontsReady = useAppFonts();
   const { done } = useOnboarding();
-  const ready = (fontsLoaded || !!fontError) && done !== null;
+  const ready = fontsReady && done !== null;
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();

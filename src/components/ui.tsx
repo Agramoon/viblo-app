@@ -7,6 +7,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch as SystemSwitch,
   Text,
   View,
   type PressableProps,
@@ -15,7 +16,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type Glyph } from '@/components/icon';
@@ -31,8 +32,61 @@ export function openSite(path = '') {
   });
 }
 
-/** react-native-web paints the "on" Switch thumb teal unless told otherwise. */
-export const webSwitch = (Platform.OS === 'web' ? { activeThumbColor: '#fff' } : {}) as object;
+/* ---------- Switch: the iPhone switch everywhere ---------- */
+
+const SWITCH_W = 51;
+const SWITCH_H = 31;
+const THUMB = 27;
+
+/**
+ * iPhone uses the system switch. Android and web draw the same iOS-style switch (pill track,
+ * round white thumb with a soft shadow, brand blue when on) instead of the Material one.
+ */
+export function Switch({
+  value,
+  onValueChange,
+  trackOff = 'rgba(120,120,128,0.32)',
+  accessibilityLabel,
+}: {
+  value: boolean;
+  onValueChange: (v: boolean) => void;
+  trackOff?: string;
+  accessibilityLabel?: string;
+}) {
+  if (Platform.OS === 'ios') {
+    return (
+      <SystemSwitch
+        value={value}
+        onValueChange={onValueChange}
+        trackColor={{ true: Colors.blueDeep, false: trackOff }}
+        ios_backgroundColor={trackOff}
+        accessibilityLabel={accessibilityLabel}
+      />
+    );
+  }
+  return <DrawnSwitch value={value} onValueChange={onValueChange} trackOff={trackOff} accessibilityLabel={accessibilityLabel} />;
+}
+
+function DrawnSwitch({ value, onValueChange, trackOff, accessibilityLabel }: { value: boolean; onValueChange: (v: boolean) => void; trackOff: string; accessibilityLabel?: string }) {
+  const on = useSharedValue(value ? 1 : 0);
+  useEffect(() => {
+    on.set(withTiming(value ? 1 : 0, { duration: 220, easing: Easing.out(Easing.cubic) }));
+  }, [value, on]);
+  const track = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(on.get(), [0, 1], [trackOff, Colors.blueDeep]) }));
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: on.get() * (SWITCH_W - THUMB - 4) }] }));
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value }}
+      accessibilityLabel={accessibilityLabel}
+      hitSlop={8}
+      onPress={() => onValueChange(!value)}>
+      <Animated.View style={[styles.switchTrack, track]}>
+        <Animated.View style={[styles.switchThumb, thumb]} />
+      </Animated.View>
+    </Pressable>
+  );
+}
 
 /* ---------- Text ---------- */
 
@@ -65,25 +119,23 @@ export function SectionHeader({ children, tone = 'light', style }: { children: s
   );
 }
 
-/* ---------- Touch: haptic tick, ripple on Android, dim elsewhere ---------- */
+/* ---------- Touch: haptic tick and a small squeeze, the same on every phone ---------- */
 
 export function Tap({
   style,
   onPress,
   haptic: kind = 'light',
-  rippleColor = 'rgba(15,15,17,0.10)',
   ...rest
-}: Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle>; rippleColor?: string; haptic?: HapticKind | false }) {
+}: Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle>; haptic?: HapticKind | false }) {
   return (
     <Pressable
       accessibilityRole="button"
-      android_ripple={{ color: rippleColor, foreground: true }}
       {...rest}
       onPress={(e) => {
         if (kind) haptic[kind]();
         onPress?.(e);
       }}
-      style={({ pressed }) => [style, pressed && (Platform.OS === 'android' ? styles.pressedAndroid : styles.pressed)]}
+      style={({ pressed }) => [style, pressed && styles.pressed]}
     />
   );
 }
@@ -148,7 +200,6 @@ export function Button({
       disabled={disabled}
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: !!disabled }}
-      rippleColor="rgba(255,255,255,0.3)"
       style={[styles.button, { height: z.height, borderRadius: radius }, gradient && styles.buttonGlow, style]}>
       {gradient ? (
         <LinearGradient colors={Gradient.button} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[StyleSheet.absoluteFill, { borderRadius: radius }]} />
@@ -404,8 +455,14 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   // A small squeeze, so every tap feels like pressing something.
   pressed: { opacity: 0.88, transform: [{ scale: 0.97 }] },
-  // Android already shows a ripple, so it only shrinks.
-  pressedAndroid: { transform: [{ scale: 0.97 }] },
+  switchTrack: { width: SWITCH_W, height: SWITCH_H, borderRadius: SWITCH_H / 2, padding: 2, justifyContent: 'center' },
+  switchThumb: {
+    width: THUMB,
+    height: THUMB,
+    borderRadius: THUMB / 2,
+    backgroundColor: '#fff',
+    boxShadow: '0 3px 8px rgba(0,0,0,0.15), 0 1px 1px rgba(0,0,0,0.16)',
+  },
   largeTitle: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 4 },
   statusFade: { position: 'absolute', top: 0, left: 0, right: 0 },
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: 340 },

@@ -1,12 +1,12 @@
 import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { LayoutAnimation, StyleSheet, Switch, View } from 'react-native';
+import { LayoutAnimation, StyleSheet, View } from 'react-native';
 
 import { G, Icon } from '@/components/icon';
 import { CaptionStylePicker } from '@/components/settings/caption-styles';
 import { Group, GROUP_GAP, LinkRow, ROW_INSET, RowChevron, Rows, rowStyles } from '@/components/settings/grouped';
-import { Logo, openSite, T, TabScreen, Tap, webSwitch } from '@/components/ui';
+import { Logo, openSite, Switch, T, TabScreen, Tap } from '@/components/ui';
 import { Colors, Fonts, Spacing } from '@/constants/theme';
 import { links } from '@/content/site';
 import { haptic } from '@/lib/haptics';
@@ -216,10 +216,7 @@ function SwitchRow({ label, value, onChange }: { label: string; value: boolean; 
           haptic.select();
           onChange(v);
         }}
-        trackColor={{ true: Colors.blueDeep, false: 'rgba(120,120,128,0.32)' }}
-        ios_backgroundColor="rgba(120,120,128,0.32)"
         accessibilityLabel={label}
-        {...webSwitch}
       />
     </View>
   );

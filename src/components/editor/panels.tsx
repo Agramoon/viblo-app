@@ -1,8 +1,8 @@
-import { ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { captionStyles } from '@/components/editor/preview';
 import { G, Icon, type Glyph } from '@/components/icon';
-import { SectionHeader, Tap, webSwitch } from '@/components/ui';
+import { SectionHeader, Switch, Tap } from '@/components/ui';
 import { Colors, Fonts } from '@/constants/theme';
 import { scoreProject } from '@/lib/generate';
 import { formatTime, platformLabel, segStarts, type Layout, type Platform, type Project } from '@/lib/projects';
@@ -283,7 +283,7 @@ function ToggleRow({ label, detail, value, onChange }: { label: string; detail?:
         <Text style={styles.listTitle}>{label}</Text>
         {detail ? <Text style={styles.listSub}>{detail}</Text> : null}
       </View>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: Colors.blueDeep, false: 'rgba(255,255,255,0.2)' }} thumbColor="#fff" {...webSwitch} />
+      <Switch value={value} onValueChange={onChange} trackOff="rgba(255,255,255,0.2)" accessibilityLabel={label} />
     </View>
   );
 }
